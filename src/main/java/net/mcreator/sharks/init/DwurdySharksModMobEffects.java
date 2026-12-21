@@ -10,7 +10,6 @@ import net.mcreator.sharks.potion.ParasiteMobEffect;
 import net.mcreator.sharks.potion.PreyMobEffect;
 import net.mcreator.sharks.potion.SealingPotionMobEffect;
 import net.mcreator.sharks.procedures.FertilizedEffectExpiresProcedure;
-import net.mcreator.sharks.procedures.FrenzyEffectExpiresProcedure;
 import net.mcreator.sharks.procedures.JawsEffectExpiresProcedure;
 import net.mcreator.sharks.procedures.ParasiteEffectExpiresProcedure;
 import net.minecraft.core.registries.Registries;
@@ -58,8 +57,6 @@ public class DwurdySharksModMobEffects {
          JawsEffectExpiresProcedure.execute();
       } else if (effectInstance.getEffect() == PARASITE.get()) {
          ParasiteEffectExpiresProcedure.execute(entity.level(), entity.getX(), entity.getY(), entity.getZ(), entity);
-      } else if (effectInstance.getEffect() == FRENZY.get()) {
-         FrenzyEffectExpiresProcedure.execute(entity.level(), entity);
       } else if (effectInstance.getEffect() == FERTILIZED.get()) {
          FertilizedEffectExpiresProcedure.execute(entity.level(), entity.getX(), entity.getY(), entity.getZ());
       }

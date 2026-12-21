@@ -3,10 +3,8 @@ package net.mcreator.sharks.entity;
 import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksModItems;
-import net.mcreator.sharks.procedures.SeekingArrowProjectileHitsBlockProcedure;
-import net.mcreator.sharks.procedures.SeekingArrowProjectileHitsLivingEntityProcedure;
-import net.mcreator.sharks.procedures.SeekingArrowProjectileHitsPlayerProcedure;
-import net.mcreator.sharks.procedures.SeekingArrowWhileProjectileFlyingTickProcedure;
+import net.mcreator.sharks.procedures.HomingProjectileImpactProcedure;
+import net.mcreator.sharks.procedures.HomingProjectileProcedure;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -16,7 +14,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemStack;
@@ -61,24 +58,19 @@ public class SeekingArrowEntity extends AbstractArrow implements ItemSupplier {
       entity.setArrowCount(entity.getArrowCount() - 1);
    }
 
-   public void playerTouch(Player entity) {
-      super.playerTouch(entity);
-      SeekingArrowProjectileHitsPlayerProcedure.execute(this.level(), entity, this);
-   }
-
    public void onHitEntity(EntityHitResult entityHitResult) {
       super.onHitEntity(entityHitResult);
-      SeekingArrowProjectileHitsLivingEntityProcedure.execute(this.level(), entityHitResult.getEntity(), this);
+      HomingProjectileImpactProcedure.hitEntity(this, entityHitResult.getEntity());
    }
 
    public void onHitBlock(BlockHitResult blockHitResult) {
       super.onHitBlock(blockHitResult);
-      SeekingArrowProjectileHitsBlockProcedure.execute(this.level(), this);
+      HomingProjectileImpactProcedure.hitBlock(this);
    }
 
    public void tick() {
       super.tick();
-      SeekingArrowWhileProjectileFlyingTickProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this.getOwner(), this);
+      HomingProjectileProcedure.execute(this, candidate -> true);
       if (this.inGround) {
          this.discard();
       }

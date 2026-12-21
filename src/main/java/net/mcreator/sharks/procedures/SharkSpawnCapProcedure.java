@@ -1,5 +1,7 @@
 package net.mcreator.sharks.procedures;
 
+import java.util.EnumSet;
+import java.util.Set;
 import net.mcreator.sharks.init.DwurdySharksModGameRules;
 import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksEntityTypeTags;
@@ -16,6 +18,10 @@ import net.minecraftforge.event.entity.living.MobSpawnEvent;
 
 @EventBusSubscriber
 public final class SharkSpawnCapProcedure {
+   /** The direct result of something a player or mob did. Cancelling these would eat an item or an animal. */
+   private static final Set<MobSpawnType> GAMEPLAY_SPAWNS = EnumSet.of(
+      MobSpawnType.BUCKET, MobSpawnType.BREEDING, MobSpawnType.MOB_SUMMONED, MobSpawnType.CONVERSION, MobSpawnType.TRIGGERED);
+
    private SharkSpawnCapProcedure() {
    }
 
@@ -24,7 +30,7 @@ public final class SharkSpawnCapProcedure {
       Mob mob = event.getEntity();
       EntityType<?> type = mob.getType();
       MobSpawnType spawnType = event.getSpawnType();
-      if (spawnType == MobSpawnType.BUCKET || spawnType == MobSpawnType.BREEDING) {
+      if (GAMEPLAY_SPAWNS.contains(spawnType)) {
          return;
       }
       boolean manual = spawnType == MobSpawnType.SPAWN_EGG || spawnType == MobSpawnType.COMMAND || spawnType == MobSpawnType.DISPENSER;

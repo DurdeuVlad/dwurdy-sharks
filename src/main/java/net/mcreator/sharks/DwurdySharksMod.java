@@ -15,6 +15,8 @@ import net.mcreator.sharks.init.DwurdySharksModEnchantments;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksModGameRules;
 import net.mcreator.sharks.init.DwurdySharksModItems;
+import net.mcreator.sharks.item.SharkBucketItem;
+import net.mcreator.sharks.init.DwurdySharksModLootModifiers;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.mcreator.sharks.init.DwurdySharksModPotions;
 import net.mcreator.sharks.init.DwurdySharksModSounds;
@@ -24,12 +26,14 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Tuple;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import net.minecraftforge.fml.util.thread.SidedThreadGroups;
 import net.minecraftforge.network.NetworkEvent;
@@ -68,9 +72,20 @@ public class DwurdySharksMod {
       DwurdySharksModTabs.REGISTRY.register(modEventBus);
       DwurdySharksModEnchantments.REGISTRY.register(modEventBus);
       DwurdySharksModBiomeModifiers.REGISTRY.register(modEventBus);
+      DwurdySharksModLootModifiers.REGISTRY.register(modEventBus);
       DwurdySharksModPotions.REGISTRY.register(modEventBus);
       DwurdySharksModMobEffects.REGISTRY.register(modEventBus);
       DwurdySharksModGameRules.register();
+      modEventBus.addListener(this::registerDispenserBehaviors);
+   }
+
+   private void registerDispenserBehaviors(FMLCommonSetupEvent event) {
+      // Mods set up in parallel and the dispenser registry is a plain map, hence enqueueWork.
+      event.enqueueWork(() -> DwurdySharksModItems.REGISTRY.getEntries().forEach(holder -> {
+         if (holder.get() instanceof SharkBucketItem bucket) {
+            bucket.registerDispenserBehavior();
+         }
+      }));
    }
 
    public static <T> void addNetworkMessage(
@@ -89,6 +104,12 @@ public class DwurdySharksMod {
       }
    }
 
+   /** Queued work holds on to entities, and through them to the whole world, so it must not outlive the server. */
+   @SubscribeEvent
+   public void onServerStopped(ServerStoppedEvent event) {
+      workQueue.clear();
+   }
+
    public static int getPendingServerWork() {
       return workQueue.size();
    }
@@ -103,8 +124,8 @@ public class DwurdySharksMod {
                actions.add(work);
             }
          });
-         actions.forEach(e -> e.getA().run());
          workQueue.removeAll(actions);
+         actions.forEach(e -> e.getA().run());
       }
    }
 }

@@ -69,16 +69,16 @@ public class AxodileOnEntityTickUpdateProcedure {
             }
          }
 
-         if (world.getBlockState(BlockPos.containing(x, y + 1.0, z)).getBlock() == Blocks.ICE
-            || world.getBlockState(BlockPos.containing(x, y + 1.0, z)).getBlock() == Blocks.FROSTED_ICE) {
-            world.destroyBlock(BlockPos.containing(x, y + 1.0, z), false);
-            world.setBlock(BlockPos.containing(x, y + 1.0, z), Blocks.WATER.defaultBlockState(), 3);
-         }
-
-         if (world.getBlockState(BlockPos.containing(x, y + 1.0, z)).is(BlockTags.create(new ResourceLocation("minecraft:ice")))) {
-            world.destroyBlock(BlockPos.containing(x, y + 1.0, z), false);
-            entity.setDeltaMovement(new Vec3(0.0, 1.0, 0.0));
-            DwurdySharksMod.queueServerWork(2, () -> entity.setDeltaMovement(new Vec3(0.0, 0.0, 0.0)));
+         BlockPos above = BlockPos.containing(x, y + 1.0, z);
+         if (world.getBlockState(above).is(BlockTags.ICE) && EntityGriefing.isAllowed(entity)) {
+            boolean thinIce = world.getBlockState(above).is(Blocks.ICE) || world.getBlockState(above).is(Blocks.FROSTED_ICE);
+            world.destroyBlock(above, false, entity);
+            if (thinIce) {
+               world.setBlock(above, Blocks.WATER.defaultBlockState(), 3);
+            } else {
+               entity.setDeltaMovement(new Vec3(0.0, 1.0, 0.0));
+               DwurdySharksMod.queueServerWork(2, () -> entity.setDeltaMovement(Vec3.ZERO));
+            }
          }
       }
    }

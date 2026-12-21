@@ -21,11 +21,11 @@ public class ParasiteMobEffect extends MobEffect {
    }
 
    public boolean isDurationEffectTick(int duration, int amplifier) {
-      return true;
+      return duration % 10 == 0;
    }
 
    public void applyEffectTick(LivingEntity entity, int amplifier) {
-      ParasiteOnEffectActiveTickProcedure.execute(entity.level(), entity);
+      ParasiteOnEffectActiveTickProcedure.execute(entity);
       super.applyEffectTick(entity, amplifier);
    }
 }

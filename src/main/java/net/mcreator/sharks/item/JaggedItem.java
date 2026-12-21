@@ -98,8 +98,15 @@ public abstract class JaggedItem extends ArmorItem {
       @Override
       public void initializeClient(Consumer<IClientItemExtensions> consumer) {
          consumer.accept(new IClientItemExtensions() {
+            // Baking the layer on every frame made worn armour expensive to draw.
+            private HumanoidModel model;
+
             @OnlyIn(Dist.CLIENT)
             public HumanoidModel getHumanoidArmorModel(LivingEntity living, ItemStack stack, EquipmentSlot slot, HumanoidModel defaultModel) {
+               if (this.model != null) {
+                  return this.pose(this.model, living, defaultModel);
+               }
+
                HumanoidModel armorModel = new HumanoidModel(
                   new ModelPart(
                      Collections.emptyList(),
@@ -121,6 +128,11 @@ public abstract class JaggedItem extends ArmorItem {
                      )
                   )
                );
+               this.model = armorModel;
+               return this.pose(armorModel, living, defaultModel);
+            }
+
+            private HumanoidModel pose(HumanoidModel armorModel, LivingEntity living, HumanoidModel defaultModel) {
                armorModel.crouching = living.isShiftKeyDown();
                armorModel.riding = defaultModel.riding;
                armorModel.young = living.isBaby();
@@ -138,7 +150,14 @@ public abstract class JaggedItem extends ArmorItem {
       @Override
       public void initializeClient(Consumer<IClientItemExtensions> consumer) {
          consumer.accept(new IClientItemExtensions() {
+            // Baking the layer on every frame made worn armour expensive to draw.
+            private HumanoidModel model;
+
             public HumanoidModel getHumanoidArmorModel(LivingEntity living, ItemStack stack, EquipmentSlot slot, HumanoidModel defaultModel) {
+               if (this.model != null) {
+                  return this.pose(this.model, living, defaultModel);
+               }
+
                HumanoidModel armorModel = new HumanoidModel(
                   new ModelPart(
                      Collections.emptyList(),
@@ -160,6 +179,11 @@ public abstract class JaggedItem extends ArmorItem {
                      )
                   )
                );
+               this.model = armorModel;
+               return this.pose(armorModel, living, defaultModel);
+            }
+
+            private HumanoidModel pose(HumanoidModel armorModel, LivingEntity living, HumanoidModel defaultModel) {
                armorModel.crouching = living.isShiftKeyDown();
                armorModel.riding = defaultModel.riding;
                armorModel.young = living.isBaby();

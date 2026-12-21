@@ -11,7 +11,7 @@ displayURL="https://github.com/DurdeuVlad/dwurdy-sharks"
 logoFile="logo.png"
 credits="Community maintenance fork of Ben's Sharks, originally a solo project by benndevs (1st Year Computer Science student)."
 authors="benndevs, Dwurdy"
-description="A simplistic approach towards one of the ocean's most complex creatures. Maintained fork of Ben's Sharks: fixes the persistent-shark despawn bug (upstream issue #7). Minecraft 1.20.1 Forge build."
+description="A simplistic approach towards one of the ocean's most complex creatures. Maintained fork of Ben's Sharks: wild sharks despawn normally, everything is configurable, and it is tested on dedicated servers beside other mods."
 
 [[dependencies.${mod_id}]]
 modId="forge"

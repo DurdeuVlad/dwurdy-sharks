@@ -14,7 +14,7 @@ import net.mcreator.sharks.procedures.AggressiveSharksProcedureProcedure;
 import net.mcreator.sharks.procedures.BarracudaEntityIsHurtProcedure;
 import net.mcreator.sharks.procedures.BarracudaOnEntityTickUpdateProcedure;
 import net.mcreator.sharks.procedures.BarracudaOnInitialEntitySpawnProcedure;
-import net.mcreator.sharks.procedures.BarracudaRightClickedOnEntityProcedure;
+import net.mcreator.sharks.item.SharkBucketItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -39,7 +39,6 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.SpawnPlacements;
-import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -234,7 +233,7 @@ public class BarracudaEntity extends PathfinderMob implements GeoEntity {
       double y = this.getY();
       double z = this.getZ();
       Level world = this.level();
-      BarracudaRightClickedOnEntityProcedure.execute(world, x, y, z, this, sourceentity);
+      SharkBucketItem.pickUp(this, sourceentity, DwurdySharksModItems.BARRACUDA_BUCKET.get());
       return retval;
    }
 
@@ -351,19 +350,16 @@ public class BarracudaEntity extends PathfinderMob implements GeoEntity {
       return PlayState.CONTINUE;
    }
 
-   protected void tickDeath() {
-      this.deathTime++;
-      if (this.deathTime == 20) {
-         this.remove(RemovalReason.KILLED);
-         this.dropExperience();
-      }
-   }
-
    public String getSyncedAnimation() {
       return (String)this.entityData.get(ANIMATION);
    }
 
    public void setAnimation(String animation) {
+      // Already idle: resending "empty" every tick would only produce entity data packets.
+      if ("empty".equals(animation) && "empty".equals(this.animationprocedure) && "undefined".equals(this.getSyncedAnimation())) {
+         return;
+      }
+
       this.entityData.set(ANIMATION, animation);
    }
 

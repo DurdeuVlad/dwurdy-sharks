@@ -22,6 +22,7 @@ public final class DwurdySharksConfig {
    public static final ForgeConfigSpec.DoubleValue SHARK_DAMAGE_MULTIPLIER;
    public static final ForgeConfigSpec.DoubleValue MEGALODON_DAMAGE;
    public static final ForgeConfigSpec.BooleanValue MEGALODON_ARMOR_BYPASS;
+   public static final ForgeConfigSpec.DoubleValue SEEKER_SHARK_DAMAGE;
    public static final ForgeConfigSpec.DoubleValue SHARK_SPEED_MULTIPLIER;
    public static final ForgeConfigSpec.IntValue DRYOUT_DELAY_TICKS;
    public static final ForgeConfigSpec.IntValue DRYOUT_DURATION_TICKS;
@@ -94,6 +95,10 @@ public final class DwurdySharksConfig {
          .comment("False (default, recommended): Megalodon damage is reduced by armor like every other attack.",
             "True routes Megalodon hits through the dwurdysharks:megalodon_bite damage type, which bypasses armor.")
          .define("megalodonArmorBypass", false);
+      SEEKER_SHARK_DAMAGE = builder
+         .comment("Magic damage of the Thalassoger's homing seeker shark (default 10.0 = 5 hearts). It ignores armor",
+            "but a raised shield blocks it.")
+         .defineInRange("seekerSharkDamage", 10.0, 0.0, 1000.0);
       builder.comment("Per-species damage multipliers, stacked with sharkDamageMultiplier (1.0 = unchanged).").push("speciesMultiplier");
       for (String species : SPECIES_KEYS) {
          SPECIES_DAMAGE_MULTIPLIERS.put(species, builder.defineInRange(species, 1.0, 0.0, 100.0));
@@ -128,7 +133,7 @@ public final class DwurdySharksConfig {
          .define("itemEatingEnabled", true);
       SHARKS_ATTACK_BOATS = builder
          .comment("True: large sharks (large_sharks tag) actively seek out and ram boats or chest boats",
-            "carrying passengers, breaking the boat after a few hits — border/moat deterrent.",
+            "carrying passengers, breaking the boat after a few hits, a border or moat deterrent.",
             "False (default): sharks ignore boats. Tamed sharks never attack boats; empty boats are",
             "ignored. Independent of the dwurdySharksAggressiveSharks gamerule.")
          .define("sharksAttackBoats", false);
