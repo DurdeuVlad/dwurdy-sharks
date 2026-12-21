@@ -1,13 +1,9 @@
 package net.mcreator.sharks.block;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModBlockEntities;
-import net.mcreator.sharks.procedures.LandMineBlockDestroyedByExplosionProcedure;
-import net.mcreator.sharks.procedures.LandMineEntityWalksOnTheBlockProcedure;
-import net.mcreator.sharks.procedures.LandMineOnBlockHitByProjectileProcedure;
-import net.mcreator.sharks.procedures.LandMineOnBlockRightClickedProcedure;
-import net.mcreator.sharks.procedures.LandMineRedstoneOnProcedure;
-import net.mcreator.sharks.procedures.LandMineUpdateTickProcedure;
+import net.mcreator.sharks.procedures.LandMineProcedure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -23,8 +19,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Explosion;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -83,7 +81,6 @@ public class LandMineBlock extends BaseEntityBlock implements SimpleWaterloggedB
             .hasPostProcess((bs, br, bp) -> true)
             .emissiveRendering((bs, br, bp) -> true)
             .isRedstoneConductor((bs, br, bp) -> false)
-            .noLootTable()
       );
       this.registerDefaultState(
          (BlockState)((BlockState)((BlockState)this.stateDefinition.any()).setValue(FACING, Direction.NORTH)).setValue(WATERLOGGED, false)
@@ -142,6 +139,10 @@ public class LandMineBlock extends BaseEntityBlock implements SimpleWaterloggedB
          world.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
       }
 
+      if (facing == Direction.DOWN && !state.canSurvive(world, currentPos)) {
+         world.scheduleTick(currentPos, this, 1);
+      }
+
       return super.updateShape(state, facing, facingState, world, currentPos, facingPos);
    }
 
@@ -157,56 +158,57 @@ public class LandMineBlock extends BaseEntityBlock implements SimpleWaterloggedB
       return true;
    }
 
+   public boolean canSurvive(BlockState state, LevelReader world, BlockPos pos) {
+      return world.getBlockState(pos.below()).canOcclude();
+   }
+
+   public List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+      return List.of(new ItemStack(this));
+   }
+
    public void onPlace(BlockState blockstate, Level world, BlockPos pos, BlockState oldState, boolean moving) {
       super.onPlace(blockstate, world, pos, oldState, moving);
-      world.scheduleTick(pos, this, 1);
+      if (world.hasNeighborSignal(pos)) {
+         LandMineProcedure.trigger(world, pos);
+      }
    }
 
    public void neighborChanged(BlockState blockstate, Level world, BlockPos pos, Block neighborBlock, BlockPos fromPos, boolean moving) {
       super.neighborChanged(blockstate, world, pos, neighborBlock, fromPos, moving);
-      if (world.getBestNeighborSignal(pos) > 0) {
-         LandMineRedstoneOnProcedure.execute(world, pos.getX(), pos.getY(), pos.getZ());
+      if (world.hasNeighborSignal(pos)) {
+         LandMineProcedure.trigger(world, pos);
       }
    }
 
    public void tick(BlockState blockstate, ServerLevel world, BlockPos pos, RandomSource random) {
       super.tick(blockstate, world, pos, random);
-      int x = pos.getX();
-      int y = pos.getY();
-      int z = pos.getZ();
-      LandMineUpdateTickProcedure.execute(world, x, y, z);
-      world.scheduleTick(pos, this, 1);
-   }
-
-   public void wasExploded(Level world, BlockPos pos, Explosion e) {
-      super.wasExploded(world, pos, e);
-      LandMineBlockDestroyedByExplosionProcedure.execute();
+      if (!blockstate.canSurvive(world, pos)) {
+         world.destroyBlock(pos, false);
+         popResource(world, pos, new ItemStack(this));
+      }
    }
 
    public void entityInside(BlockState blockstate, Level world, BlockPos pos, Entity entity) {
       super.entityInside(blockstate, world, pos, entity);
-      LandMineEntityWalksOnTheBlockProcedure.execute(world, pos.getX(), pos.getY(), pos.getZ());
+      if (LandMineProcedure.canTrigger(entity)) {
+         LandMineProcedure.trigger(world, pos);
+      }
    }
 
    public void stepOn(Level world, BlockPos pos, BlockState blockstate, Entity entity) {
       super.stepOn(world, pos, blockstate, entity);
-      LandMineEntityWalksOnTheBlockProcedure.execute(world, pos.getX(), pos.getY(), pos.getZ());
+      if (LandMineProcedure.canTrigger(entity)) {
+         LandMineProcedure.trigger(world, pos);
+      }
    }
 
    public void onProjectileHit(Level world, BlockState blockstate, BlockHitResult hit, Projectile entity) {
-      LandMineOnBlockHitByProjectileProcedure.execute(world, hit.getBlockPos().getX(), hit.getBlockPos().getY(), hit.getBlockPos().getZ());
+      LandMineProcedure.trigger(world, hit.getBlockPos());
    }
 
    public InteractionResult use(BlockState blockstate, Level world, BlockPos pos, Player entity, InteractionHand hand, BlockHitResult hit) {
       super.use(blockstate, world, pos, entity, hand, hit);
-      int x = pos.getX();
-      int y = pos.getY();
-      int z = pos.getZ();
-      double hitX = hit.getLocation().x;
-      double hitY = hit.getLocation().y;
-      double hitZ = hit.getLocation().z;
-      Direction direction = hit.getDirection();
-      LandMineOnBlockRightClickedProcedure.execute(world, x, y, z);
+      LandMineProcedure.trigger(world, pos);
       return InteractionResult.SUCCESS;
    }
 }

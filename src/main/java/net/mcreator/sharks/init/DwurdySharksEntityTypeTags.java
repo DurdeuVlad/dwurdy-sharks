@@ -15,6 +15,16 @@ public final class DwurdySharksEntityTypeTags {
       new ResourceLocation("dwurdysharks", "ambient_fish")
    );
 
+   /** Attackers whose bite applies Bleeding. */
+   public static final TagKey<EntityType<?>> CAUSES_BLEEDING = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "causes_bleeding")
+   );
+   /** Wild mobs that turn on whoever is bleeding nearby. */
+   public static final TagKey<EntityType<?>> SMELLS_BLOOD = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "smells_blood")
+   );
    public static final TagKey<EntityType<?>> AXODILE_PREY = TagKey.create(
       Registries.ENTITY_TYPE,
       new ResourceLocation("dwurdysharks", "axodile_prey")

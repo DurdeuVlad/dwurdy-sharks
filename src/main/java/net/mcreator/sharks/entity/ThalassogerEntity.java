@@ -23,7 +23,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
@@ -143,6 +142,7 @@ public class ThalassogerEntity extends Raider implements RangedAttackMob, GeoEnt
    }
 
    public void performRangedAttack(LivingEntity target, float flval) {
+      this.setAnimation("shoot");
       SeekerSharkProjectileEntity.shoot(this, target);
    }
 
@@ -206,19 +206,16 @@ public class ThalassogerEntity extends Raider implements RangedAttackMob, GeoEnt
       return PlayState.CONTINUE;
    }
 
-   protected void tickDeath() {
-      this.deathTime++;
-      if (this.deathTime == 20) {
-         this.remove(RemovalReason.KILLED);
-         this.dropExperience();
-      }
-   }
-
    public String getSyncedAnimation() {
       return (String)this.entityData.get(ANIMATION);
    }
 
    public void setAnimation(String animation) {
+      // Already idle: resending "empty" every tick would only produce entity data packets.
+      if ("empty".equals(animation) && "empty".equals(this.animationprocedure) && "undefined".equals(this.getSyncedAnimation())) {
+         return;
+      }
+
       this.entityData.set(ANIMATION, animation);
    }
 

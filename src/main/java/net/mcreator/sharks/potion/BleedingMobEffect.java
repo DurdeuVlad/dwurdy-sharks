@@ -11,11 +11,11 @@ public class BleedingMobEffect extends MobEffect {
    }
 
    public boolean isDurationEffectTick(int duration, int amplifier) {
-      return true;
+      return duration % 10 == 0;
    }
 
    public void applyEffectTick(LivingEntity entity, int amplifier) {
-      BleedingOnEffectActiveTickProcedure.execute(entity.level(), entity.getX(), entity.getY(), entity.getZ(), entity);
+      BleedingOnEffectActiveTickProcedure.execute(entity);
       super.applyEffectTick(entity, amplifier);
    }
 }

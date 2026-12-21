@@ -16,6 +16,10 @@ $ocean = @('ocean','deep_ocean','frozen_ocean','deep_frozen_ocean','cold_ocean',
 $badJson = Get-ChildItem $modDir -Filter '*.json' -File | Where-Object {
     $biomes = (Get-Content $_.FullName -Raw | ConvertFrom-Json).biomes
     if ($biomes -is [string]) { $biomes = @($biomes) }
+    # Modded oceans: an intersection is ocean-only as soon as one of its terms is the ocean tag.
+    if ($biomes -isnot [string] -and $biomes -isnot [array]) {
+        return -not ($biomes.type -eq 'forge:and' -and $biomes.values -contains '#dwurdysharks:shark_spawning_oceans')
+    }
     $biomes | Where-Object { -not $_.StartsWith('#') -and ($ocean -notcontains ($_.Split(':')[-1])) }
 }
 if ($badJson) {

@@ -15,7 +15,7 @@ No Fabric build and no other Minecraft version is claimed.
 
 ### How the 1.20.1 branch is verified
 
-- `./gradlew runGameTestServer`: the same 33 required GameTests as 1.21.1, on the dev server.
+- `./gradlew runGameTestServer`: the same 48 required GameTests as 1.21.1, on the dev server.
 - `tools/ci-production-boot.sh`: the release jar on the official Forge 1.20.1 dedicated server
   (oldest and newest supported Forge and GeckoLib), every mod mob summoned and ticked over RCON,
   zero error lines allowed.

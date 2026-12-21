@@ -33,7 +33,7 @@ Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github
 
 ## Download
 
-This branch builds **Dwurdy Sharks 1.4.1 for Minecraft 1.20.1 + Forge**. Get the jar (`dwurdysharks-1.4.1+mc1.20.1-forge.jar`) from [CurseForge](https://www.curseforge.com/projects/1693295) (pick the 1.20.1 Forge file) and place it in your instance or server's `mods/` folder together with GeckoLib.
+This branch builds **Dwurdy Sharks 1.5.0 for Minecraft 1.20.1 + Forge**. Get the jar (`dwurdysharks-1.5.0+mc1.20.1-forge.jar`) from [CurseForge](https://www.curseforge.com/projects/1693295) (pick the 1.20.1 Forge file) and place it in your instance or server's `mods/` folder together with GeckoLib.
 
 | Target | Status |
 | --- | --- |
@@ -57,14 +57,17 @@ Dwurdy Sharks keeps the original content and compatibility surface while restori
 
 ## Features
 
-### 🆕 New in 1.3.0
+### 🆕 New in 1.5.0
 
-- **`dwurdySharksAggressiveSharks` gamerule** (opt-in, `false` by default): large predatory sharks (great white, bull, tiger, mako, megalodon, and more) actively hunt players. Filter feeders and tamed sharks stay passive. See [docs/GAMERULES.md](docs/GAMERULES.md).
-- **In-game effect descriptions** for the nine custom mob effects, on the effects screen and potion tooltips.
-- **Simplified Chinese localization** (`zh_cn`) covering all 157 lang keys.
-- **Shader-friendly rendering**: sharks render in the cutout pass, fixing invisible sharks above water with shader packs such as Iris "makeup-ultrafast".
-- **Tamed sharks no longer beach themselves** following their owner; they only path through water.
-- Full details and verification evidence: [release notes](docs/releases/v1.3.0-mc1.21.1.md).
+- **Friendlier to modpacks**: pillager outposts and woodland mansions keep their own loot, sharks spawn in modded oceans, and parasites, buckets and hatchlings work even with natural spawns off.
+- **Frenzy fixed**: it no longer permanently changes a player's or shark's swim speed, and worlds damaged by older versions repair themselves.
+- **Buckets behave like vanilla fish buckets**, including in dispensers, and remember health and name tags.
+- **Clearer in game**: item tooltips say what to do with each odd item, and recipes unlock in the recipe book.
+- Full list: [release notes](docs/releases/v1.5.0-mc1.20.1.md).
+
+### 🎣 Feed the sharks
+
+Killing a shark drops nothing. Craft a **Fish Bucket** (or a **Krill Bucket** for filter feeders) and right-click a shark with it: tiger sharks give teeth, blue sharks give turtle scutes, Greenland sharks give the Tide armor trim, and great whites, makos and Megalodon give powerful effects. Most sharks are hungry again after five minutes.
 
 ### 🦈 A whole ocean of trouble
 

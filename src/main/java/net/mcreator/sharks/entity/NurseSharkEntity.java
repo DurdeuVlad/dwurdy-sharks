@@ -8,14 +8,12 @@ import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.procedures.SharkAttackBoatProcedure;
 import net.mcreator.sharks.procedures.StopRidingBoatProcedure;
-import net.mcreator.sharks.procedures.SharkBleedProcedure;
 import net.mcreator.sharks.procedures.EatDroppedItemProcedure;
 import net.mcreator.sharks.procedures.RightClickSpeedProcedure;
 import net.mcreator.sharks.procedures.FollowIfTamedProcedure;
 import net.mcreator.sharks.procedures.AggressiveSharksProcedureProcedure;
 import net.mcreator.sharks.procedures.IfTamedProcedure;
 import net.mcreator.sharks.procedures.NurseSharkEntityIsHurtProcedure;
-import net.mcreator.sharks.procedures.NurseSharkItIsStruckByLightningProcedure;
 import net.mcreator.sharks.procedures.NurseSharkOnEntityTickUpdateProcedure;
 import net.mcreator.sharks.procedures.NurseSharkOnInitialEntitySpawnProcedure;
 import net.mcreator.sharks.procedures.NurseSharkPlayerCollidesWithThisEntityProcedure;
@@ -47,7 +45,6 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -295,7 +292,7 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
          );
       this.goalSelector.addGoal(12, new PanicGoal(this, 1.2));
       this.goalSelector.addGoal(13, new RandomLookAroundGoal(this));
-      this.goalSelector.addGoal(15, new LookAtPlayerGoal(this, WaterAnimal.class, 128.0F));
+      this.goalSelector.addGoal(15, new LookAtPlayerGoal(this, WaterAnimal.class, 16.0F));
       this.goalSelector.addGoal(16, new AvoidEntityGoal(this, MegalodonEntity.class, 32.0F, 1.0, 1.2));
       this.goalSelector.addGoal(17, new AvoidEntityGoal(this, Dolphin.class, 16.0F, 1.0, 1.2));
       this.goalSelector.addGoal(18, new AvoidEntityGoal(this, ShrakEntity.class, 16.0F, 1.0, 1.2));
@@ -328,7 +325,6 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
 
    public void thunderHit(ServerLevel serverWorld, LightningBolt lightningBolt) {
       super.thunderHit(serverWorld, lightningBolt);
-      NurseSharkItIsStruckByLightningProcedure.execute();
    }
 
    public boolean hurt(DamageSource source, float amount) {
@@ -406,10 +402,16 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
    public void baseTick() {
       super.baseTick();
       NurseSharkOnEntityTickUpdateProcedure.execute(this.level(), this);
-      FollowIfTamedProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
-      RightClickSpeedProcedure.execute(this);
+      if (!this.level().isClientSide()) {
+         int staggeredTick = this.tickCount + this.getId();
+         if (staggeredTick % 10 == 0) {
+            FollowIfTamedProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
+         }
+         if (staggeredTick % 100 == 0) {
+            RightClickSpeedProcedure.execute(this);
+         }
+      }
       EatDroppedItemProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
-      SharkBleedProcedure.execute(this.level(), this);
       SharkAttackBoatProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
       StopRidingBoatProcedure.execute(this);
    }
@@ -534,19 +536,16 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
       return PlayState.CONTINUE;
    }
 
-   protected void tickDeath() {
-      this.deathTime++;
-      if (this.deathTime == 20) {
-         this.remove(RemovalReason.KILLED);
-         this.dropExperience();
-      }
-   }
-
    public String getSyncedAnimation() {
       return (String)this.entityData.get(ANIMATION);
    }
 
    public void setAnimation(String animation) {
+      // Already idle: resending "empty" every tick would only produce entity data packets.
+      if ("empty".equals(animation) && "empty".equals(this.animationprocedure) && "undefined".equals(this.getSyncedAnimation())) {
+         return;
+      }
+
       this.entityData.set(ANIMATION, animation);
    }
 

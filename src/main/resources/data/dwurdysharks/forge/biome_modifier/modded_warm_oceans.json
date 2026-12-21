@@ -1,0 +1,104 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": {
+    "type": "forge:and",
+    "values": [
+      "#dwurdysharks:shark_spawning_oceans",
+      "#forge:is_hot/overworld",
+      {
+        "type": "forge:not",
+        "value": [
+          "minecraft:ocean",
+          "minecraft:deep_ocean",
+          "minecraft:frozen_ocean",
+          "minecraft:deep_frozen_ocean",
+          "minecraft:cold_ocean",
+          "minecraft:deep_cold_ocean",
+          "minecraft:lukewarm_ocean",
+          "minecraft:deep_lukewarm_ocean",
+          "minecraft:warm_ocean"
+        ]
+      }
+    ]
+  },
+  "spawners": [
+    {
+      "type": "dwurdysharks:barracuda",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "dwurdysharks:blacktip_reef_shark",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "dwurdysharks:bonnethead_shark",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "dwurdysharks:bull_shark",
+      "weight": 4,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "dwurdysharks:krill",
+      "weight": 20,
+      "minCount": 5,
+      "maxCount": 12
+    },
+    {
+      "type": "dwurdysharks:lemon_shark",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "dwurdysharks:mako_shark",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "dwurdysharks:nurse_shark",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "dwurdysharks:pilot_fish",
+      "weight": 12,
+      "minCount": 3,
+      "maxCount": 5
+    },
+    {
+      "type": "dwurdysharks:remora",
+      "weight": 12,
+      "minCount": 3,
+      "maxCount": 3
+    },
+    {
+      "type": "dwurdysharks:tiger_shark",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "dwurdysharks:whale_shark",
+      "weight": 5,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "dwurdysharks:whitetip_shark",
+      "weight": 8,
+      "minCount": 1,
+      "maxCount": 1
+    }
+  ]
+}

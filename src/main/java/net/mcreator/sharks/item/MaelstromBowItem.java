@@ -5,7 +5,6 @@ import net.mcreator.sharks.procedures.MaelstromBowCanUseRangedItemProcedure;
 import net.mcreator.sharks.procedures.MaelstromBowEntitySwingsItemProcedure;
 import net.mcreator.sharks.procedures.MaelstromBowRangedItemShootsProjectileProcedure;
 import net.mcreator.sharks.procedures.MaelstromBowRightclickedProcedure;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
@@ -15,7 +14,6 @@ import net.minecraft.world.entity.projectile.AbstractArrow.Pickup;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ProjectileWeaponItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.Item.Properties;
@@ -40,7 +38,7 @@ public class MaelstromBowItem extends Item {
 
    public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {
       InteractionResultHolder<ItemStack> ar = InteractionResultHolder.fail(entity.getItemInHand(hand));
-      if (MaelstromBowCanUseRangedItemProcedure.execute(entity) && (entity.getAbilities().instabuild || this.findAmmo(entity) != ItemStack.EMPTY)) {
+      if (MaelstromBowCanUseRangedItemProcedure.execute(entity)) {
          ar = InteractionResultHolder.success(entity.getItemInHand(hand));
          entity.startUsingItem(hand);
       }
@@ -62,37 +60,12 @@ public class MaelstromBowItem extends Item {
             return;
          }
 
-         ItemStack stack = this.findAmmo(player);
-         if (player.getAbilities().instabuild || stack != ItemStack.EMPTY) {
+         if (player.getAbilities().instabuild || MaelstromBowCanUseRangedItemProcedure.execute(player)) {
             SeekingArrowEntity projectile = SeekingArrowEntity.shoot(world, entity, world.getRandom(), pullingPower);
+            projectile.pickup = Pickup.DISALLOWED;
             itemstack.hurtAndBreak(1, entity, _brokenEntity -> _brokenEntity.broadcastBreakEvent(entity.getUsedItemHand()));
-            if (player.getAbilities().instabuild) {
-               projectile.pickup = Pickup.CREATIVE_ONLY;
-            } else if (stack.isDamageableItem()) {
-               if (world instanceof ServerLevel serverLevel) {
-                  stack.hurtAndBreak(1, player, _brokenEntity -> {});
-               }
-            } else {
-               stack.shrink(1);
-            }
-
             MaelstromBowRangedItemShootsProjectileProcedure.execute(world, entity);
          }
       }
-   }
-
-   private ItemStack findAmmo(Player player) {
-      ItemStack stack = ProjectileWeaponItem.getHeldProjectile(player, e -> e.getItem() == SeekingArrowEntity.PROJECTILE_ITEM.getItem());
-      if (stack == ItemStack.EMPTY) {
-         for (int i = 0; i < player.getInventory().items.size(); i++) {
-            ItemStack teststack = (ItemStack)player.getInventory().items.get(i);
-            if (teststack != null && teststack.getItem() == SeekingArrowEntity.PROJECTILE_ITEM.getItem()) {
-               stack = teststack;
-               break;
-            }
-         }
-      }
-
-      return stack;
    }
 }

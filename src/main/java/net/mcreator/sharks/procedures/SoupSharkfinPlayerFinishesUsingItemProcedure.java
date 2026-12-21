@@ -9,7 +9,7 @@ public class SoupSharkfinPlayerFinishesUsingItemProcedure {
    public static void execute(Entity entity) {
       if (entity != null) {
          if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-            _entity.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 18000, 0));
+            _entity.addEffect(new MobEffectInstance(MobEffects.DARKNESS, 1200, 0));
          }
       }
    }

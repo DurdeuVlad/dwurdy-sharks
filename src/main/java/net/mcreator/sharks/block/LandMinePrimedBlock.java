@@ -2,7 +2,12 @@ package net.mcreator.sharks.block;
 
 import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModBlockEntities;
+import net.mcreator.sharks.procedures.LandMineProcedure;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.util.RandomSource;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -139,5 +144,22 @@ public class LandMinePrimedBlock extends BaseEntityBlock implements SimpleWaterl
 
    public boolean canConnectRedstone(BlockState state, BlockGetter world, BlockPos pos, Direction side) {
       return true;
+   }
+
+   public void onPlace(BlockState blockstate, Level world, BlockPos pos, BlockState oldState, boolean moving) {
+      super.onPlace(blockstate, world, pos, oldState, moving);
+      LandMineProcedure.scheduleFuse(world, pos, this);
+   }
+
+   public void tick(BlockState blockstate, ServerLevel world, BlockPos pos, RandomSource random) {
+      LandMineProcedure.detonate(world, pos);
+   }
+
+   /** Mines left primed by a restart under 1.4.1 and older have no fuse; touching one lights it again. */
+   public void entityInside(BlockState blockstate, Level world, BlockPos pos, Entity entity) {
+      super.entityInside(blockstate, world, pos, entity);
+      if (LandMineProcedure.canTrigger(entity)) {
+         LandMineProcedure.scheduleFuse(world, pos, this);
+      }
    }
 }

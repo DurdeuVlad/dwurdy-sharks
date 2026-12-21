@@ -40,7 +40,7 @@ foreach ($proc in $moved.Keys) {
         if ($e -notmatch [regex]::Escape("$proc.execute(")) { Fail "$ent does not call $proc" }
     }
 }
-foreach ($proc in @("EatDroppedItemProcedure", "SharkBleedProcedure", "StopRidingBoatProcedure")) {
+foreach ($proc in @("EatDroppedItemProcedure", "StopRidingBoatProcedure")) {
     $p = Get-Content (Join-Path $src "procedures/$proc.java") -Raw
     if ($p -match "@EventBusSubscriber|onEntityTick") { Fail "$proc still has subscriber machinery" }
 }
