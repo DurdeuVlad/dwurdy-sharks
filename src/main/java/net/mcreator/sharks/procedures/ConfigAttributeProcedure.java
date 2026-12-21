@@ -44,7 +44,7 @@ public final class ConfigAttributeProcedure {
       if (multiplier == 1.0) {
          speed.removeModifier(SPEED_MODIFIER_ID);
       } else {
-         speed.addTransientModifier(
+         addOrUpdate(speed,
             new AttributeModifier(SPEED_MODIFIER_ID, "dwurdysharks:config_speed", multiplier - 1.0, AttributeModifier.Operation.MULTIPLY_TOTAL));
       }
    }
@@ -59,7 +59,7 @@ public final class ConfigAttributeProcedure {
          health.removeModifier(HEALTH_MODIFIER_ID);
          return;
       }
-      health.addTransientModifier(
+      addOrUpdate(health,
          new AttributeModifier(HEALTH_MODIFIER_ID, "dwurdysharks:config_health", override - health.getBaseValue(), AttributeModifier.Operation.ADDITION));
       if (living.getHealth() > living.getMaxHealth()) {
          living.setHealth(living.getMaxHealth());
@@ -75,8 +75,14 @@ public final class ConfigAttributeProcedure {
       if (multiplier == 1.0) {
          range.removeModifier(AGGRO_RANGE_MODIFIER_ID);
       } else {
-         range.addTransientModifier(
+         addOrUpdate(range,
             new AttributeModifier(AGGRO_RANGE_MODIFIER_ID, "dwurdysharks:config_aggro_range", multiplier - 1.0, AttributeModifier.Operation.MULTIPLY_TOTAL));
       }
+   }
+
+   // 1.21.1 AttributeInstance.addOrUpdateTransientModifier; on 1.20.1 adding a UUID twice throws.
+   private static void addOrUpdate(AttributeInstance instance, AttributeModifier modifier) {
+      instance.removeModifier(modifier.getId());
+      instance.addTransientModifier(modifier);
    }
 }

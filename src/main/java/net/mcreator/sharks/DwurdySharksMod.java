@@ -8,6 +8,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import net.mcreator.sharks.init.DwurdySharksConfig;
+import net.mcreator.sharks.init.DwurdySharksModBiomeModifiers;
 import net.mcreator.sharks.init.DwurdySharksModBlockEntities;
 import net.mcreator.sharks.init.DwurdySharksModBlocks;
 import net.mcreator.sharks.init.DwurdySharksModEnchantments;
@@ -66,6 +67,7 @@ public class DwurdySharksMod {
       DwurdySharksModEntities.REGISTRY.register(modEventBus);
       DwurdySharksModTabs.REGISTRY.register(modEventBus);
       DwurdySharksModEnchantments.REGISTRY.register(modEventBus);
+      DwurdySharksModBiomeModifiers.REGISTRY.register(modEventBus);
       DwurdySharksModPotions.REGISTRY.register(modEventBus);
       DwurdySharksModMobEffects.REGISTRY.register(modEventBus);
       DwurdySharksModGameRules.register();

@@ -16,7 +16,7 @@ import net.minecraft.world.level.Level;
 
 public class FishBrothItem extends Item {
    public FishBrothItem() {
-      super(new Properties().stacksTo(1).rarity(Rarity.COMMON).food(new Builder().nutrition(7).saturationMod(1.0F).build()));
+      super(new Properties().stacksTo(1).rarity(Rarity.COMMON).food(new Builder().nutrition(7).saturationMod(1.0F).meat().build()));
    }
 
    public UseAnim getUseAnimation(ItemStack itemstack) {

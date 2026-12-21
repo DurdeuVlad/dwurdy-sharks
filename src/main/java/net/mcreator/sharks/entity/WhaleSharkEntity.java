@@ -30,6 +30,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
@@ -231,6 +232,12 @@ public class WhaleSharkEntity extends PathfinderMob implements GeoEntity {
    public void aiStep() {
       super.aiStep();
       this.updateSwingTime();
+   }
+
+   @Override
+   public MobType getMobType() {
+      // 1.21.1 marks this mob through the minecraft:aquatic entity tag; 1.20.1 uses MobType (Impaling, Bane-style checks).
+      return MobType.WATER;
    }
 
    public static void init(SpawnPlacementRegisterEvent event) {

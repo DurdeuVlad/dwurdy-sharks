@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "warm_ocean",
+    "lukewarm_ocean",
+    "ocean"
+  ],
+  "spawners": {
+    "type": "dwurdysharks:bonnethead_shark",
+    "weight": 4,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

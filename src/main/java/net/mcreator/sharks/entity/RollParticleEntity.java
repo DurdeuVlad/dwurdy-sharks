@@ -22,7 +22,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ThrownPotion;
-import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.ForgeMod;
@@ -119,7 +118,8 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
       }
    }
 
-   public boolean ignoreExplosion(Explosion explosion) {
+   @Override
+   public boolean ignoreExplosion() {
       return true;
    }
 

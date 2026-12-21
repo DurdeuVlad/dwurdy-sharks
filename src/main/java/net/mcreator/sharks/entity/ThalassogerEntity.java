@@ -21,6 +21,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -148,6 +149,12 @@ public class ThalassogerEntity extends Raider implements RangedAttackMob, GeoEnt
    public void aiStep() {
       super.aiStep();
       this.updateSwingTime();
+   }
+
+   @Override
+   public MobType getMobType() {
+      // 1.21.1 marks this mob through the minecraft:illager entity tag; 1.20.1 uses MobType (Impaling, Bane-style checks).
+      return MobType.ILLAGER;
    }
 
    public static void init(SpawnPlacementRegisterEvent event) {
