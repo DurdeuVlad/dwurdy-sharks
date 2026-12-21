@@ -1,0 +1,82 @@
+[
+ {
+  "file": "01-megalodon.jpg",
+  "title": "Meet the Megalodon",
+  "description": "The biggest predator in the ocean. Its bite has its own damage setting, and armor bypass is optional."
+ },
+ {
+  "file": "02-reef.jpg",
+  "title": "Life on the reef",
+  "description": "Blacktip, Lemon and Bonnethead sharks share the reef with Nurse Sharks resting on the bottom."
+ },
+ {
+  "file": "03-greatwhite.jpg",
+  "title": "Great White",
+  "description": "The classic predator. Hunts other sea life and fights back hard when hurt."
+ },
+ {
+  "file": "04-whaleshark.jpg",
+  "title": "Gentle giants",
+  "description": "The Whale Shark cruises with Pilot Fish and Remora. Filter feeders never attack players."
+ },
+ {
+  "file": "05-basking.jpg",
+  "title": "Basking Sharks eat krill",
+  "description": "Krill swarms feed the filter feeders and the fish that hunt them."
+ },
+ {
+  "file": "06-lineup.jpg",
+  "title": "23 creatures, one mod",
+  "description": "Great White, Tiger, Bull, Mako, Blue, Oceanic Whitetip, Lemon, Nurse, Greenland, Megalodon and many more."
+ },
+ {
+  "file": "07-greenland.jpg",
+  "title": "Greenland Shark under the ice",
+  "description": "Cold and frozen oceans get their own shark."
+ },
+ {
+  "file": "08-axodile.jpg",
+  "title": "Axodiles",
+  "description": "The Axodile and the Greater Axodile lurk at the water's edge."
+ },
+ {
+  "file": "09-landshark.jpg",
+  "title": "Land Shark",
+  "description": "A shark that lives on land and burrows under the sand."
+ },
+ {
+  "file": "10-barracuda.jpg",
+  "title": "Barracuda",
+  "description": "Fast hunters that sprint through schools of krill and pilot fish."
+ },
+ {
+  "file": "11-aggressive.jpg",
+  "title": "Want danger? Turn it on",
+  "description": "/gamerule dwurdySharksAggressiveSharks true makes big predators hunt players. Off by default."
+ },
+ {
+  "file": "12-boat.jpg",
+  "title": "Sharks that sink boats",
+  "description": "Opt in with sharksAttackBoats and large sharks ram occupied boats until they break."
+ },
+ {
+  "file": "13-armor.jpg",
+  "title": "Shark-tooth gear",
+  "description": "Jagged armor, the Shark Tooth Club, Megalodon Tooth, Spetum, Maelstrom Bow and the Land Mine."
+ },
+ {
+  "file": "14-food.jpg",
+  "title": "Cook the catch",
+  "description": "Shark fin soup, krill noodles, krill cake, cellophane noodles, fish broth, cooked barracuda and more."
+ },
+ {
+  "file": "15-plush.jpg",
+  "title": "Shark Plush",
+  "description": "A shark plushie to decorate your base."
+ },
+ {
+  "file": "16-tab.jpg",
+  "title": "Everything in one tab",
+  "description": "Spawn eggs, buckets, gear, food and the plush, all in the Dwurdy Sharks creative tab."
+ }
+]
