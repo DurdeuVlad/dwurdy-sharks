@@ -29,6 +29,9 @@ public final class ConfigAttributeProcedure {
          || !DwurdySharksConfig.isModEntity(living.getType())) {
          return;
       }
+      if (event.loadedFromDisk()) {
+         LegacyFrenzyRepairProcedure.repairMob(living);
+      }
       applySpeed(living);
       applyHealth(living);
       applyAggroRange(living);

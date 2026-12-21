@@ -10,7 +10,8 @@ import net.mcreator.sharks.procedures.StopRidingBoatProcedure;
 import net.mcreator.sharks.procedures.AggressiveSharksProcedureProcedure;
 import net.mcreator.sharks.procedures.CookiecutterSharkOnEntityTickUpdateProcedure;
 import net.mcreator.sharks.procedures.CookiecutterSharkOnInitialEntitySpawnProcedure;
-import net.mcreator.sharks.procedures.CookiecutterSharkRightClickedOnEntityProcedure;
+import net.mcreator.sharks.init.DwurdySharksModItems;
+import net.mcreator.sharks.item.SharkBucketItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -34,7 +35,6 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.SpawnPlacementTypes;
-import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -175,7 +175,7 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
             }
          );
       this.goalSelector.addGoal(27, new RandomSwimmingGoal(this, 1.0, 40));
-      this.goalSelector.addGoal(28, new AvoidEntityGoal(this, WaterAnimal.class, 512.0F, 1.0, 1.2));
+      this.goalSelector.addGoal(28, new AvoidEntityGoal(this, WaterAnimal.class, 32.0F, 1.0, 1.2));
       this.goalSelector.addGoal(30, new LookAtPlayerGoal(this, MegalodonEntity.class, 6.0F));
       this.goalSelector.addGoal(31, new LookAtPlayerGoal(this, BaskingSharkEntity.class, 6.0F));
       this.goalSelector.addGoal(32, new LookAtPlayerGoal(this, ShrakEntity.class, 6.0F));
@@ -245,7 +245,7 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
       double y = this.getY();
       double z = this.getZ();
       Level world = this.level();
-      CookiecutterSharkRightClickedOnEntityProcedure.execute(world, x, y, z, this, sourceentity);
+      SharkBucketItem.pickUp(this, sourceentity, DwurdySharksModItems.COOKIECUTTER_SHARK_BUCKET.get());
       return retval;
    }
 
@@ -341,19 +341,16 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
       return PlayState.CONTINUE;
    }
 
-   protected void tickDeath() {
-      this.deathTime++;
-      if (this.deathTime == 20) {
-         this.remove(RemovalReason.KILLED);
-         this.dropExperience(this);
-      }
-   }
-
    public String getSyncedAnimation() {
       return (String)this.entityData.get(ANIMATION);
    }
 
    public void setAnimation(String animation) {
+      // Already idle: resending "empty" every tick would only produce entity data packets.
+      if ("empty".equals(animation) && "empty".equals(this.animationprocedure) && "undefined".equals(this.getSyncedAnimation())) {
+         return;
+      }
+
       this.entityData.set(ANIMATION, animation);
    }
 

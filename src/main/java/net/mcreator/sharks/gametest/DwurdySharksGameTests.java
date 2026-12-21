@@ -81,7 +81,7 @@ public class DwurdySharksGameTests {
     * {@code runTicks} is the body's expected runtime; a safety release fires just past it so a
     * crashed holder cannot deadlock the queue.
     */
-   private static void exclusive(GameTestHelper helper, long runTicks, java.util.function.LongConsumer body) {
+   static void exclusive(GameTestHelper helper, long runTicks, java.util.function.LongConsumer body) {
       runExclusive(helper, runTicks, body);
    }
 
@@ -100,7 +100,7 @@ public class DwurdySharksGameTests {
       }
    }
 
-   private static Runnable guarded(Runnable body) {
+   static Runnable guarded(Runnable body) {
       return () -> {
          try {
             body.run();
@@ -111,7 +111,7 @@ public class DwurdySharksGameTests {
       };
    }
 
-   private static Runnable guardedEnd(Runnable body) {
+   static Runnable guardedEnd(Runnable body) {
       return () -> {
          EXCLUSIVE.set(false);
          body.run();
@@ -1403,7 +1403,7 @@ public class DwurdySharksGameTests {
       }
    }
 
-   private static void fillPool(GameTestHelper helper) {
+   static void fillPool(GameTestHelper helper) {
       sealArena(helper);
       for (int x = 1; x <= 4; x++) {
          for (int z = 1; z <= 4; z++) {
@@ -1414,7 +1414,7 @@ public class DwurdySharksGameTests {
       }
    }
 
-   private static ServerPlayer placeSurvivalPlayer(GameTestHelper helper, int x, int y, int z) {
+   static ServerPlayer placeSurvivalPlayer(GameTestHelper helper, int x, int y, int z) {
       BlockPos pos = helper.absolutePos(new BlockPos(x, y, z));
       return placePlayer(helper.getLevel(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
    }

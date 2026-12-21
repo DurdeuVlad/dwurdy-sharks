@@ -8,7 +8,6 @@ import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.procedures.SharkAttackBoatProcedure;
 import net.mcreator.sharks.procedures.StopRidingBoatProcedure;
-import net.mcreator.sharks.procedures.SharkBleedProcedure;
 import net.mcreator.sharks.procedures.EatDroppedItemProcedure;
 import net.mcreator.sharks.procedures.MakoSprintProcedure;
 import net.mcreator.sharks.procedures.AggressiveSharksProcedureProcedure;
@@ -40,7 +39,6 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.SpawnPlacementTypes;
-import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -175,7 +173,7 @@ public class MakoSharkEntity extends PathfinderMob implements GeoEntity {
          }
       });
       this.goalSelector.addGoal(34, new TemptGoal(this, 1.0, Ingredient.of(new ItemLike[]{(ItemLike)DwurdySharksModItems.FISH_BUCKET.get()}), false));
-      this.goalSelector.addGoal(36, new LookAtPlayerGoal(this, WaterAnimal.class, 128.0F));
+      this.goalSelector.addGoal(36, new LookAtPlayerGoal(this, WaterAnimal.class, 16.0F));
       this.goalSelector.addGoal(37, new AvoidEntityGoal(this, MegalodonEntity.class, 16.0F, 16.0, 16.0));
       this.goalSelector.addGoal(38, new AvoidEntityGoal(this, ElderGuardian.class, 32.0F, 16.0, 16.0));
       this.goalSelector.addGoal(39, new AvoidEntityGoal(this, ShrakEntity.class, 8.0F, 16.0, 16.0));
@@ -249,7 +247,6 @@ public class MakoSharkEntity extends PathfinderMob implements GeoEntity {
       MakoSharkOnEntityTickUpdateProcedure.execute(this.level(), this);
       MakoSprintProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
       EatDroppedItemProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
-      SharkBleedProcedure.execute(this.level(), this);
       SharkAttackBoatProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
       StopRidingBoatProcedure.execute(this);
    }
@@ -354,19 +351,16 @@ public class MakoSharkEntity extends PathfinderMob implements GeoEntity {
       return PlayState.CONTINUE;
    }
 
-   protected void tickDeath() {
-      this.deathTime++;
-      if (this.deathTime == 20) {
-         this.remove(RemovalReason.KILLED);
-         this.dropExperience(this);
-      }
-   }
-
    public String getSyncedAnimation() {
       return (String)this.entityData.get(ANIMATION);
    }
 
    public void setAnimation(String animation) {
+      // Already idle: resending "empty" every tick would only produce entity data packets.
+      if ("empty".equals(animation) && "empty".equals(this.animationprocedure) && "undefined".equals(this.getSyncedAnimation())) {
+         return;
+      }
+
       this.entityData.set(ANIMATION, animation);
    }
 

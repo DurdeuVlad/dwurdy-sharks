@@ -3,7 +3,6 @@ package net.mcreator.sharks.entity;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
-import net.mcreator.sharks.procedures.SharkBleedProcedure;
 import net.mcreator.sharks.procedures.IfSittingProcedure;
 import net.mcreator.sharks.procedures.IfTamedProcedure;
 import net.mcreator.sharks.procedures.LandSharkEntityIsHurtProcedure;
@@ -36,7 +35,6 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
-import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
@@ -316,7 +314,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
             return super.canContinueToUse() && LandSharkFloatProcedure.execute(world, entity);
          }
       });
-      this.goalSelector.addGoal(13, new FollowMobGoal(this, 1.0, 64.0F, 5.0F) {
+      this.goalSelector.addGoal(13, new FollowMobGoal(this, 1.0, 32.0F, 5.0F) {
          public boolean canUse() {
             double x = LandSharkEntity.this.getX();
             double y = LandSharkEntity.this.getY();
@@ -335,7 +333,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
             return super.canContinueToUse() && IfSittingProcedure.execute(entity);
          }
       });
-      this.goalSelector.addGoal(14, new AvoidEntityGoal<Dolphin>(this, Dolphin.class, 128.0F, 1.0, 1.2) {
+      this.goalSelector.addGoal(14, new AvoidEntityGoal<Dolphin>(this, Dolphin.class, 32.0F, 1.0, 1.2) {
          public boolean canUse() {
             double x = LandSharkEntity.this.getX();
             double y = LandSharkEntity.this.getY();
@@ -354,7 +352,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
             return super.canContinueToUse() && IfSittingProcedure.execute(entity);
          }
       });
-      this.goalSelector.addGoal(15, new AvoidEntityGoal<ShrakEntity>(this, ShrakEntity.class, 128.0F, 1.0, 1.2) {
+      this.goalSelector.addGoal(15, new AvoidEntityGoal<ShrakEntity>(this, ShrakEntity.class, 32.0F, 1.0, 1.2) {
          public boolean canUse() {
             double x = LandSharkEntity.this.getX();
             double y = LandSharkEntity.this.getY();
@@ -373,7 +371,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
             return super.canContinueToUse() && IfSittingProcedure.execute(entity);
          }
       });
-      this.goalSelector.addGoal(16, new AvoidEntityGoal<TigerSharkEntity>(this, TigerSharkEntity.class, 128.0F, 1.0, 1.2) {
+      this.goalSelector.addGoal(16, new AvoidEntityGoal<TigerSharkEntity>(this, TigerSharkEntity.class, 32.0F, 1.0, 1.2) {
          public boolean canUse() {
             double x = LandSharkEntity.this.getX();
             double y = LandSharkEntity.this.getY();
@@ -392,7 +390,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
             return super.canContinueToUse() && IfSittingProcedure.execute(entity);
          }
       });
-      this.goalSelector.addGoal(17, new AvoidEntityGoal<MakoSharkEntity>(this, MakoSharkEntity.class, 128.0F, 1.0, 1.2) {
+      this.goalSelector.addGoal(17, new AvoidEntityGoal<MakoSharkEntity>(this, MakoSharkEntity.class, 32.0F, 1.0, 1.2) {
          public boolean canUse() {
             double x = LandSharkEntity.this.getX();
             double y = LandSharkEntity.this.getY();
@@ -411,7 +409,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
             return super.canContinueToUse() && IfSittingProcedure.execute(entity);
          }
       });
-      this.goalSelector.addGoal(18, new AvoidEntityGoal<RemoraEntity>(this, RemoraEntity.class, 128.0F, 1.0, 1.2) {
+      this.goalSelector.addGoal(18, new AvoidEntityGoal<RemoraEntity>(this, RemoraEntity.class, 32.0F, 1.0, 1.2) {
          public boolean canUse() {
             double x = LandSharkEntity.this.getX();
             double y = LandSharkEntity.this.getY();
@@ -430,7 +428,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
             return super.canContinueToUse() && IfSittingProcedure.execute(entity);
          }
       });
-      this.goalSelector.addGoal(19, new AvoidEntityGoal<Drowned>(this, Drowned.class, 128.0F, 1.0, 1.2) {
+      this.goalSelector.addGoal(19, new AvoidEntityGoal<Drowned>(this, Drowned.class, 32.0F, 1.0, 1.2) {
          public boolean canUse() {
             double x = LandSharkEntity.this.getX();
             double y = LandSharkEntity.this.getY();
@@ -449,7 +447,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
             return super.canContinueToUse() && IfSittingProcedure.execute(entity);
          }
       });
-      this.goalSelector.addGoal(20, new AvoidEntityGoal<AxodileEntity>(this, AxodileEntity.class, 128.0F, 1.0, 1.2) {
+      this.goalSelector.addGoal(20, new AvoidEntityGoal<AxodileEntity>(this, AxodileEntity.class, 32.0F, 1.0, 1.2) {
          public boolean canUse() {
             double x = LandSharkEntity.this.getX();
             double y = LandSharkEntity.this.getY();
@@ -542,7 +540,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
                FoodProperties foodproperties = itemstack.getFoodProperties(this);
                float nutrition = foodproperties != null ? foodproperties.nutrition() : 1.0F;
                this.heal(nutrition);
-               retval = InteractionResult.sidedSuccess(this.level().isClientSide());
+               return InteractionResult.sidedSuccess(this.level().isClientSide());
             } else if (this.isFood(itemstack) && this.getHealth() < this.getMaxHealth()) {
                this.usePlayerItem(sourceentity, hand, itemstack);
                this.heal(4.0F);
@@ -576,7 +574,6 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
    public void baseTick() {
       super.baseTick();
       LandSharkOnEntityTickUpdateProcedure.execute(this);
-      SharkBleedProcedure.execute(this.level(), this);
    }
 
    public EntityDimensions getDefaultDimensions(Pose pose) {
@@ -669,19 +666,16 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
       return PlayState.CONTINUE;
    }
 
-   protected void tickDeath() {
-      this.deathTime++;
-      if (this.deathTime == 20) {
-         this.remove(RemovalReason.KILLED);
-         this.dropExperience(this);
-      }
-   }
-
    public String getSyncedAnimation() {
       return (String)this.entityData.get(ANIMATION);
    }
 
    public void setAnimation(String animation) {
+      // Already idle: resending "empty" every tick would only produce entity data packets.
+      if ("empty".equals(animation) && "empty".equals(this.animationprocedure) && "undefined".equals(this.getSyncedAnimation())) {
+         return;
+      }
+
       this.entityData.set(ANIMATION, animation);
    }
 

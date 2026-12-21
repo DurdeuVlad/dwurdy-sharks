@@ -1,22 +1,32 @@
 package net.mcreator.sharks.potion;
 
-import net.mcreator.sharks.procedures.FrenzyEffectStartedappliedProcedure;
 import net.mcreator.sharks.procedures.FrenzyOnEffectActiveTickProcedure;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.neoforged.neoforge.common.NeoForgeMod;
 
+/**
+ * Faster swimming and steadier footing per level. These are attribute modifiers, so the game removes
+ * them with the effect and never touches the base values that are written to the save.
+ */
 public class FrenzyMobEffect extends MobEffect {
+   private static final ResourceLocation MODIFIER_ID = ResourceLocation.fromNamespaceAndPath("dwurdysharks", "effect.frenzy");
+   private static final double SWIM_SPEED_PER_LEVEL = 1.25;
+   private static final double KNOCKBACK_RESISTANCE_PER_LEVEL = 0.35;
+   private static final int PARTICLE_INTERVAL_TICKS = 5;
+
    public FrenzyMobEffect() {
       super(MobEffectCategory.BENEFICIAL, -65536);
-   }
-
-   public void onEffectStarted(LivingEntity entity, int amplifier) {
-      FrenzyEffectStartedappliedProcedure.execute(entity.level(), entity);
+      this.addAttributeModifier(NeoForgeMod.SWIM_SPEED, MODIFIER_ID, SWIM_SPEED_PER_LEVEL, AttributeModifier.Operation.ADD_VALUE);
+      this.addAttributeModifier(Attributes.KNOCKBACK_RESISTANCE, MODIFIER_ID, KNOCKBACK_RESISTANCE_PER_LEVEL, AttributeModifier.Operation.ADD_VALUE);
    }
 
    public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
-      return true;
+      return duration % PARTICLE_INTERVAL_TICKS == 0;
    }
 
    public boolean applyEffectTick(LivingEntity entity, int amplifier) {

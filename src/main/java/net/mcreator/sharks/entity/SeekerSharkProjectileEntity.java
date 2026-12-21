@@ -3,10 +3,8 @@ package net.mcreator.sharks.entity;
 import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksModItems;
-import net.mcreator.sharks.procedures.SeekerSharkHomingProcedure;
-import net.mcreator.sharks.procedures.SeekerSharkProjectileProjectileHitsBlockProcedure;
-import net.mcreator.sharks.procedures.SeekerSharkProjectileProjectileHitsLivingEntityProcedure;
-import net.mcreator.sharks.procedures.SeekerSharkProjectileProjectileHitsPlayerProcedure;
+import net.mcreator.sharks.procedures.HomingProjectileImpactProcedure;
+import net.mcreator.sharks.procedures.HomingProjectileProcedure;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -16,8 +14,8 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -80,24 +78,19 @@ public class SeekerSharkProjectileEntity extends AbstractArrow implements ItemSu
       }
    }
 
-   public void playerTouch(Player entity) {
-      super.playerTouch(entity);
-      SeekerSharkProjectileProjectileHitsPlayerProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), entity, this);
-   }
-
    public void onHitEntity(EntityHitResult entityHitResult) {
       super.onHitEntity(entityHitResult);
-      SeekerSharkProjectileProjectileHitsLivingEntityProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), entityHitResult.getEntity(), this);
+      HomingProjectileImpactProcedure.hitEntityWithMagic(this, entityHitResult.getEntity());
    }
 
    public void onHitBlock(BlockHitResult blockHitResult) {
       super.onHitBlock(blockHitResult);
-      SeekerSharkProjectileProjectileHitsBlockProcedure.execute(this.level(), this);
+      HomingProjectileImpactProcedure.hitBlock(this);
    }
 
    public void tick() {
       super.tick();
-      SeekerSharkHomingProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this.getOwner(), this);
+      HomingProjectileProcedure.execute(this, candidate -> !(candidate instanceof Raider));
       if (this.inGround) {
          this.discard();
       }

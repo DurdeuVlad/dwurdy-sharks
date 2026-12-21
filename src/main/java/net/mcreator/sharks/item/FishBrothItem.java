@@ -1,6 +1,5 @@
 package net.mcreator.sharks.item;
 
-import net.mcreator.sharks.procedures.SharkMealRightclickedProcedure;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
@@ -34,7 +33,6 @@ public class FishBrothItem extends Item {
    public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {
       InteractionResultHolder<ItemStack> ar = super.use(world, entity, hand);
       entity.startUsingItem(hand);
-      SharkMealRightclickedProcedure.execute();
       return ar;
    }
 

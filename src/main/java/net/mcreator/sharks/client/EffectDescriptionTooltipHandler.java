@@ -4,8 +4,10 @@ import java.util.List;
 import net.mcreator.sharks.DwurdySharksMod;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.neoforged.api.distmarker.Dist;
@@ -23,6 +25,12 @@ public class EffectDescriptionTooltipHandler {
 
    @SubscribeEvent
    public static void onItemTooltip(ItemTooltipEvent event) {
+      ResourceLocation id = BuiltInRegistries.ITEM.getKey(event.getItemStack().getItem());
+      String usage = "item." + id.getNamespace() + "." + id.getPath() + ".usage";
+      if (DwurdySharksMod.MODID.equals(id.getNamespace()) && Language.getInstance().has(usage)) {
+         event.getToolTip().add(Component.translatable(usage).withStyle(ChatFormatting.GRAY));
+      }
+
       PotionContents contents = event.getItemStack().get(DataComponents.POTION_CONTENTS);
       if (contents == null) {
          return;

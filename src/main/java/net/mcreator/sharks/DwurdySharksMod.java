@@ -16,6 +16,7 @@ import net.mcreator.sharks.init.DwurdySharksModPotions;
 import net.mcreator.sharks.init.DwurdySharksModSounds;
 import net.mcreator.sharks.init.DwurdySharksModTabs;
 import net.mcreator.sharks.init.DwurdySharksConfig;
+import net.mcreator.sharks.item.SharkBucketItem;
 import net.mcreator.sharks.network.DwurdySharksModVariables;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -29,7 +30,9 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.util.thread.SidedThreadGroups;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent.Post;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
@@ -66,6 +69,16 @@ public class DwurdySharksMod {
       DwurdySharksModPotions.REGISTRY.register(modEventBus);
       DwurdySharksModMobEffects.REGISTRY.register(modEventBus);
       DwurdySharksModGameRules.register();
+      modEventBus.addListener(this::registerDispenserBehaviors);
+   }
+
+   private void registerDispenserBehaviors(FMLCommonSetupEvent event) {
+      // Mods set up in parallel and the dispenser registry is a plain map, hence enqueueWork.
+      event.enqueueWork(() -> DwurdySharksModItems.REGISTRY.getEntries().forEach(holder -> {
+         if (holder.get() instanceof SharkBucketItem bucket) {
+            bucket.registerDispenserBehavior();
+         }
+      }));
    }
 
    public static <T extends CustomPacketPayload> void addNetworkMessage(
@@ -90,6 +103,12 @@ public class DwurdySharksMod {
       }
    }
 
+   /** Queued work holds on to entities, and through them to the whole world, so it must not outlive the server. */
+   @SubscribeEvent
+   public void onServerStopped(ServerStoppedEvent event) {
+      workQueue.clear();
+   }
+
    public static int getPendingServerWork() {
       return workQueue.size();
    }
@@ -103,8 +122,8 @@ public class DwurdySharksMod {
             actions.add((Tuple<Runnable, Integer>)work);
          }
       });
-      actions.forEach(e -> ((Runnable)e.getA()).run());
       workQueue.removeAll(actions);
+      actions.forEach(e -> ((Runnable)e.getA()).run());
    }
 
    private record NetworkMessage<T extends CustomPacketPayload>(StreamCodec<? super RegistryFriendlyByteBuf, T> reader, IPayloadHandler<T> handler) {

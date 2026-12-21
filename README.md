@@ -33,12 +33,12 @@ Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github
 
 ## Download
 
-The latest release is **Dwurdy Sharks 1.3.0** for Minecraft 1.21.1 + NeoForge. Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
+The latest release is **Dwurdy Sharks 1.5.0**, for Minecraft 1.21.1 (NeoForge) and Minecraft 1.20.1 (Forge). Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
 
 | Target | Status |
 | --- | --- |
-| Minecraft 1.21.1 | ✅ Verified |
-| NeoForge 21.1.x | ✅ Verified |
+| Minecraft 1.21.1 + NeoForge 21.1.x | ✅ Verified |
+| Minecraft 1.20.1 + Forge 47.x | ✅ Verified (branch [`1.20.1`](https://github.com/DurdeuVlad/dwurdy-sharks/tree/1.20.1)) |
 | GeckoLib 4.x | ✅ Required |
 
 ## Why the fork?
@@ -54,14 +54,17 @@ Dwurdy Sharks keeps the original content and compatibility surface while restori
 
 ## Features
 
-### 🆕 New in 1.3.0
+### 🆕 New in 1.5.0
 
-- **`dwurdySharksAggressiveSharks` gamerule** (opt-in, `false` by default): large predatory sharks — great white, bull, tiger, mako, megalodon, and more — actively hunt players. Filter feeders and tamed sharks stay passive. See [docs/GAMERULES.md](docs/GAMERULES.md).
-- **In-game effect descriptions** for the nine custom mob effects, on the effects screen and potion tooltips.
-- **Simplified Chinese localization** (`zh_cn`) covering all 157 lang keys.
-- **Shader-friendly rendering**: sharks render in the cutout pass, fixing invisible sharks above water with shader packs such as Iris "makeup-ultrafast".
-- **Tamed sharks no longer beach themselves** following their owner — they only path through water.
-- Full details and verification evidence: [release notes](docs/releases/v1.3.0-mc1.21.1.md).
+- **Friendlier to modpacks**: pillager outposts and woodland mansions keep their own loot, sharks spawn in modded oceans, and parasites, buckets and hatchlings work even with natural spawns off.
+- **Frenzy fixed**: it no longer permanently changes a player's or shark's swim speed, and worlds damaged by older versions repair themselves.
+- **Buckets behave like vanilla fish buckets**, including in dispensers, and remember health and name tags.
+- **Clearer in game**: item tooltips say what to do with each odd item, recipes unlock in the recipe book, and every setting has an in-game screen.
+- Full list: [release notes](docs/releases/v1.5.0-mc1.21.1.md).
+
+### 🎣 Feed the sharks
+
+Killing a shark drops nothing. Craft a **Fish Bucket** (or a **Krill Bucket** for filter feeders) and right-click a shark with it: tiger sharks give teeth, blue sharks give turtle scutes, Greenland sharks give the Tide armor trim, and great whites, makos and Megalodon give powerful effects. Most sharks are hungry again after five minutes.
 
 ### 🦈 A whole ocean of trouble
 
@@ -89,15 +92,14 @@ Dwurdy Sharks replaces **Ben's Sharks** on Minecraft 1.21.1.
 3. Add the Dwurdy Sharks jar.
 4. Keep the rest of the modpack unchanged and launch normally.
 
-> **⚠️ Breaking change in 1.3.0:** the mod ID changed from `benssharks` to `dwurdysharks`. Worlds saved by Ben's Sharks or Dwurdy Sharks ≤1.2.8 contain `benssharks:*` entity, item, block, effect, and sound identifiers that this build does not resolve — those objects will be missing after loading such a world under 1.3.0. **Back up your world first**, and do not load both jars at the same time.
+> **⚠️ Breaking change in 1.3.0:** the mod ID changed from `benssharks` to `dwurdysharks`. Worlds saved by Ben's Sharks or Dwurdy Sharks ≤1.2.8 contain `benssharks:*` entity, item, block, effect, and sound identifiers that this build does not resolve, so those objects will be missing after loading such a world under 1.3.0. **Back up your world first**, and do not load both jars at the same time.
 
 ## Requirements
 
-- Minecraft **1.21.1**
-- **NeoForge 21.1.x**
+- Minecraft **1.21.1** with **NeoForge 21.1.x**, or Minecraft **1.20.1** with **Forge 47.x**
 - **GeckoLib 4.x**
 
-The currently verified target is NeoForge 1.21.1. See [docs/VERSIONS.md](docs/VERSIONS.md) for the version-branch and support policy. Future launcher listings should only advertise a Minecraft 1.12.x-or-newer target after that target has been built and tested.
+See [docs/VERSIONS.md](docs/VERSIONS.md) for the version-branch and support policy. Future launcher listings should only advertise a Minecraft 1.12.x-or-newer target after that target has been built and tested.
 
 ## Build
 
