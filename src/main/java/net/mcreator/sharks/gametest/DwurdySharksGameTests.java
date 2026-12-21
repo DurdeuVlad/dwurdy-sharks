@@ -2,6 +2,7 @@ package net.mcreator.sharks.gametest;
 
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
+import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -118,6 +119,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "aggressive_off", timeoutTicks = 1500)
    public static void sharkIgnoresPlayerWhenRuleOff(GameTestHelper helper) {
+      detachConfigWatcher();
       exclusive(helper, 250, base -> sharkIgnoresPlayerWhenRuleOffImpl(helper, base));
    }
 
@@ -138,6 +140,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "aggressive_on", timeoutTicks = 1500)
    public static void sharkTargetsPlayerWhenRuleOn(GameTestHelper helper) {
+      detachConfigWatcher();
       exclusive(helper, 250, base -> sharkTargetsPlayerWhenRuleOnImpl(helper, base));
    }
 
@@ -158,6 +161,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "aggressive_whaleshark", timeoutTicks = 1500)
    public static void filterFeederIgnoresPlayerWhenRuleOn(GameTestHelper helper) {
+      detachConfigWatcher();
       exclusive(helper, 250, base -> filterFeederIgnoresPlayerWhenRuleOnImpl(helper, base));
    }
 
@@ -178,6 +182,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "aggressive_tamed", timeoutTicks = 1500)
    public static void tamedSharkDoesNotTargetOwner(GameTestHelper helper) {
+      detachConfigWatcher();
       exclusive(helper, 250, base -> tamedSharkDoesNotTargetOwnerImpl(helper, base));
    }
 
@@ -199,6 +204,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "tamed_follow", timeoutTicks = 60)
    public static void tamedSharkDoesNotPathToOwnerOnLand(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       fillPool(helper);
       NurseSharkEntity shark = helper.spawn(DwurdySharksModEntities.NURSE_SHARK.get(), 2, 2, 2);
@@ -230,11 +236,13 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "stress_population_100", timeoutTicks = 20000000, required = false)
    public static void sharkPopulation100TickCost(GameTestHelper helper) {
+      detachConfigWatcher();
       runPopulationStress(helper, Integer.getInteger("sharks.stress.population", 100), "stress_population_100");
    }
 
    @GameTest(template = "pool", batch = "stress_population_500", timeoutTicks = 20000000, required = false)
    public static void sharkPopulation500TickCost(GameTestHelper helper) {
+      detachConfigWatcher();
       runPopulationStress(helper, Integer.getInteger("sharks.stress.population.500", 500), "stress_population_500");
    }
 
@@ -290,7 +298,7 @@ public class DwurdySharksGameTests {
             double p95 = tickP95Ms(level);
             helper.assertTrue(alive >= target / 4,
                tag + " sustained load decayed to " + alive + "/" + target + " despite top-up");
-            double budget = target > 200 ? 75.0 : 50.0;
+            double budget = tickBudget(target > 200 ? 75.0 : 50.0);
             helper.assertTrue(p95 < budget, tag + " P95 tick " + fmt(p95) + " ms exceeded " + fmt(budget) + " ms budget");
             rules.getRule(GameRules.RULE_MAX_ENTITY_CRAMMING).set(prevCramming, level.getServer());
             helper.succeed();
@@ -300,6 +308,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "stress_baseline", timeoutTicks = 20000000, required = false)
    public static void baselineIdleTickCost(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       BlockPos center = helper.absolutePos(new BlockPos(2, 1, 2));
       int leaked = purgeModMobs(helper);
@@ -326,6 +335,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "stress_dryout_beached", timeoutTicks = 20000000, required = false)
    public static void dryoutBeachedSharksTickCost(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
@@ -376,6 +386,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "stress_item_eat", timeoutTicks = 20000000, required = false)
    public static void droppedFoodEatersTickCost(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       level.getGameRules().getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(false, level.getServer());
@@ -425,7 +436,7 @@ public class DwurdySharksGameTests {
                "[stress_item_eat] {} eater sharks spawned incl. top-up ({} alive) + food drops every 600t, avg tick {} ms, p95 tick {} ms",
                spawned[0], alive, fmt(mspt), fmt(p95));
             helper.assertTrue(alive > 0, "item-eat stress load vanished: no mod entities remain alive");
-            helper.assertTrue(p95 < 50.0, "item-eat P95 tick " + fmt(p95) + " ms exceeded 50 ms budget");
+            helper.assertTrue(p95 < tickBudget(50.0), "item-eat P95 tick " + fmt(p95) + " ms exceeded " + fmt(tickBudget(50.0)) + " ms budget");
             rules.getRule(GameRules.RULE_MAX_ENTITY_CRAMMING).set(prevCramming, level.getServer());
             helper.succeed();
          }
@@ -434,6 +445,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "cap", timeoutTicks = 400)
    public static void localCapBoundsNaturalSpawns(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
@@ -450,7 +462,7 @@ public class DwurdySharksGameTests {
       try {
          int admitted = 0;
          for (int i = 0; i < 40; i++) {
-            Entity e = DwurdySharksModEntities.BULL_SHARK.get().spawn(level, base, MobSpawnType.NATURAL);
+            Entity e = spawnAdmitted(DwurdySharksModEntities.BULL_SHARK.get(), level, base, MobSpawnType.NATURAL);
             if (e != null) {
                e.setInvulnerable(true);
                admitted++;
@@ -473,6 +485,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "cap_exemptions", timeoutTicks = 200)
    public static void capExemptSharksDoNotConsumeWildCap(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
@@ -489,7 +502,7 @@ public class DwurdySharksGameTests {
       try {
          int admitted = 0;
          for (int i = 0; i < 12; i++) {
-            Entity e = DwurdySharksModEntities.BULL_SHARK.get().spawn(level, base, MobSpawnType.NATURAL);
+            Entity e = spawnAdmitted(DwurdySharksModEntities.BULL_SHARK.get(), level, base, MobSpawnType.NATURAL);
             if (e != null) {
                e.setInvulnerable(true);
                admitted++;
@@ -533,6 +546,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "cap_abuse", timeoutTicks = 400)
    public static void capPlateausUnderAbuseSpawnStorm(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
@@ -550,7 +564,7 @@ public class DwurdySharksGameTests {
       try {
          int admitted = 0;
          for (int i = 0; i < attempts; i++) {
-            Entity e = DwurdySharksModEntities.BULL_SHARK.get().spawn(level, base, MobSpawnType.NATURAL);
+            Entity e = spawnAdmitted(DwurdySharksModEntities.BULL_SHARK.get(), level, base, MobSpawnType.NATURAL);
             if (e != null) {
                e.setInvulnerable(true);
                admitted++;
@@ -567,7 +581,7 @@ public class DwurdySharksGameTests {
             double p95 = tickP95Ms(level);
             DwurdySharksMod.LOGGER.info("[stress_cap_abuse] {} attempts, {} admitted, post-settle p95 tick {} ms",
                attempts, total, fmt(p95));
-            helper.assertTrue(p95 < 50.0, "post-storm P95 tick " + fmt(p95) + " ms exceeded 50 ms budget");
+            helper.assertTrue(p95 < tickBudget(50.0), "post-storm P95 tick " + fmt(p95) + " ms exceeded " + fmt(tickBudget(50.0)) + " ms budget");
             helper.succeed();
          });
       } finally {
@@ -577,8 +591,9 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "cap_disabled", timeoutTicks = 600)
+   @GameTest(template = "pool", batch = "cap_disabled", timeoutTicks = 1200)
    public static void capDisabledLoadIsReclaimed(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
@@ -599,11 +614,15 @@ public class DwurdySharksGameTests {
          System.gc();
          long heapBefore = runtime.totalMemory() - runtime.freeMemory();
          int admitted = 0;
+         java.util.List<Entity> spawned = new java.util.ArrayList<>();
+         java.util.List<java.lang.ref.WeakReference<Entity>> tracked = new java.util.ArrayList<>();
          for (int i = 0; i < target; i++) {
             BlockPos pos = helper.absolutePos(new BlockPos(1 + i % 4, 1 + i / 60, 1 + i / 4 % 4));
-            Entity e = DwurdySharksModEntities.BULL_SHARK.get().spawn(level, pos, MobSpawnType.NATURAL);
+            Entity e = spawnAdmitted(DwurdySharksModEntities.BULL_SHARK.get(), level, pos, MobSpawnType.NATURAL);
             if (e != null) {
                e.setInvulnerable(true);
+               spawned.add(e);
+               tracked.add(new java.lang.ref.WeakReference<>(e));
                admitted++;
             }
          }
@@ -611,22 +630,41 @@ public class DwurdySharksGameTests {
             "cap disabled (cap=0) still rejected " + (target - admitted) + " of " + target + " natural spawns");
          int total = admitted;
          helper.runAtTickTime(300L, () -> {
-            int alive = countModEntities(level, bounds(helper).inflate(4.0));
+            // Count by identity, not by box: 150 crammed bull sharks on 1.20.1 get shoved through
+            // the arena walls by entity push, which is movement, not reclamation. The contract
+            // here is that nothing removes them before the despawn phase.
+            int alive = 0;
+            java.util.Map<String, Integer> removed = new java.util.TreeMap<>();
+            for (Entity e : spawned) {
+               if (e.isRemoved()) {
+                  removed.merge(String.valueOf(e.getRemovalReason()), 1, Integer::sum);
+               } else {
+                  alive++;
+               }
+            }
             double p95 = tickP95Ms(level);
             DwurdySharksMod.LOGGER.info("[stress_cap_disabled] {} spawned, {} alive, loaded p95 tick {} ms",
                total, alive, fmt(p95));
             helper.assertTrue(alive == total,
-               "cap-disabled population shrank before despawn phase: " + alive + "/" + total);
+               "cap-disabled population shrank before despawn phase: " + alive + "/" + total + " removed " + removed);
+            for (Entity e : spawned) {
+               e.discard();
+            }
+            // Drop the references so the heap check below measures the mod, not this list.
+            spawned.clear();
             for (Mob mob : level.getEntitiesOfClass(Mob.class, bounds(helper).inflate(4.0),
                e -> DwurdySharksConfig.isModEntity(e.getType()))) {
                mob.discard();
             }
          });
-         helper.runAtTickTime(340L, () -> {
+         // The *IsHurt procedures queue a 600-tick "reset animation" task per hit (MCreator
+         // queueServerWork), and crammed sharks take cramming damage, so each task holds its shark
+         // until it runs. Reclaim is only checked once every task queued by tick 300 has drained.
+         helper.runAtTickTime(940L, () -> {
             System.gc();
             System.gc();
          });
-         helper.runAtTickTime(400L, () -> {
+         helper.runAtTickTime(1000L, () -> {
             long heapAfter = runtime.totalMemory() - runtime.freeMemory();
             long deltaMb = (heapAfter - heapBefore) / (1024 * 1024);
             int remaining = countModEntities(level, bounds(helper).inflate(4.0));
@@ -634,8 +672,23 @@ public class DwurdySharksGameTests {
                "[stress_cap_disabled] heap before {} MB, after despawn+GC {} MB, delta {} MB, {} mod entities remaining",
                heapBefore / (1024 * 1024), heapAfter / (1024 * 1024), deltaMb, remaining);
             helper.assertTrue(remaining == 0, remaining + " cap-disabled entities survived despawn");
-            helper.assertTrue(heapAfter - heapBefore < 128L * 1024 * 1024,
-               "heap grew " + deltaMb + " MB after despawn+GC (possible entity reference leak)");
+            // Leak check by identity: every discarded shark must be collectable. The raw heap delta
+            // is only logged, because 32 other GameTests allocate concurrently on the same heap
+            // and moved it by 125-145 MB between otherwise identical runs.
+            long leaked = tracked.stream().filter(ref -> ref.get() != null).count();
+            DwurdySharksMod.LOGGER.info("[stress_cap_disabled] {} of {} discarded sharks still strongly reachable after GC",
+               leaked, tracked.size());
+            if (leaked > 0 && System.getProperty("sharks.heapDumpOnLeak") != null) {
+               try {
+                  java.lang.management.ManagementFactory.newPlatformMXBeanProxy(java.lang.management.ManagementFactory.getPlatformMBeanServer(),
+                     "com.sun.management:type=HotSpotDiagnostic", com.sun.management.HotSpotDiagnosticMXBean.class)
+                     .dumpHeap(System.getProperty("sharks.heapDumpOnLeak"), true);
+               } catch (Exception ex) {
+                  DwurdySharksMod.LOGGER.error("heap dump failed", ex);
+               }
+            }
+            helper.assertTrue(leaked == 0, leaked + " of " + tracked.size()
+               + " discarded cap-disabled sharks are still reachable after GC (entity reference leak); heap delta " + deltaMb + " MB");
             helper.succeed();
          });
       } finally {
@@ -647,6 +700,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "spawn_biomes", timeoutTicks = 300)
    public static void naturalSpawnsRejectedOutsideOceanBiomes(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       helper.assertTrue(DwurdySharksConfig.OCEAN_ONLY.get(),
@@ -698,6 +752,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "dryout_once", timeoutTicks = 2000)
    public static void dryoutAppliesOnceAndDoesNotQueueWork(GameTestHelper helper) {
+      detachConfigWatcher();
       exclusive(helper, 850, base -> dryoutAppliesOnceAndDoesNotQueueWorkImpl(helper, base));
    }
 
@@ -715,7 +770,10 @@ public class DwurdySharksGameTests {
       helper.runAtTickTime(base + 700L, guarded(() -> {
          MobEffectInstance instance = shark.getEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT.get());
          helper.assertTrue(shark.isAlive(), "beached shark died before the dryout observation window");
-         helper.assertTrue(instance != null, "beached shark never received the dryout effect (600-tick delay elapsed)");
+         helper.assertTrue(instance != null, "beached shark never received the dryout effect (600-tick delay elapsed); dryTicks="
+            + shark.getPersistentData().getInt("dwurdysharks_dry_ticks") + " delay=" + DwurdySharksConfig.DRYOUT_DELAY_TICKS.get()
+            + " inWater=" + shark.isInWaterOrBubble() + " tickCount=" + shark.tickCount + " pos=" + shark.blockPosition()
+            + " effects=" + shark.getActiveEffects());
          firstDuration[0] = instance.getDuration();
          helper.assertTrue(firstDuration[0] < 600,
             "dryout effect duration " + firstDuration[0] + " should already be counting down at tick 700");
@@ -732,6 +790,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "despawn", timeoutTicks = 200)
    public static void wildSharkDespawnsTamedDoesNot(GameTestHelper helper) {
+      detachConfigWatcher();
       // Nether is unticked on GameTestServer, so the check is invoked directly — this also keeps
       // the test free of shared-overworld players placed by concurrent tests.
       ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
@@ -769,6 +828,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
    public static void configSpeedMultiplierApplied(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
       purgeModMobs(helper);
@@ -790,6 +850,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
    public static void configSpeciesSpeedOverrideWins(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
       purgeModMobs(helper);
@@ -822,6 +883,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
    public static void configSpeciesHealthOverride(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
       purgeModMobs(helper);
@@ -844,6 +906,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
    public static void configSpeciesDamageOverrideScalesHits(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
       purgeModMobs(helper);
@@ -883,6 +946,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
    public static void configModifiersIdempotentOnRejoin(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
       purgeModMobs(helper);
@@ -904,6 +968,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
    public static void configItemEatingToggle(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       fillPool(helper);
@@ -949,6 +1014,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
    public static void configBoatAttackDisabledByDefault(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       fillPool(helper);
@@ -983,6 +1049,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
    public static void configBoatAttackRamsOccupiedBoat(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       fillPool(helper);
@@ -1020,6 +1087,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
    public static void configBoatAttackIgnoresEmptyBoat(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       fillPool(helper);
@@ -1049,6 +1117,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
    public static void configBoatAttackTamedSharkExempt(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       fillPool(helper);
@@ -1082,6 +1151,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
    public static void configBoatAttackChestBoat(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       fillPool(helper);
@@ -1114,6 +1184,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
    public static void configAggroRangeMultiplierApplied(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
       purgeModMobs(helper);
@@ -1143,6 +1214,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "global_cap", timeoutTicks = 400)
    public static void globalCapBoundsWholeDimension(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
@@ -1159,7 +1231,7 @@ public class DwurdySharksGameTests {
          rules.getRule(DwurdySharksModGameRules.AMBIENT_FISH_GLOBAL_CAP).set(baselineFish + 6, level.getServer());
          int admitted = 0;
          for (int i = 0; i < 10; i++) {
-            if (DwurdySharksModEntities.KRILL.get().spawn(level, base, MobSpawnType.NATURAL) != null) {
+            if (spawnAdmitted(DwurdySharksModEntities.KRILL.get(), level, base, MobSpawnType.NATURAL) != null) {
                admitted++;
             }
          }
@@ -1167,10 +1239,10 @@ public class DwurdySharksGameTests {
             "expected plateau at dwurdySharksAmbientFishGlobalCap=" + (baselineFish + 6) + " (baseline " + baselineFish
                + ") with local cap disabled, but " + admitted + " of 10 were admitted");
          rules.getRule(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS).set(true, level.getServer());
-         helper.assertTrue(DwurdySharksModEntities.KRILL.get().spawn(level, base, MobSpawnType.COMMAND) == null,
+         helper.assertTrue(spawnAdmitted(DwurdySharksModEntities.KRILL.get(), level, base, MobSpawnType.COMMAND) == null,
             "manual /summon spawn admitted past the global cap while dwurdySharksEnforceCapForManualSpawns=true");
          rules.getRule(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS).set(false, level.getServer());
-         helper.assertTrue(DwurdySharksModEntities.KRILL.get().spawn(level, base, MobSpawnType.COMMAND) != null,
+         helper.assertTrue(spawnAdmitted(DwurdySharksModEntities.KRILL.get(), level, base, MobSpawnType.COMMAND) != null,
             "manual /summon spawn refused at global cap while dwurdySharksEnforceCapForManualSpawns=false");
          rules.getRule(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS).set(true, level.getServer());
          int baselineFish2 = countTaggedEntities(level, DwurdySharksEntityTypeTags.AMBIENT_FISH);
@@ -1178,7 +1250,7 @@ public class DwurdySharksGameTests {
          DwurdySharksConfig.AMBIENT_FISH_GLOBAL_CAP.set(baselineFish2 + 3);
          int configAdmitted = 0;
          for (int i = 0; i < 6; i++) {
-            if (DwurdySharksModEntities.KRILL.get().spawn(level, base, MobSpawnType.NATURAL) != null) {
+            if (spawnAdmitted(DwurdySharksModEntities.KRILL.get(), level, base, MobSpawnType.NATURAL) != null) {
                configAdmitted++;
             }
          }
@@ -1196,6 +1268,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 2000)
    public static void configDryoutTimings(GameTestHelper helper) {
+      detachConfigWatcher();
       exclusive(helper, 150, base -> configDryoutTimingsImpl(helper, base));
    }
 
@@ -1213,11 +1286,16 @@ public class DwurdySharksGameTests {
       shark.setPersistenceRequired();
       shark.setInvulnerable(true);
       level.addFreshEntity(shark);
-      helper.runAtTickTime(base + 130L, () -> {
+      // A 1.20.1 GameTestInfo stops running scheduled callbacks once the test is done, so the
+      // restore must happen before succeed() and on every failure path, never at a later tick.
+      Runnable restore = () -> {
          DwurdySharksConfig.DRYOUT_DELAY_TICKS.set(prevDelay);
          DwurdySharksConfig.DRYOUT_DURATION_TICKS.set(prevDuration);
-      });
+      };
       helper.runAtTickTime(base + 60L, guarded(() -> {
+         if (!shark.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT.get())) {
+            restore.run();
+         }
          helper.assertTrue(shark.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT.get()),
             "beached shark lacked dryout effect 40 ticks after configured 20-tick delay");
          shark.discard();
@@ -1228,6 +1306,7 @@ public class DwurdySharksGameTests {
          disabled.setInvulnerable(true);
          level.addFreshEntity(disabled);
          helper.runAtTickTime(base + 120L, guardedEnd(() -> {
+            restore.run();
             helper.assertTrue(!disabled.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT.get()),
                "dryoutDelayTicks=0 still applied the dryout effect");
             helper.succeed();
@@ -1237,6 +1316,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 400)
    public static void configDespawnDistance(GameTestHelper helper) {
+      detachConfigWatcher();
       helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
       int prevDistance = DwurdySharksConfig.HARD_DESPAWN_DISTANCE_BLOCKS.get();
       try {
@@ -1276,6 +1356,7 @@ public class DwurdySharksGameTests {
 
    @GameTest(template = "pool", batch = "config", timeoutTicks = 400)
    public static void configDespawnNoPlayers(GameTestHelper helper) {
+      detachConfigWatcher();
       ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
       helper.assertTrue(nether != null, "nether dimension unavailable");
       int prevDistance = DwurdySharksConfig.HARD_DESPAWN_DISTANCE_BLOCKS.get();
@@ -1365,6 +1446,54 @@ public class DwurdySharksGameTests {
       return e.hasCustomName() || (e instanceof Mob mob && mob.isPersistenceRequired());
    }
 
+   /**
+    * Tick-time budgets are calibrated for a desktop CPU. Shared CI runners (2 vCPUs, noisy
+    * neighbours) run the same server 2-3x slower, so CI passes -Dsharks.tickBudgetScale to keep
+    * the budget meaningful as a regression guard there without lowering it for local runs.
+    */
+   private static double tickBudget(double desktopMs) {
+      double scale = 1.0;
+      try {
+         scale = Double.parseDouble(System.getProperty("sharks.tickBudgetScale", "1.0"));
+      } catch (NumberFormatException ignored) {
+      }
+      return desktopMs * Math.max(1.0, scale);
+   }
+
+   private static final java.util.concurrent.atomic.AtomicBoolean CONFIG_WATCHER_DETACHED = new java.util.concurrent.atomic.AtomicBoolean();
+
+   /**
+    * Forge 1.20.1 opens mod configs with night-config autosave plus a FileWatcher, so every
+    * ConfigValue.set() a test makes is written to disk and then re-read on the watcher thread.
+    * With tests flipping values concurrently, a late reload can restore a stale value (or read a
+    * half-written file: "Table ... has been declared twice"). NeoForge 1.21.1 does not autosave,
+    * which is what these tests were written against, so detach the watcher for the test run.
+    */
+   private static void detachConfigWatcher() {
+      if (CONFIG_WATCHER_DETACHED.compareAndSet(false, true)) {
+         for (net.minecraftforge.fml.config.ModConfig config : net.minecraftforge.fml.config.ConfigTracker.INSTANCE.configSets()
+            .get(net.minecraftforge.fml.config.ModConfig.Type.SERVER)) {
+            if (DwurdySharksMod.MODID.equals(config.getModId())) {
+               com.electronwill.nightconfig.core.file.FileWatcher.defaultInstance().removeWatch(config.getFullPath());
+            }
+         }
+      }
+   }
+
+   /**
+    * EntityType.spawn on 1.20.1 returns the mob even when MobSpawnEvent.FinalizeSpawn
+    * cancelled it (Forge then refuses it in EntityJoinLevelEvent). 1.21.1 returns null in
+    * that case, so this helper restores that contract: null unless the mob joined the level.
+    */
+   @Nullable
+   private static <T extends Entity> T spawnAdmitted(EntityType<T> type, ServerLevel level, BlockPos pos, MobSpawnType reason) {
+      T entity = type.spawn(level, pos, reason);
+      if (entity == null || entity.isRemoved() || !entity.isAddedToWorld()) {
+         return null;
+      }
+      return entity;
+   }
+
    private static void fillTestBiome(GameTestHelper helper, ResourceKey<Biome> key) {
       ServerLevel level = helper.getLevel();
       Holder.Reference<Biome> biome = level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(key);
@@ -1372,8 +1501,10 @@ public class DwurdySharksGameTests {
       // must extend past the test volume; fill() rejects unloaded chunks, so pull the
       // expanded region into memory first.
       AABB bounds = bounds(helper).inflate(8.0D);
-      BlockPos min = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);
-      BlockPos max = BlockPos.containing(bounds.maxX - 1.0D, bounds.maxY - 1.0D, bounds.maxZ - 1.0D);
+      // The test floor sits a few blocks above the world bottom, so clamp to the build
+      // height: /fillbiome rejects positions outside the world and returns 0.
+      BlockPos min = BlockPos.containing(bounds.minX, Math.max(bounds.minY, level.getMinBuildHeight()), bounds.minZ);
+      BlockPos max = BlockPos.containing(bounds.maxX - 1.0D, Math.min(bounds.maxY - 1.0D, level.getMaxBuildHeight() - 1), bounds.maxZ - 1.0D);
       for (int cx = min.getX() >> 4; cx <= max.getX() >> 4; cx++) {
          for (int cz = min.getZ() >> 4; cz <= max.getZ() >> 4; cz++) {
             level.getChunk(cx, cz);
@@ -1437,7 +1568,14 @@ public class DwurdySharksGameTests {
             return false;
          }
       };
-      Connection connection = new Connection(PacketFlow.SERVERBOUND);
+      // Drop outbound packets. An EmbeddedChannel keeps every written message in its outbound
+      // queue, and on 1.20.1 Forge's modded-entity spawn packet (PlayMessages.SpawnEntity) holds
+      // the Entity itself, so this fake player would pin every shark it ever saw in memory.
+      Connection connection = new Connection(PacketFlow.SERVERBOUND) {
+         @Override
+         public void send(net.minecraft.network.protocol.Packet<?> packet, @Nullable net.minecraft.network.PacketSendListener listener) {
+         }
+      };
       new EmbeddedChannel(connection);
       player.connection = new ServerGamePacketListenerImpl(level.getServer(), connection, player);
       level.addNewPlayer(player);
