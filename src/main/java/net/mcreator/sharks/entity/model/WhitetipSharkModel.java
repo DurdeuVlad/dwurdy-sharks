@@ -6,14 +6,14 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class WhitetipSharkModel extends GeoModel<WhitetipSharkEntity> {
    public ResourceLocation getAnimationResource(WhitetipSharkEntity entity) {
-      return ResourceLocation.parse("dwurdysharks:animations/whitetip.animation.json");
+      return new ResourceLocation("dwurdysharks:animations/whitetip.animation.json");
    }
 
    public ResourceLocation getModelResource(WhitetipSharkEntity entity) {
-      return ResourceLocation.parse("dwurdysharks:geo/whitetip.geo.json");
+      return new ResourceLocation("dwurdysharks:geo/whitetip.geo.json");
    }
 
    public ResourceLocation getTextureResource(WhitetipSharkEntity entity) {
-      return ResourceLocation.parse("dwurdysharks:textures/entities/" + entity.getTexture() + ".png");
+      return new ResourceLocation("dwurdysharks:textures/entities/" + entity.getTexture() + ".png");
    }
 }

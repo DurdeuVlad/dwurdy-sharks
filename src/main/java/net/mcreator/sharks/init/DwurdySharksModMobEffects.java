@@ -17,25 +17,25 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.MobEffectEvent.Expired;
-import net.neoforged.neoforge.event.entity.living.MobEffectEvent.Remove;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.MobEffectEvent.Expired;
+import net.minecraftforge.event.entity.living.MobEffectEvent.Remove;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 @EventBusSubscriber
 public class DwurdySharksModMobEffects {
    public static final DeferredRegister<MobEffect> REGISTRY = DeferredRegister.create(Registries.MOB_EFFECT, "dwurdysharks");
-   public static final DeferredHolder<MobEffect, MobEffect> BLEEDING = REGISTRY.register("bleeding", () -> new BleedingMobEffect());
-   public static final DeferredHolder<MobEffect, MobEffect> JAWS = REGISTRY.register("jaws", () -> new JawsMobEffect());
-   public static final DeferredHolder<MobEffect, MobEffect> DRYOUT_EFFECT = REGISTRY.register("dryout_effect", () -> new DryoutEffectMobEffect());
-   public static final DeferredHolder<MobEffect, MobEffect> SEALING = REGISTRY.register("sealing", () -> new SealingPotionMobEffect());
-   public static final DeferredHolder<MobEffect, MobEffect> PARASITE = REGISTRY.register("parasite", () -> new ParasiteMobEffect());
-   public static final DeferredHolder<MobEffect, MobEffect> DETACHED = REGISTRY.register("detached", () -> new DetachedMobEffect());
-   public static final DeferredHolder<MobEffect, MobEffect> PREY = REGISTRY.register("prey", () -> new PreyMobEffect());
-   public static final DeferredHolder<MobEffect, MobEffect> FRENZY = REGISTRY.register("frenzy", () -> new FrenzyMobEffect());
-   public static final DeferredHolder<MobEffect, MobEffect> FERTILIZED = REGISTRY.register("fertilized", () -> new FertilizedMobEffect());
+   public static final RegistryObject<MobEffect> BLEEDING = REGISTRY.register("bleeding", () -> new BleedingMobEffect());
+   public static final RegistryObject<MobEffect> JAWS = REGISTRY.register("jaws", () -> new JawsMobEffect());
+   public static final RegistryObject<MobEffect> DRYOUT_EFFECT = REGISTRY.register("dryout_effect", () -> new DryoutEffectMobEffect());
+   public static final RegistryObject<MobEffect> SEALING = REGISTRY.register("sealing", () -> new SealingPotionMobEffect());
+   public static final RegistryObject<MobEffect> PARASITE = REGISTRY.register("parasite", () -> new ParasiteMobEffect());
+   public static final RegistryObject<MobEffect> DETACHED = REGISTRY.register("detached", () -> new DetachedMobEffect());
+   public static final RegistryObject<MobEffect> PREY = REGISTRY.register("prey", () -> new PreyMobEffect());
+   public static final RegistryObject<MobEffect> FRENZY = REGISTRY.register("frenzy", () -> new FrenzyMobEffect());
+   public static final RegistryObject<MobEffect> FERTILIZED = REGISTRY.register("fertilized", () -> new FertilizedMobEffect());
 
    @SubscribeEvent
    public static void onEffectRemoved(Remove event) {
@@ -54,13 +54,13 @@ public class DwurdySharksModMobEffects {
    }
 
    private static void expireEffects(Entity entity, MobEffectInstance effectInstance) {
-      if (effectInstance.getEffect().is(JAWS)) {
+      if (effectInstance.getEffect() == JAWS.get()) {
          JawsEffectExpiresProcedure.execute();
-      } else if (effectInstance.getEffect().is(PARASITE)) {
+      } else if (effectInstance.getEffect() == PARASITE.get()) {
          ParasiteEffectExpiresProcedure.execute(entity.level(), entity.getX(), entity.getY(), entity.getZ(), entity);
-      } else if (effectInstance.getEffect().is(FRENZY)) {
+      } else if (effectInstance.getEffect() == FRENZY.get()) {
          FrenzyEffectExpiresProcedure.execute(entity.level(), entity);
-      } else if (effectInstance.getEffect().is(FERTILIZED)) {
+      } else if (effectInstance.getEffect() == FERTILIZED.get()) {
          FertilizedEffectExpiresProcedure.execute(entity.level(), entity.getX(), entity.getY(), entity.getZ());
       }
    }

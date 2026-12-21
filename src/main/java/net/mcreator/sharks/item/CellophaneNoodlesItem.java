@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 
 public class CellophaneNoodlesItem extends Item {
    public CellophaneNoodlesItem() {
-      super(new Properties().stacksTo(64).rarity(Rarity.COMMON).food(new Builder().nutrition(3).saturationModifier(0.3F).build()));
+      super(new Properties().stacksTo(64).rarity(Rarity.COMMON).food(new Builder().nutrition(3).saturationMod(0.3F).build()));
    }
 
    public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {

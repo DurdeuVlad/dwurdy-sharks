@@ -40,7 +40,7 @@ public class GreaterAxodileOnEntityTickUpdateProcedure {
                for (int index0 = 0; index0 < (int)Chain; index0++) {
                   DwurdySharksMod.queueServerWork((int)ChainWait, () -> {
                      if (entity instanceof LivingEntity _entityx && !_entityx.level().isClientSide()) {
-                        _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.SEALING, 20, 0, true, false));
+                        _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.SEALING.get(), 20, 0, true, false));
                      }
                   });
                   ChainWait += 3.0;
@@ -48,7 +48,7 @@ public class GreaterAxodileOnEntityTickUpdateProcedure {
             }
 
             if (entity.getPersistentData().getDouble("IA") == 60.0 && entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.SEALING, 20, 0, true, false));
+               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.SEALING.get(), 20, 0, true, false));
             }
 
             if (entity.getPersistentData().getDouble("IA") == 180.0) {
@@ -109,12 +109,12 @@ public class GreaterAxodileOnEntityTickUpdateProcedure {
                }
 
                if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-                  _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.SEALING, 20, 0, true, false));
+                  _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.SEALING.get(), 20, 0, true, false));
                }
             }
 
             if (entity.getPersistentData().getDouble("IA") == 300.0 && entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.SEALING, 20, 0, true, false));
+               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.SEALING.get(), 20, 0, true, false));
             }
 
             if (entity.getPersistentData().getDouble("IA") == 360.0) {
@@ -127,22 +127,22 @@ public class GreaterAxodileOnEntityTickUpdateProcedure {
          }
 
          if (world.getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 0.5, entity.getZ()))
-            .is(BlockTags.create(ResourceLocation.parse("minecraft:ice")))) {
+            .is(BlockTags.create(new ResourceLocation("minecraft:ice")))) {
             world.destroyBlock(BlockPos.containing(entity.getX(), entity.getY() + 0.5, entity.getZ()), false);
          }
 
          if (world.getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 1.0, entity.getZ()))
-            .is(BlockTags.create(ResourceLocation.parse("minecraft:ice")))) {
+            .is(BlockTags.create(new ResourceLocation("minecraft:ice")))) {
             world.destroyBlock(BlockPos.containing(entity.getX(), entity.getY() + 1.0, entity.getZ()), false);
          }
 
          if (world.getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 1.5, entity.getZ()))
-            .is(BlockTags.create(ResourceLocation.parse("minecraft:ice")))) {
+            .is(BlockTags.create(new ResourceLocation("minecraft:ice")))) {
             world.destroyBlock(BlockPos.containing(entity.getX(), entity.getY() + 1.5, entity.getZ()), false);
          }
 
          if (world.getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 2.0, entity.getZ()))
-            .is(BlockTags.create(ResourceLocation.parse("minecraft:ice")))) {
+            .is(BlockTags.create(new ResourceLocation("minecraft:ice")))) {
             world.destroyBlock(BlockPos.containing(entity.getX(), entity.getY() + 2.0, entity.getZ()), false);
          }
       }

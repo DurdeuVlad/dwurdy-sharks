@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "deep_lukewarm_ocean",
+    "lukewarm_ocean",
+    "warm_ocean"
+  ],
+  "spawners": {
+    "type": "dwurdysharks:tiger_shark",
+    "weight": 8,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

@@ -7,15 +7,15 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.EntityTickEvent.Pre;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent;
 
 @EventBusSubscriber
 public class BleedingImmunityProcedure {
    @SubscribeEvent
-   public static void onEntityTick(Pre event) {
+   public static void onEntityTick(LivingTickEvent event) {
       if (!(event.getEntity() instanceof LivingEntity)) {
          return;
       }
@@ -37,7 +37,7 @@ public class BleedingImmunityProcedure {
             && (entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY).getItem()
                == Items.CHAINMAIL_BOOTS
             && entity instanceof LivingEntity _entity) {
-            _entity.removeEffect(DwurdySharksModMobEffects.BLEEDING);
+            _entity.removeEffect(DwurdySharksModMobEffects.BLEEDING.get());
          }
       }
    }

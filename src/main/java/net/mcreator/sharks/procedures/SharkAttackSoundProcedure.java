@@ -24,15 +24,15 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 
 @EventBusSubscriber
 public class SharkAttackSoundProcedure {
    @SubscribeEvent
-   public static void onEntityAttacked(LivingIncomingDamageEvent event) {
+   public static void onEntityAttacked(LivingAttackEvent event) {
       if (event.getEntity() != null) {
          execute(event, event.getEntity().level(), event.getSource().getEntity());
       }
@@ -49,7 +49,7 @@ public class SharkAttackSoundProcedure {
                _level.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:axodile.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:axodile.bite")),
                   SoundSource.NEUTRAL,
                   0.45F,
                   1.0F
@@ -59,7 +59,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:axodile.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:axodile.bite")),
                   SoundSource.NEUTRAL,
                   0.45F,
                   1.0F,
@@ -73,7 +73,7 @@ public class SharkAttackSoundProcedure {
                _levelx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:axodile.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:axodile.bite")),
                   SoundSource.NEUTRAL,
                   0.6F,
                   -1.0F
@@ -83,7 +83,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:axodile.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:axodile.bite")),
                   SoundSource.NEUTRAL,
                   0.6F,
                   -1.0F,
@@ -97,7 +97,7 @@ public class SharkAttackSoundProcedure {
                _levelxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                   SoundSource.NEUTRAL,
                   0.5F,
                   1.0F
@@ -107,7 +107,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                   SoundSource.NEUTRAL,
                   0.5F,
                   1.0F,
@@ -121,7 +121,7 @@ public class SharkAttackSoundProcedure {
                _levelxxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                   SoundSource.NEUTRAL,
                   0.5F,
                   -1.0F
@@ -131,7 +131,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                   SoundSource.NEUTRAL,
                   0.5F,
                   -1.0F,
@@ -145,7 +145,7 @@ public class SharkAttackSoundProcedure {
                _levelxxxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                   SoundSource.NEUTRAL,
                   0.5F,
                   1.0F
@@ -155,7 +155,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                   SoundSource.NEUTRAL,
                   0.5F,
                   1.0F,
@@ -169,7 +169,7 @@ public class SharkAttackSoundProcedure {
                _levelxxxxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   1.1F
@@ -179,7 +179,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   1.1F,
@@ -193,7 +193,7 @@ public class SharkAttackSoundProcedure {
                _levelxxxxxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   3.0F
@@ -203,7 +203,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   3.0F,
@@ -217,7 +217,7 @@ public class SharkAttackSoundProcedure {
                _levelxxxxxxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   2.0F
@@ -227,7 +227,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   2.0F,
@@ -241,7 +241,7 @@ public class SharkAttackSoundProcedure {
                _levelxxxxxxxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   1.1F
@@ -251,7 +251,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   1.1F,
@@ -265,7 +265,7 @@ public class SharkAttackSoundProcedure {
                _levelxxxxxxxxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   1.0F,
                   -5.0F
@@ -275,7 +275,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   1.0F,
                   -5.0F,
@@ -289,7 +289,7 @@ public class SharkAttackSoundProcedure {
                _levelxxxxxxxxxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                   SoundSource.NEUTRAL,
                   0.5F,
                   1.0F
@@ -299,7 +299,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                   SoundSource.NEUTRAL,
                   0.5F,
                   1.0F,
@@ -313,7 +313,7 @@ public class SharkAttackSoundProcedure {
                _levelxxxxxxxxxxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   -0.5F
@@ -323,7 +323,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   -0.5F,
@@ -337,7 +337,7 @@ public class SharkAttackSoundProcedure {
                _levelxxxxxxxxxxxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   -0.1F
@@ -347,7 +347,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   -0.1F,
@@ -361,7 +361,7 @@ public class SharkAttackSoundProcedure {
                _levelxxxxxxxxxxxxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                   SoundSource.NEUTRAL,
                   0.5F,
                   -1.0F
@@ -371,7 +371,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                   SoundSource.NEUTRAL,
                   0.5F,
                   -1.0F,
@@ -385,7 +385,7 @@ public class SharkAttackSoundProcedure {
                _levelxxxxxxxxxxxxxx.playSound(
                   null,
                   BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   2.0F
@@ -395,7 +395,7 @@ public class SharkAttackSoundProcedure {
                   sourceentity.getX(),
                   sourceentity.getY(),
                   sourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:shark.chomp")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:shark.chomp")),
                   SoundSource.NEUTRAL,
                   0.7F,
                   2.0F,

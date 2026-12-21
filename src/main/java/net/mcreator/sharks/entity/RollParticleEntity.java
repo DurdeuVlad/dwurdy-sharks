@@ -6,7 +6,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.network.syncher.SynchedEntityData.Builder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
@@ -23,19 +22,18 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.projectile.ThrownPotion;
-import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar;
+import software.bernie.geckolib.core.animation.AnimationController.State;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class RollParticleEntity extends PathfinderMob implements GeoEntity {
@@ -52,15 +50,16 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
 
    public RollParticleEntity(EntityType<RollParticleEntity> type, Level world) {
       super(type, world);
+      this.setMaxUpStep(4.6F);
       this.xpReward = 0;
       this.setNoAi(true);
          }
 
-   protected void defineSynchedData(Builder builder) {
-      super.defineSynchedData(builder);
-      builder.define(SHOOT, false);
-      builder.define(ANIMATION, "undefined");
-      builder.define(TEXTURE, "rollparticle");
+   protected void defineSynchedData() {
+      super.defineSynchedData();
+      this.entityData.define(SHOOT, false);
+      this.entityData.define(ANIMATION, "undefined");
+      this.entityData.define(TEXTURE, "rollparticle");
    }
 
    public void setTexture(String texture) {
@@ -76,15 +75,15 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
    }
 
    public void playStepSound(BlockPos pos, BlockState blockIn) {
-      this.playSound((SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.minecart.riding")), 0.15F, 1.0F);
+      this.playSound((SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.minecart.riding")), 0.15F, 1.0F);
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.minecart.riding"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.minecart.riding"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.minecart.riding"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.minecart.riding"));
    }
 
    public boolean hurt(DamageSource source, float amount) {
@@ -96,7 +95,7 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
          return false;
       } else if (source.getDirectEntity() instanceof ThrownPotion
          || source.getDirectEntity() instanceof AreaEffectCloud
-         || source.typeHolder().is(NeoForgeMod.POISON_DAMAGE)) {
+         || source.is(DamageTypes.MAGIC)) {
          return false;
       } else if (source.is(DamageTypes.FALL)) {
          return false;
@@ -119,7 +118,8 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
       }
    }
 
-   public boolean ignoreExplosion(Explosion explosion) {
+   @Override
+   public boolean ignoreExplosion() {
       return true;
    }
 
@@ -148,8 +148,8 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
       }
    }
 
-   public EntityDimensions getDefaultDimensions(Pose pose) {
-      return super.getDefaultDimensions(pose).scale(0.1F);
+   public EntityDimensions getDimensions(Pose pose) {
+      return super.getDimensions(pose).scale(0.1F);
    }
 
    public boolean isPushable() {
@@ -167,7 +167,7 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
       this.updateSwingTime();
    }
 
-   public static void init(RegisterSpawnPlacementsEvent event) {
+   public static void init(SpawnPlacementRegisterEvent event) {
    }
 
    public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {
@@ -177,7 +177,6 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
       builder = builder.add(Attributes.ARMOR, 0.0);
       builder = builder.add(Attributes.ATTACK_DAMAGE, 0.0);
       builder = builder.add(Attributes.FOLLOW_RANGE, 64.0);
-      builder = builder.add(Attributes.STEP_HEIGHT, 4.6);
       builder = builder.add(Attributes.KNOCKBACK_RESISTANCE, 4.0);
       return builder.add(Attributes.ATTACK_KNOCKBACK, 2.5);
    }
@@ -211,7 +210,7 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
       this.deathTime++;
       if (this.deathTime == 0) {
          this.remove(RemovalReason.KILLED);
-         this.dropExperience(this);
+         this.dropExperience();
       }
    }
 

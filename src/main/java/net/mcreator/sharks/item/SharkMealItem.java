@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 
 public class SharkMealItem extends Item {
    public SharkMealItem() {
-      super(new Properties().stacksTo(1).rarity(Rarity.COMMON).food(new Builder().nutrition(4).saturationModifier(0.4F).build()));
+      super(new Properties().stacksTo(1).rarity(Rarity.COMMON).food(new Builder().nutrition(4).saturationMod(0.4F).meat().build()));
    }
 
    public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {

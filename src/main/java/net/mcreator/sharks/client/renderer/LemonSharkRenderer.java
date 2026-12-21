@@ -33,7 +33,7 @@ public class LemonSharkRenderer extends GeoEntityRenderer<LemonSharkEntity> {
       float partialTick,
       int packedLight,
       int packedOverlay,
-      int color
+      float red, float green, float blue, float alpha
    ) {
       Level world = entity.level();
       double x = entity.getX();
@@ -42,6 +42,6 @@ public class LemonSharkRenderer extends GeoEntityRenderer<LemonSharkEntity> {
       float scale = (float)LemonSharkEntityVisualScaleProcedure.execute(entity);
       this.scaleHeight = scale;
       this.scaleWidth = scale;
-      super.preRender(poseStack, entity, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
+      super.preRender(poseStack, entity, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
    }
 }

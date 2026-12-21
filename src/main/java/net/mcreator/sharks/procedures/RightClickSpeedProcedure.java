@@ -14,7 +14,7 @@ public class RightClickSpeedProcedure {
          if ((entity instanceof TamableAnimal _tamEntx ? _tamEntx.getOwner() : null) instanceof Player
             && entity instanceof NurseSharkEntity
             && entity instanceof TamableAnimal _tamIsTamedBy
-            && (entity instanceof TamableAnimal _tamEnt ? _tamEnt.getOwner() : null) instanceof LivingEntity _livEnt
+            && (Entity)(entity instanceof TamableAnimal _tamEnt ? _tamEnt.getOwner() : null) instanceof LivingEntity _livEnt
             && _tamIsTamedBy.isOwnedBy(_livEnt)
             && entity.isInWaterOrBubble()) {
             if (entity instanceof NurseSharkEntity) {

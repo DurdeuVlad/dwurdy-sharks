@@ -3,7 +3,6 @@ package net.mcreator.sharks.procedures;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
@@ -30,7 +29,7 @@ final class DroppedFoodProcedure {
       Predicate<ItemStack> extraItemFilter, float healAmount) {
       Vec3 center = new Vec3(x, y, z);
       List<ItemEntity> items = world.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(center, 8.0, 8.0, 8.0),
-         e -> e.getItem().has(DataComponents.FOOD) && extraItemFilter.test(e.getItem()));
+         e -> e.getItem().isEdible() && extraItemFilter.test(e.getItem()));
       ItemEntity nearest = nearest(items, x, y, z);
       if (nearest == null) {
          return;
@@ -60,7 +59,7 @@ final class DroppedFoodProcedure {
          nearest.discard();
       }
       if (world instanceof Level level) {
-         SoundEvent sound = (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.eat"));
+         SoundEvent sound = (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.generic.eat"));
          if (!level.isClientSide()) {
             level.playSound(null, BlockPos.containing(x, y, z), sound, SoundSource.NEUTRAL, 1.0F, 1.0F);
          } else {

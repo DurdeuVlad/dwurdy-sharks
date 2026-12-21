@@ -1,6 +1,5 @@
 package net.mcreator.sharks.block;
 
-import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModBlockEntities;
 import net.minecraft.core.BlockPos;
@@ -34,37 +33,31 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.util.DeferredSoundType;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraftforge.common.util.ForgeSoundType;
+import net.minecraftforge.common.IPlantable;
 
 public class LandMinePrimedBlock extends BaseEntityBlock implements SimpleWaterloggedBlock, EntityBlock {
    public static final IntegerProperty ANIMATION = IntegerProperty.create("animation", 0, 1);
    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-   public static final MapCodec<LandMinePrimedBlock> CODEC = simpleCodec(properties -> new LandMinePrimedBlock());
-
-   public MapCodec<LandMinePrimedBlock> codec() {
-      return CODEC;
-   }
-
    public LandMinePrimedBlock() {
       super(
          Properties.of()
             .ignitedByLava()
             .mapColor(MapColor.FIRE)
             .sound(
-               new DeferredSoundType(
+               new ForgeSoundType(
                   1.0F,
                   1.0F,
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.stone.break")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.anvil.step")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.coral_block.place")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.coral_block.hit")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.mud.fall"))
+                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.stone.break")),
+                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.anvil.step")),
+                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.coral_block.place")),
+                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.coral_block.hit")),
+                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.mud.fall"))
                )
             )
             .strength(3.0F, 0.0F)
@@ -136,12 +129,12 @@ public class LandMinePrimedBlock extends BaseEntityBlock implements SimpleWaterl
       return super.updateShape(state, facing, facingState, world, currentPos, facingPos);
    }
 
-   public PathType getBlockPathType(BlockState state, BlockGetter world, BlockPos pos, Mob entity) {
-      return PathType.WALKABLE;
+   public BlockPathTypes getBlockPathType(BlockState state, BlockGetter world, BlockPos pos, Mob entity) {
+      return BlockPathTypes.WALKABLE;
    }
 
-   public TriState canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction direction, BlockState plant) {
-      return TriState.TRUE;
+   public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction direction, IPlantable plantable) {
+      return true;
    }
 
    public boolean canConnectRedstone(BlockState state, BlockGetter world, BlockPos pos, Direction side) {

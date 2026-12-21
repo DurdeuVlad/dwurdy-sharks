@@ -43,7 +43,7 @@ public class SeekingArrowProjectileHitsPlayerProcedure {
                _level.playSound(
                   null,
                   BlockPos.containing(immediatesourceentity.getX(), immediatesourceentity.getY(), immediatesourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.attack.target")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.conduit.attack.target")),
                   SoundSource.HOSTILE,
                   2.0F,
                   1.0F
@@ -53,7 +53,7 @@ public class SeekingArrowProjectileHitsPlayerProcedure {
                   immediatesourceentity.getX(),
                   immediatesourceentity.getY(),
                   immediatesourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.attack.target")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.conduit.attack.target")),
                   SoundSource.HOSTILE,
                   2.0F,
                   1.0F,
@@ -67,7 +67,7 @@ public class SeekingArrowProjectileHitsPlayerProcedure {
                _levelx.playSound(
                   null,
                   BlockPos.containing(immediatesourceentity.getX(), immediatesourceentity.getY(), immediatesourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.firework_rocket.large_blast")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.firework_rocket.large_blast")),
                   SoundSource.HOSTILE,
                   1.0F,
                   1.0F
@@ -77,7 +77,7 @@ public class SeekingArrowProjectileHitsPlayerProcedure {
                   immediatesourceentity.getX(),
                   immediatesourceentity.getY(),
                   immediatesourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.firework_rocket.large_blast")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.firework_rocket.large_blast")),
                   SoundSource.HOSTILE,
                   1.0F,
                   1.0F,
@@ -91,7 +91,7 @@ public class SeekingArrowProjectileHitsPlayerProcedure {
                _levelxx.playSound(
                   null,
                   BlockPos.containing(immediatesourceentity.getX(), immediatesourceentity.getY(), immediatesourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.explode")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.generic.explode")),
                   SoundSource.HOSTILE,
                   1.0F,
                   2.0F
@@ -101,7 +101,7 @@ public class SeekingArrowProjectileHitsPlayerProcedure {
                   immediatesourceentity.getX(),
                   immediatesourceentity.getY(),
                   immediatesourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.explode")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.generic.explode")),
                   SoundSource.HOSTILE,
                   1.0F,
                   2.0F,
@@ -119,7 +119,10 @@ public class SeekingArrowProjectileHitsPlayerProcedure {
                && _livEnt22.isBlocking()
                && (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getItem() == Items.SHIELD) {
                if (world instanceof ServerLevel _levelxxx) {
-                  (entity instanceof LivingEntity _livEntx ? _livEntx.getMainHandItem() : ItemStack.EMPTY).hurtAndBreak(3, _levelxxx, null, _stkprov -> {});
+                  if ((entity instanceof LivingEntity _livEntx ? _livEntx.getMainHandItem() : ItemStack.EMPTY).hurt(3, _levelxxx.getRandom(), null)) {
+                  (entity instanceof LivingEntity _livEntx ? _livEntx.getMainHandItem() : ItemStack.EMPTY).shrink(1);
+                  (entity instanceof LivingEntity _livEntx ? _livEntx.getMainHandItem() : ItemStack.EMPTY).setDamageValue(0);
+               }
                }
 
                if (world instanceof Level _levelxxx) {
@@ -127,7 +130,7 @@ public class SeekingArrowProjectileHitsPlayerProcedure {
                      _levelxxx.playSound(
                         null,
                         BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.shield.block")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.shield.block")),
                         SoundSource.HOSTILE,
                         0.5F,
                         1.0F
@@ -137,7 +140,7 @@ public class SeekingArrowProjectileHitsPlayerProcedure {
                         entity.getX(),
                         entity.getY(),
                         entity.getZ(),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.shield.block")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.shield.block")),
                         SoundSource.HOSTILE,
                         0.5F,
                         1.0F,
@@ -149,7 +152,10 @@ public class SeekingArrowProjectileHitsPlayerProcedure {
                && _livEnt31.isBlocking()
                && (entity instanceof LivingEntity _livEnt ? _livEnt.getOffhandItem() : ItemStack.EMPTY).getItem() == Items.SHIELD) {
                if (world instanceof ServerLevel _levelxxxx) {
-                  (entity instanceof LivingEntity _livEntx ? _livEntx.getOffhandItem() : ItemStack.EMPTY).hurtAndBreak(3, _levelxxxx, null, _stkprov -> {});
+                  if ((entity instanceof LivingEntity _livEntx ? _livEntx.getOffhandItem() : ItemStack.EMPTY).hurt(3, _levelxxxx.getRandom(), null)) {
+                  (entity instanceof LivingEntity _livEntx ? _livEntx.getOffhandItem() : ItemStack.EMPTY).shrink(1);
+                  (entity instanceof LivingEntity _livEntx ? _livEntx.getOffhandItem() : ItemStack.EMPTY).setDamageValue(0);
+               }
                }
 
                if (world instanceof Level _levelxxxx) {
@@ -157,7 +163,7 @@ public class SeekingArrowProjectileHitsPlayerProcedure {
                      _levelxxxx.playSound(
                         null,
                         BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.shield.block")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.shield.block")),
                         SoundSource.HOSTILE,
                         0.5F,
                         1.0F
@@ -167,7 +173,7 @@ public class SeekingArrowProjectileHitsPlayerProcedure {
                         entity.getX(),
                         entity.getY(),
                         entity.getZ(),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.shield.block")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.shield.block")),
                         SoundSource.HOSTILE,
                         0.5F,
                         1.0F,

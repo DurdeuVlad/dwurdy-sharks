@@ -22,8 +22,8 @@ public final class DryoutProcedure {
          CompoundTag data = living.getPersistentData();
          int dryTicks = data.getInt(DRY_TICKS_TAG) + 1;
          data.putInt(DRY_TICKS_TAG, dryTicks);
-         if (dryTicks >= delayTicks && !living.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT)) {
-            living.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.DRYOUT_EFFECT,
+         if (dryTicks >= delayTicks && !living.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT.get())) {
+            living.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.DRYOUT_EFFECT.get(),
                DwurdySharksConfig.DRYOUT_DURATION_TICKS.get(), 0, true, false));
          }
       }
@@ -32,7 +32,7 @@ public final class DryoutProcedure {
    public static void wetTick(Entity entity) {
       if (entity instanceof LivingEntity living) {
          living.getPersistentData().remove(DRY_TICKS_TAG);
-         living.removeEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT);
+         living.removeEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT.get());
       }
    }
 }

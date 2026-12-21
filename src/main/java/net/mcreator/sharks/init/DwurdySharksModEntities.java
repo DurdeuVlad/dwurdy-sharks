@@ -31,20 +31,22 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.EntityType.Builder;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
-import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraft.world.entity.raid.Raid;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 @EventBusSubscriber(
    bus = Bus.MOD
 )
 public class DwurdySharksModEntities {
    public static final DeferredRegister<EntityType<?>> REGISTRY = DeferredRegister.create(Registries.ENTITY_TYPE, "dwurdysharks");
-   public static final DeferredHolder<EntityType<?>, EntityType<ShrakEntity>> GREATWHITESHARK = register(
+   public static final RegistryObject<EntityType<ShrakEntity>> GREATWHITESHARK = register(
       "greatwhiteshark",
       Builder.of(ShrakEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -52,7 +54,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.0F, 0.6F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<NurseSharkEntity>> NURSE_SHARK = register(
+   public static final RegistryObject<EntityType<NurseSharkEntity>> NURSE_SHARK = register(
       "nurse_shark",
       Builder.of(NurseSharkEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -60,7 +62,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.15F, 0.7F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<RemoraEntity>> REMORA = register(
+   public static final RegistryObject<EntityType<RemoraEntity>> REMORA = register(
       "remora",
       Builder.of(RemoraEntity::new, MobCategory.WATER_AMBIENT)
          .setShouldReceiveVelocityUpdates(true)
@@ -68,7 +70,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(0.5F, 0.25F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<TigerSharkEntity>> TIGER_SHARK = register(
+   public static final RegistryObject<EntityType<TigerSharkEntity>> TIGER_SHARK = register(
       "tiger_shark",
       Builder.of(TigerSharkEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -76,7 +78,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.0F, 0.5F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<AxodileEntity>> AXODILE = register(
+   public static final RegistryObject<EntityType<AxodileEntity>> AXODILE = register(
       "axodile",
       Builder.of(AxodileEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -84,7 +86,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.0F, 0.6F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<BlueSharkEntity>> BLUE_SHARK = register(
+   public static final RegistryObject<EntityType<BlueSharkEntity>> BLUE_SHARK = register(
       "blue_shark",
       Builder.of(BlueSharkEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -92,7 +94,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.0F, 0.7F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<BonnetheadSharkEntity>> BONNETHEAD_SHARK = register(
+   public static final RegistryObject<EntityType<BonnetheadSharkEntity>> BONNETHEAD_SHARK = register(
       "bonnethead_shark",
       Builder.of(BonnetheadSharkEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -100,7 +102,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.0F, 0.7F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<MakoSharkEntity>> MAKO_SHARK = register(
+   public static final RegistryObject<EntityType<MakoSharkEntity>> MAKO_SHARK = register(
       "mako_shark",
       Builder.of(MakoSharkEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -108,7 +110,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.0F, 0.6F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<CookiecutterSharkEntity>> COOKIECUTTER_SHARK = register(
+   public static final RegistryObject<EntityType<CookiecutterSharkEntity>> COOKIECUTTER_SHARK = register(
       "cookiecutter_shark",
       Builder.of(CookiecutterSharkEntity::new, MobCategory.UNDERGROUND_WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -116,7 +118,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(0.5F, 0.25F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<BlacktipReefSharkEntity>> BLACKTIP_REEF_SHARK = register(
+   public static final RegistryObject<EntityType<BlacktipReefSharkEntity>> BLACKTIP_REEF_SHARK = register(
       "blacktip_reef_shark",
       Builder.of(BlacktipReefSharkEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -124,7 +126,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.0F, 0.7F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<BaskingSharkEntity>> BASKING_SHARK = register(
+   public static final RegistryObject<EntityType<BaskingSharkEntity>> BASKING_SHARK = register(
       "basking_shark",
       Builder.of(BaskingSharkEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -132,7 +134,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.0F, 0.7F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<BullSharkEntity>> BULL_SHARK = register(
+   public static final RegistryObject<EntityType<BullSharkEntity>> BULL_SHARK = register(
       "bull_shark",
       Builder.of(BullSharkEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -140,7 +142,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.15F, 0.7F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<MegalodonEntity>> MEGALODON = register(
+   public static final RegistryObject<EntityType<MegalodonEntity>> MEGALODON = register(
       "megalodon",
       Builder.of(MegalodonEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -148,11 +150,11 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.55F, 0.7F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<LandSharkEntity>> LAND_SHARK = register(
+   public static final RegistryObject<EntityType<LandSharkEntity>> LAND_SHARK = register(
       "land_shark",
       Builder.of(LandSharkEntity::new, MobCategory.CREATURE).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(3).sized(0.6F, 0.85F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<LemonSharkEntity>> LEMON_SHARK = register(
+   public static final RegistryObject<EntityType<LemonSharkEntity>> LEMON_SHARK = register(
       "lemon_shark",
       Builder.of(LemonSharkEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -160,11 +162,11 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.15F, 0.7F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<ThalassogerEntity>> THALASSOGER = register(
+   public static final RegistryObject<EntityType<ThalassogerEntity>> THALASSOGER = register(
       "thalassoger",
       Builder.of(ThalassogerEntity::new, MobCategory.MONSTER).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(3).sized(0.6F, 1.8F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<SeekerSharkProjectileEntity>> SEEKER_SHARK_PROJECTILE = register(
+   public static final RegistryObject<EntityType<SeekerSharkProjectileEntity>> SEEKER_SHARK_PROJECTILE = register(
       "seeker_shark_projectile",
       Builder.<SeekerSharkProjectileEntity>of(SeekerSharkProjectileEntity::new, MobCategory.MISC)
          .setShouldReceiveVelocityUpdates(true)
@@ -172,11 +174,11 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(1)
          .sized(1.0F, 1.0F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<KrillEntity>> KRILL = register(
+   public static final RegistryObject<EntityType<KrillEntity>> KRILL = register(
       "krill",
       Builder.of(KrillEntity::new, MobCategory.WATER_AMBIENT).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(3).sized(0.5F, 0.4F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<WhaleSharkEntity>> WHALE_SHARK = register(
+   public static final RegistryObject<EntityType<WhaleSharkEntity>> WHALE_SHARK = register(
       "whale_shark",
       Builder.of(WhaleSharkEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -184,11 +186,11 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.5F, 0.7F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<SeekingArrowEntity>> SEEKING_ARROW = register(
+   public static final RegistryObject<EntityType<SeekingArrowEntity>> SEEKING_ARROW = register(
       "seeking_arrow",
       Builder.<SeekingArrowEntity>of(SeekingArrowEntity::new, MobCategory.MISC).setShouldReceiveVelocityUpdates(true).setTrackingRange(64).setUpdateInterval(1).sized(0.25F, 0.25F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<PilotFishEntity>> PILOT_FISH = register(
+   public static final RegistryObject<EntityType<PilotFishEntity>> PILOT_FISH = register(
       "pilot_fish",
       Builder.of(PilotFishEntity::new, MobCategory.WATER_AMBIENT)
          .setShouldReceiveVelocityUpdates(true)
@@ -196,7 +198,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(0.5F, 0.3F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<GreaterAxodileEntity>> GREATER_AXODILE = register(
+   public static final RegistryObject<EntityType<GreaterAxodileEntity>> GREATER_AXODILE = register(
       "greater_axodile",
       Builder.of(GreaterAxodileEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -204,7 +206,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.0F, 0.6F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<RollParticleEntity>> ROLL_PARTICLE = register(
+   public static final RegistryObject<EntityType<RollParticleEntity>> ROLL_PARTICLE = register(
       "roll_particle",
       Builder.of(RollParticleEntity::new, MobCategory.MISC)
          .setShouldReceiveVelocityUpdates(true)
@@ -213,7 +215,7 @@ public class DwurdySharksModEntities {
          .fireImmune()
          .sized(0.1F, 0.1F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<GreenlandSharkEntity>> GREENLAND_SHARK = register(
+   public static final RegistryObject<EntityType<GreenlandSharkEntity>> GREENLAND_SHARK = register(
       "greenland_shark",
       Builder.of(GreenlandSharkEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -221,7 +223,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.0F, 0.6F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<WhitetipSharkEntity>> WHITETIP_SHARK = register(
+   public static final RegistryObject<EntityType<WhitetipSharkEntity>> WHITETIP_SHARK = register(
       "whitetip_shark",
       Builder.of(WhitetipSharkEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -229,7 +231,7 @@ public class DwurdySharksModEntities {
          .setUpdateInterval(3)
          .sized(1.15F, 0.7F)
    );
-   public static final DeferredHolder<EntityType<?>, EntityType<BarracudaEntity>> BARRACUDA = register(
+   public static final RegistryObject<EntityType<BarracudaEntity>> BARRACUDA = register(
       "barracuda",
       Builder.of(BarracudaEntity::new, MobCategory.WATER_CREATURE)
          .setShouldReceiveVelocityUpdates(true)
@@ -238,12 +240,12 @@ public class DwurdySharksModEntities {
          .sized(0.7F, 0.4F)
    );
 
-   private static <T extends Entity> DeferredHolder<EntityType<?>, EntityType<T>> register(String registryname, Builder<T> entityTypeBuilder) {
+   private static <T extends Entity> RegistryObject<EntityType<T>> register(String registryname, Builder<T> entityTypeBuilder) {
       return REGISTRY.register(registryname, () -> entityTypeBuilder.build(registryname));
    }
 
    @SubscribeEvent
-   public static void init(RegisterSpawnPlacementsEvent event) {
+   public static void init(SpawnPlacementRegisterEvent event) {
       ShrakEntity.init(event);
       NurseSharkEntity.init(event);
       RemoraEntity.init(event);
@@ -268,6 +270,12 @@ public class DwurdySharksModEntities {
       GreenlandSharkEntity.init(event);
       WhitetipSharkEntity.init(event);
       BarracudaEntity.init(event);
+   }
+
+   @SubscribeEvent
+   public static void commonSetup(FMLCommonSetupEvent event) {
+      // 1.21.1 adds this raider type through META-INF/enumextensions.json; Forge 1.20.1 uses IExtensibleEnum.
+      event.enqueueWork(() -> Raid.RaiderType.create("DWURDYSHARKS_THALASSOGER", THALASSOGER.get(), new int[]{0, 0, 1, 3, 3, 5, 5, 5}));
    }
 
    @SubscribeEvent

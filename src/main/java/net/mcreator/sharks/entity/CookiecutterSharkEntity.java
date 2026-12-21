@@ -16,7 +16,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.network.syncher.SynchedEntityData.Builder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
@@ -29,11 +28,12 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -56,18 +56,18 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraftforge.fluids.FluidType;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar;
+import software.bernie.geckolib.core.animation.AnimationController.State;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity {
@@ -87,9 +87,10 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
 
    public CookiecutterSharkEntity(EntityType<CookiecutterSharkEntity> type, Level world) {
       super(type, world);
+      this.setMaxUpStep(0.6F);
       this.xpReward = 2;
       this.setNoAi(false);
-      this.setPathfindingMalus(PathType.WATER, 0.0F);
+      this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
       this.moveControl = new MoveControl(this) {
          public void tick() {
             if (CookiecutterSharkEntity.this.isInWater()) {
@@ -125,15 +126,15 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
       };
    }
 
-   protected void defineSynchedData(Builder builder) {
-      super.defineSynchedData(builder);
-      builder.define(SHOOT, false);
-      builder.define(ANIMATION, "undefined");
-      builder.define(TEXTURE, "cookie");
-      builder.define(DATA_health, 4);
-      builder.define(DATA_nametag, "");
-      builder.define(DATA_oxygen, 0);
-      builder.define(DATA_uuid, "");
+   protected void defineSynchedData() {
+      super.defineSynchedData();
+      this.entityData.define(SHOOT, false);
+      this.entityData.define(ANIMATION, "undefined");
+      this.entityData.define(TEXTURE, "cookie");
+      this.entityData.define(DATA_health, 4);
+      this.entityData.define(DATA_nametag, "");
+      this.entityData.define(DATA_oxygen, 0);
+      this.entityData.define(DATA_uuid, "");
    }
 
    public void setTexture(String texture) {
@@ -167,10 +168,8 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
          .addGoal(
             25,
             new MeleeAttackGoal(this, 1.2, false) {
-               protected boolean canPerformAttack(LivingEntity entity) {
-                  return this.isTimeToAttack()
-                     && this.mob.distanceToSqr(entity) < this.mob.getBbWidth() * this.mob.getBbWidth() + entity.getBbWidth()
-                     && this.mob.getSensing().hasLineOfSight(entity);
+               protected double getAttackReachSqr(LivingEntity entity) {
+                  return this.mob.getBbWidth() * this.mob.getBbWidth() + entity.getBbWidth();
                }
             }
          );
@@ -188,19 +187,19 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
    }
 
    public SoundEvent getAmbientSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.ambient"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.tropical_fish.ambient"));
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.hurt"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.tropical_fish.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.death"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.tropical_fish.death"));
    }
 
-   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata) {
-      SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata);
+   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata, @Nullable CompoundTag tag) {
+      SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata, tag);
       CookiecutterSharkOnInitialEntitySpawnProcedure.execute(world, this.getX(), this.getY(), this.getZ(), this);
       return retval;
    }
@@ -256,8 +255,8 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
       StopRidingBoatProcedure.execute(this);
    }
 
-   public EntityDimensions getDefaultDimensions(Pose pose) {
-      return super.getDefaultDimensions(pose).scale(1.5F);
+   public EntityDimensions getDimensions(Pose pose) {
+      return super.getDimensions(pose).scale(1.5F);
    }
 
    public boolean canDrownInFluidType(FluidType type) {
@@ -277,17 +276,23 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
       this.updateSwingTime();
    }
 
-   public static void init(RegisterSpawnPlacementsEvent event) {
+   @Override
+   public MobType getMobType() {
+      // 1.21.1 marks this mob through the minecraft:aquatic entity tag; 1.20.1 uses MobType (Impaling, Bane-style checks).
+      return MobType.WATER;
+   }
+
+   public static void init(SpawnPlacementRegisterEvent event) {
       event.register(
          (EntityType)DwurdySharksModEntities.COOKIECUTTER_SHARK.get(),
-         SpawnPlacementTypes.IN_WATER,
+         SpawnPlacements.Type.IN_WATER,
          Types.MOTION_BLOCKING_NO_LEAVES,
          (entityType, world, reason, pos, random) -> world.getFluidState(pos.below()).is(FluidTags.WATER)
             && world.getBlockState(pos.above()).is(Blocks.WATER)
             && pos.getY() >= world.getSeaLevel() - 13
             && pos.getY() <= world.getSeaLevel()
             && (!DwurdySharksConfig.OCEAN_ONLY.get() || world.getBiome(pos).is(DwurdySharksBiomeTags.SHARK_SPAWNING_OCEANS)),
-         net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE
+         SpawnPlacementRegisterEvent.Operation.REPLACE
       );
    }
 
@@ -298,8 +303,7 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
       builder = builder.add(Attributes.ARMOR, 0.0);
       builder = builder.add(Attributes.ATTACK_DAMAGE, 1.0);
       builder = builder.add(Attributes.FOLLOW_RANGE, 24.0);
-      builder = builder.add(Attributes.STEP_HEIGHT, 0.6);
-      return builder.add(NeoForgeMod.SWIM_SPEED, 1.05);
+      return builder.add(ForgeMod.SWIM_SPEED.get(), 1.05);
    }
 
    private PlayState movementPredicate(AnimationState event) {
@@ -345,7 +349,7 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
       this.deathTime++;
       if (this.deathTime == 20) {
          this.remove(RemovalReason.KILLED);
-         this.dropExperience(this);
+         this.dropExperience();
       }
    }
 

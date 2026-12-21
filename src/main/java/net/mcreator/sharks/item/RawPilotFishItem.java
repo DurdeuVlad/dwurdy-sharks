@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 
 public class RawPilotFishItem extends Item {
    public RawPilotFishItem() {
-      super(new Properties().stacksTo(64).rarity(Rarity.COMMON).food(new Builder().nutrition(1).saturationModifier(0.2F).build()));
+      super(new Properties().stacksTo(64).rarity(Rarity.COMMON).food(new Builder().nutrition(1).saturationMod(0.2F).build()));
    }
 
    public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {

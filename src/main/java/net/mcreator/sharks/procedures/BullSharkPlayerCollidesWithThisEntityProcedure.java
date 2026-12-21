@@ -9,7 +9,7 @@ public class BullSharkPlayerCollidesWithThisEntityProcedure {
    public static void execute(Entity sourceentity) {
       if (sourceentity != null) {
          if (sourceentity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.PREY, 60, 0, true, false));
+            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.PREY.get(), 60, 0, true, false));
          }
       }
    }

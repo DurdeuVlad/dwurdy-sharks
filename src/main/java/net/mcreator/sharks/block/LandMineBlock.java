@@ -1,6 +1,5 @@
 package net.mcreator.sharks.block;
 
-import com.mojang.serialization.MapCodec;
 import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModBlockEntities;
 import net.mcreator.sharks.procedures.LandMineBlockDestroyedByExplosionProcedure;
@@ -16,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
@@ -48,38 +48,32 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.level.pathfinder.PathType;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.util.DeferredSoundType;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraftforge.common.util.ForgeSoundType;
+import net.minecraftforge.common.IPlantable;
 
 public class LandMineBlock extends BaseEntityBlock implements SimpleWaterloggedBlock, EntityBlock {
    public static final IntegerProperty ANIMATION = IntegerProperty.create("animation", 0, 1);
    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-   public static final MapCodec<LandMineBlock> CODEC = simpleCodec(properties -> new LandMineBlock());
-
-   public MapCodec<LandMineBlock> codec() {
-      return CODEC;
-   }
-
    public LandMineBlock() {
       super(
          Properties.of()
             .ignitedByLava()
             .mapColor(MapColor.FIRE)
             .sound(
-               new DeferredSoundType(
+               new ForgeSoundType(
                   1.0F,
                   1.0F,
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.stone.break")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.anvil.step")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.coral_block.place")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.coral_block.hit")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.mud.fall"))
+                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.stone.break")),
+                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.anvil.step")),
+                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.coral_block.place")),
+                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.coral_block.hit")),
+                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.mud.fall"))
                )
             )
             .strength(3.0F, 0.0F)
@@ -151,12 +145,12 @@ public class LandMineBlock extends BaseEntityBlock implements SimpleWaterloggedB
       return super.updateShape(state, facing, facingState, world, currentPos, facingPos);
    }
 
-   public PathType getBlockPathType(BlockState state, BlockGetter world, BlockPos pos, Mob entity) {
-      return PathType.WALKABLE;
+   public BlockPathTypes getBlockPathType(BlockState state, BlockGetter world, BlockPos pos, Mob entity) {
+      return BlockPathTypes.WALKABLE;
    }
 
-   public TriState canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction direction, BlockState plant) {
-      return TriState.TRUE;
+   public boolean canSustainPlant(BlockState state, BlockGetter world, BlockPos pos, Direction direction, IPlantable plantable) {
+      return true;
    }
 
    public boolean canConnectRedstone(BlockState state, BlockGetter world, BlockPos pos, Direction side) {
@@ -203,8 +197,8 @@ public class LandMineBlock extends BaseEntityBlock implements SimpleWaterloggedB
       LandMineOnBlockHitByProjectileProcedure.execute(world, hit.getBlockPos().getX(), hit.getBlockPos().getY(), hit.getBlockPos().getZ());
    }
 
-   public InteractionResult useWithoutItem(BlockState blockstate, Level world, BlockPos pos, Player entity, BlockHitResult hit) {
-      super.useWithoutItem(blockstate, world, pos, entity, hit);
+   public InteractionResult use(BlockState blockstate, Level world, BlockPos pos, Player entity, InteractionHand hand, BlockHitResult hit) {
+      super.use(blockstate, world, pos, entity, hand, hit);
       int x = pos.getX();
       int y = pos.getY();
       int z = pos.getZ();

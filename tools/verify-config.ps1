@@ -6,11 +6,11 @@ function Fail($msg) { Write-Host "FAIL: $msg"; $script:fail = 1 }
 $root = Split-Path -Parent $PSScriptRoot
 $src = Join-Path $root "src/main/java/net/mcreator/sharks"
 
-# 1. Config class exists and uses ModConfigSpec with required keys
+# 1. Config class exists and uses ForgeConfigSpec with required keys
 $configPath = Join-Path $src "init/DwurdySharksConfig.java"
 if (!(Test-Path $configPath)) { Fail "DwurdySharksConfig.java missing" }
 $config = Get-Content $configPath -Raw
-foreach ($key in @("ModConfigSpec", "spawningEnabled", "oceanOnly", "sharkDamageMultiplier", "megalodonDamage", "megalodonArmorBypass", "speciesEnabled", "isModEntity")) {
+foreach ($key in @("ForgeConfigSpec", "spawningEnabled", "oceanOnly", "sharkDamageMultiplier", "megalodonDamage", "megalodonArmorBypass", "speciesEnabled", "isModEntity")) {
     if ($config -notmatch [regex]::Escape($key)) { Fail "DwurdySharksConfig missing $key" }
 }
 # 24 species flags
@@ -50,7 +50,7 @@ if ($config -notmatch "sharkSpeedMultiplier") { Fail "DwurdySharksConfig missing
 if ($config -notmatch "speciesMultiplier") { Fail "DwurdySharksConfig missing species multiplier tables" }
 if ($dmg -notmatch "MEGALODON_ARMOR_BYPASS") { Fail "damage handler missing armor bypass" }
 foreach ($p in @(
-    "$root/src/main/resources/data/dwurdysharks/tags/entity_type/sharks.json",
+    "$root/src/main/resources/data/dwurdysharks/tags/entity_types/sharks.json",
     "$root/src/main/resources/data/dwurdysharks/damage_type/megalodon_bite.json",
     "$root/src/main/resources/data/minecraft/tags/damage_type/bypasses_armor.json")) {
     if (!(Test-Path $p)) { Fail "missing resource $p" }
@@ -80,7 +80,8 @@ if ($dryProc -notmatch "DRYOUT_DELAY_TICKS" -or $dryProc -notmatch "DRYOUT_DURAT
 $attrProcPath = Join-Path $src "procedures/ConfigAttributeProcedure.java"
 if (!(Test-Path $attrProcPath)) { Fail "ConfigAttributeProcedure.java missing" }
 $attrProc = Get-Content $attrProcPath -Raw
-$ids = [regex]::Matches($attrProc, '"dwurdysharks",\s*"([a-z_]+)"') | ForEach-Object { $_.Groups[1].Value }
+# 1.20.1 modifiers are UUIDs derived from namespaced names (UUID.nameUUIDFromBytes("dwurdysharks:<id>")).
+$ids = [regex]::Matches($attrProc, '"dwurdysharks:([a-z_]+)"\.getBytes') | ForEach-Object { $_.Groups[1].Value }
 if ($ids.Count -lt 3) { Fail "expected >=3 attribute modifier IDs in ConfigAttributeProcedure, found $($ids.Count)" }
 if (($ids | Sort-Object -Unique).Count -ne $ids.Count) { Fail "duplicate attribute modifier IDs in ConfigAttributeProcedure" }
 

@@ -24,15 +24,15 @@ import net.mcreator.sharks.entity.ThalassogerEntity;
 import net.mcreator.sharks.entity.TigerSharkEntity;
 import net.mcreator.sharks.entity.WhaleSharkEntity;
 import net.mcreator.sharks.entity.WhitetipSharkEntity;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.EntityTickEvent.Pre;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent;
 import software.bernie.geckolib.animatable.GeoEntity;
 
 @EventBusSubscriber
 public class EntityAnimationFactory {
    @SubscribeEvent
-   public static void onEntityTick(Pre event) {
+   public static void onEntityTick(LivingTickEvent event) {
       if (event != null && event.getEntity() != null) {
          if (!(event.getEntity() instanceof GeoEntity)) {
             return;

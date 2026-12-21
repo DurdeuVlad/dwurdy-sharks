@@ -1,0 +1,14 @@
+{
+  "type": "forge:add_spawns",
+  "biomes": [
+    "lukewarm_ocean",
+    "warm_ocean",
+    "ocean"
+  ],
+  "spawners": {
+    "type": "dwurdysharks:nurse_shark",
+    "weight": 8,
+    "minCount": 1,
+    "maxCount": 1
+  }
+}

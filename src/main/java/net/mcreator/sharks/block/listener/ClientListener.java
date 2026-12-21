@@ -5,12 +5,12 @@ import net.mcreator.sharks.block.renderer.LandMineTileRenderer;
 import net.mcreator.sharks.block.renderer.SharkPlushieTileRenderer;
 import net.mcreator.sharks.init.DwurdySharksModBlockEntities;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.api.distmarker.OnlyIn;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
+import net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers;
 
 @EventBusSubscriber(
    modid = "dwurdysharks",

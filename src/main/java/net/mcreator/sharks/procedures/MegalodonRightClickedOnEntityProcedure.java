@@ -4,7 +4,7 @@ import net.mcreator.sharks.DwurdySharksMod;
 import net.mcreator.sharks.entity.MegalodonEntity;
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -55,7 +55,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                         _level.playSound(
                            null,
                            BlockPos.containing(x, y, z),
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.ravager.attack")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.ravager.attack")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F
@@ -65,7 +65,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                            x,
                            y,
                            z,
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.ravager.attack")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.ravager.attack")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F,
@@ -75,11 +75,11 @@ public class MegalodonRightClickedOnEntityProcedure {
                   }
 
                   if (sourceentity instanceof LivingEntity _entityx && !_entityx.level().isClientSide()) {
-                     _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.JAWS, 6000, 0));
+                     _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.JAWS.get(), 6000, 0));
                   }
 
                   if (sourceentity instanceof LivingEntity _entityx && !_entityx.level().isClientSide()) {
-                     _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY, 6000, 2));
+                     _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY.get(), 6000, 2));
                   }
 
                   if (entity instanceof LivingEntity _entityx && !_entityx.level().isClientSide()) {
@@ -118,7 +118,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                      _levelx.playSound(
                         null,
                         BlockPos.containing(x, y, z),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.ravager.attack")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.ravager.attack")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -128,7 +128,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                         x,
                         y,
                         z,
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.ravager.attack")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.ravager.attack")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -138,11 +138,11 @@ public class MegalodonRightClickedOnEntityProcedure {
                }
 
                if (sourceentity instanceof LivingEntity _entityxx && !_entityxx.level().isClientSide()) {
-                  _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.JAWS, 6000, 0));
+                  _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.JAWS.get(), 6000, 0));
                }
 
                if (sourceentity instanceof LivingEntity _entityxx && !_entityxx.level().isClientSide()) {
-                  _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY, 6000, 2));
+                  _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY.get(), 6000, 2));
                }
 
                if (entity instanceof LivingEntity _entityxx && !_entityxx.level().isClientSide()) {
@@ -179,7 +179,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                         _levelxx.playSound(
                            null,
                            BlockPos.containing(x, y, z),
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.ravager.attack")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.ravager.attack")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F
@@ -189,7 +189,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                            x,
                            y,
                            z,
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.ravager.attack")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.ravager.attack")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F,
@@ -203,7 +203,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                         _levelxxx.playSound(
                            null,
                            BlockPos.containing(x, y, z),
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.zombie_villager.cure")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.zombie_villager.cure")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F
@@ -213,7 +213,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                            x,
                            y,
                            z,
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.zombie_villager.cure")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.zombie_villager.cure")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F,
@@ -223,7 +223,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                   }
 
                   if (sourceentity instanceof ServerPlayer _player) {
-                     AdvancementHolder _adv = _player.server.getAdvancements().get(ResourceLocation.parse("dwurdysharks:land_shark_achievement"));
+                     Advancement _adv = _player.server.getAdvancements().getAdvancement(new ResourceLocation("dwurdysharks:land_shark_achievement"));
                      if (_adv != null) {
                         AdvancementProgress _ap = _player.getAdvancements().getOrStartProgress(_adv);
                         if (!_ap.isDone()) {
@@ -235,7 +235,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                   }
 
                   if (entity instanceof LivingEntity _entityxx && !_entityxx.level().isClientSide()) {
-                     _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FERTILIZED, 13000, 0, true, false));
+                     _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FERTILIZED.get(), 13000, 0, true, false));
                   }
 
                   DwurdySharksMod.queueServerWork(6000, () -> entity.getPersistentData().putBoolean("canBeMilked", false));
@@ -263,7 +263,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                      _levelxxxx.playSound(
                         null,
                         BlockPos.containing(x, y, z),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.ravager.attack")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.ravager.attack")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -273,7 +273,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                         x,
                         y,
                         z,
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.ravager.attack")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.ravager.attack")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -287,7 +287,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                      _levelxxxxx.playSound(
                         null,
                         BlockPos.containing(x, y, z),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.zombie_villager.cure")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.zombie_villager.cure")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -297,7 +297,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                         x,
                         y,
                         z,
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.zombie_villager.cure")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.zombie_villager.cure")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -307,7 +307,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                }
 
                if (sourceentity instanceof ServerPlayer _playerx) {
-                  AdvancementHolder _adv = _playerx.server.getAdvancements().get(ResourceLocation.parse("dwurdysharks:land_shark_achievement"));
+                  Advancement _adv = _playerx.server.getAdvancements().getAdvancement(new ResourceLocation("dwurdysharks:land_shark_achievement"));
                   if (_adv != null) {
                      AdvancementProgress _ap = _playerx.getAdvancements().getOrStartProgress(_adv);
                      if (!_ap.isDone()) {
@@ -319,7 +319,7 @@ public class MegalodonRightClickedOnEntityProcedure {
                }
 
                if (entity instanceof LivingEntity _entityxx && !_entityxx.level().isClientSide()) {
-                  _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FERTILIZED, 13000, 0, true, false));
+                  _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FERTILIZED.get(), 13000, 0, true, false));
                }
 
                DwurdySharksMod.queueServerWork(6000, () -> entity.getPersistentData().putBoolean("canBeMilked", false));

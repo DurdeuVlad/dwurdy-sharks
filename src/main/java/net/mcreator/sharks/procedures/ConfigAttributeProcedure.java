@@ -1,23 +1,24 @@
 package net.mcreator.sharks.procedures;
 
 import net.mcreator.sharks.init.DwurdySharksConfig;
-import net.minecraft.resources.ResourceLocation;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 
 @EventBusSubscriber
 public final class ConfigAttributeProcedure {
-   private static final ResourceLocation SPEED_MODIFIER_ID =
-      ResourceLocation.fromNamespaceAndPath("dwurdysharks", "config_speed");
-   private static final ResourceLocation HEALTH_MODIFIER_ID =
-      ResourceLocation.fromNamespaceAndPath("dwurdysharks", "config_health");
-   private static final ResourceLocation AGGRO_RANGE_MODIFIER_ID =
-      ResourceLocation.fromNamespaceAndPath("dwurdysharks", "config_aggro_range");
+   private static final UUID SPEED_MODIFIER_ID =
+      UUID.nameUUIDFromBytes("dwurdysharks:config_speed".getBytes(StandardCharsets.UTF_8));
+   private static final UUID HEALTH_MODIFIER_ID =
+      UUID.nameUUIDFromBytes("dwurdysharks:config_health".getBytes(StandardCharsets.UTF_8));
+   private static final UUID AGGRO_RANGE_MODIFIER_ID =
+      UUID.nameUUIDFromBytes("dwurdysharks:config_aggro_range".getBytes(StandardCharsets.UTF_8));
 
    private ConfigAttributeProcedure() {
    }
@@ -43,8 +44,8 @@ public final class ConfigAttributeProcedure {
       if (multiplier == 1.0) {
          speed.removeModifier(SPEED_MODIFIER_ID);
       } else {
-         speed.addOrUpdateTransientModifier(
-            new AttributeModifier(SPEED_MODIFIER_ID, multiplier - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+         addOrUpdate(speed,
+            new AttributeModifier(SPEED_MODIFIER_ID, "dwurdysharks:config_speed", multiplier - 1.0, AttributeModifier.Operation.MULTIPLY_TOTAL));
       }
    }
 
@@ -58,8 +59,8 @@ public final class ConfigAttributeProcedure {
          health.removeModifier(HEALTH_MODIFIER_ID);
          return;
       }
-      health.addOrUpdateTransientModifier(
-         new AttributeModifier(HEALTH_MODIFIER_ID, override - health.getBaseValue(), AttributeModifier.Operation.ADD_VALUE));
+      addOrUpdate(health,
+         new AttributeModifier(HEALTH_MODIFIER_ID, "dwurdysharks:config_health", override - health.getBaseValue(), AttributeModifier.Operation.ADDITION));
       if (living.getHealth() > living.getMaxHealth()) {
          living.setHealth(living.getMaxHealth());
       }
@@ -74,8 +75,14 @@ public final class ConfigAttributeProcedure {
       if (multiplier == 1.0) {
          range.removeModifier(AGGRO_RANGE_MODIFIER_ID);
       } else {
-         range.addOrUpdateTransientModifier(
-            new AttributeModifier(AGGRO_RANGE_MODIFIER_ID, multiplier - 1.0, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+         addOrUpdate(range,
+            new AttributeModifier(AGGRO_RANGE_MODIFIER_ID, "dwurdysharks:config_aggro_range", multiplier - 1.0, AttributeModifier.Operation.MULTIPLY_TOTAL));
       }
+   }
+
+   // 1.21.1 AttributeInstance.addOrUpdateTransientModifier; on 1.20.1 adding a UUID twice throws.
+   private static void addOrUpdate(AttributeInstance instance, AttributeModifier modifier) {
+      instance.removeModifier(modifier.getId());
+      instance.addTransientModifier(modifier);
    }
 }

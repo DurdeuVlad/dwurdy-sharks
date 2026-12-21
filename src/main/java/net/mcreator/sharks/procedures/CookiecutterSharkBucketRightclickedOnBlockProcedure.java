@@ -106,7 +106,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                           _levelx.playSound(
                                              null,
                                              BlockPos.containing(x - 1.0, y, z),
-                                             (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                             (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                              SoundSource.NEUTRAL,
                                              1.0F,
                                              1.0F
@@ -116,7 +116,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                              x - 1.0,
                                              y,
                                              z,
-                                             (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                             (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                              SoundSource.NEUTRAL,
                                              1.0F,
                                              1.0F,
@@ -129,7 +129,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                        _levelxx.playSound(
                                           null,
                                           BlockPos.containing(x - 1.0, y, z),
-                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                           SoundSource.NEUTRAL,
                                           1.0F,
                                           0.9F
@@ -139,7 +139,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                           x - 1.0,
                                           y,
                                           z,
-                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                           SoundSource.NEUTRAL,
                                           1.0F,
                                           0.9F,
@@ -257,7 +257,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                        _levelxxxx.playSound(
                                           null,
                                           BlockPos.containing(x, y, z + 1.0),
-                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                           SoundSource.NEUTRAL,
                                           1.0F,
                                           1.0F
@@ -267,7 +267,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                           x,
                                           y,
                                           z + 1.0,
-                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                           SoundSource.NEUTRAL,
                                           1.0F,
                                           1.0F,
@@ -280,7 +280,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                     _levelxxxxx.playSound(
                                        null,
                                        BlockPos.containing(x, y, z + 1.0),
-                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                        SoundSource.NEUTRAL,
                                        1.0F,
                                        0.9F
@@ -290,7 +290,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                        x,
                                        y,
                                        z + 1.0,
-                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                        SoundSource.NEUTRAL,
                                        1.0F,
                                        0.9F,
@@ -407,7 +407,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                     _levelxxxxxxx.playSound(
                                        null,
                                        BlockPos.containing(x + 1.0, y, z),
-                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                        SoundSource.NEUTRAL,
                                        1.0F,
                                        1.0F
@@ -417,7 +417,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                        x + 1.0,
                                        y,
                                        z,
-                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                        SoundSource.NEUTRAL,
                                        1.0F,
                                        1.0F,
@@ -430,7 +430,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                  _levelxxxxxxxx.playSound(
                                     null,
                                     BlockPos.containing(x + 1.0, y, z),
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                     SoundSource.NEUTRAL,
                                     1.0F,
                                     0.9F
@@ -440,7 +440,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                     x + 1.0,
                                     y,
                                     z,
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                     SoundSource.NEUTRAL,
                                     1.0F,
                                     0.9F,
@@ -557,7 +557,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                  _levelxxxxxxxxxx.playSound(
                                     null,
                                     BlockPos.containing(x, y, z - 1.0),
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                     SoundSource.NEUTRAL,
                                     1.0F,
                                     1.0F
@@ -567,7 +567,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                     x,
                                     y,
                                     z - 1.0,
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                     SoundSource.NEUTRAL,
                                     1.0F,
                                     1.0F,
@@ -580,7 +580,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                               _levelxxxxxxxxxxx.playSound(
                                  null,
                                  BlockPos.containing(x, y, z - 1.0),
-                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                  SoundSource.NEUTRAL,
                                  1.0F,
                                  0.9F
@@ -590,7 +590,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                  x,
                                  y,
                                  z - 1.0,
-                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                  SoundSource.NEUTRAL,
                                  1.0F,
                                  0.9F,
@@ -707,7 +707,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                               _levelxxxxxxxxxxxxx.playSound(
                                  null,
                                  BlockPos.containing(x, y - 1.0, z),
-                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                  SoundSource.NEUTRAL,
                                  1.0F,
                                  1.0F
@@ -717,7 +717,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                                  x,
                                  y - 1.0,
                                  z,
-                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                  SoundSource.NEUTRAL,
                                  1.0F,
                                  1.0F,
@@ -730,7 +730,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                            _levelxxxxxxxxxxxxxx.playSound(
                               null,
                               BlockPos.containing(x, y - 1.0, z),
-                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                               SoundSource.NEUTRAL,
                               1.0F,
                               0.9F
@@ -740,7 +740,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                               x,
                               y - 1.0,
                               z,
-                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                               SoundSource.NEUTRAL,
                               1.0F,
                               0.9F,
@@ -855,7 +855,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                            _levelxxxxxxxxxxxxxxxx.playSound(
                               null,
                               BlockPos.containing(x, y + 1.0, z),
-                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                               SoundSource.NEUTRAL,
                               1.0F,
                               1.0F
@@ -865,7 +865,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                               x,
                               y + 1.0,
                               z,
-                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                               SoundSource.NEUTRAL,
                               1.0F,
                               1.0F,
@@ -878,7 +878,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                         _levelxxxxxxxxxxxxxxxxx.playSound(
                            null,
                            BlockPos.containing(x, y + 1.0, z),
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            0.9F
@@ -888,7 +888,7 @@ public class CookiecutterSharkBucketRightclickedOnBlockProcedure {
                            x,
                            y + 1.0,
                            z,
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            0.9F,

@@ -52,7 +52,7 @@ public class MakoSharkRightClickedOnEntityProcedure {
                         _level.playSound(
                            null,
                            BlockPos.containing(x, y, z),
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F
@@ -62,7 +62,7 @@ public class MakoSharkRightClickedOnEntityProcedure {
                            x,
                            y,
                            z,
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F,
@@ -72,7 +72,7 @@ public class MakoSharkRightClickedOnEntityProcedure {
                   }
 
                   if (sourceentity instanceof LivingEntity _entityx && !_entityx.level().isClientSide()) {
-                     _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY, 6000, 2));
+                     _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY.get(), 6000, 2));
                   }
 
                   if (entity instanceof LivingEntity _entityx && !_entityx.level().isClientSide()) {
@@ -111,7 +111,7 @@ public class MakoSharkRightClickedOnEntityProcedure {
                      _levelx.playSound(
                         null,
                         BlockPos.containing(x, y, z),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -121,7 +121,7 @@ public class MakoSharkRightClickedOnEntityProcedure {
                         x,
                         y,
                         z,
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -131,7 +131,7 @@ public class MakoSharkRightClickedOnEntityProcedure {
                }
 
                if (sourceentity instanceof LivingEntity _entityxx && !_entityxx.level().isClientSide()) {
-                  _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY, 6000, 2));
+                  _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY.get(), 6000, 2));
                }
 
                if (entity instanceof LivingEntity _entityxx && !_entityxx.level().isClientSide()) {

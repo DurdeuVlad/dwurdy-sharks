@@ -6,33 +6,33 @@ import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class DwurdySharksConfig {
    private DwurdySharksConfig() {
    }
 
    public static final int CURRENT_CONFIG_VERSION = 1;
-   public static final ModConfigSpec SPEC;
-   public static final ModConfigSpec.IntValue CONFIG_VERSION;
-   public static final ModConfigSpec.BooleanValue SPAWNING_ENABLED;
-   public static final ModConfigSpec.BooleanValue OCEAN_ONLY;
-   public static final ModConfigSpec.IntValue LARGE_SHARK_GLOBAL_CAP;
-   public static final ModConfigSpec.IntValue AMBIENT_FISH_GLOBAL_CAP;
-   public static final ModConfigSpec.DoubleValue SHARK_DAMAGE_MULTIPLIER;
-   public static final ModConfigSpec.DoubleValue MEGALODON_DAMAGE;
-   public static final ModConfigSpec.BooleanValue MEGALODON_ARMOR_BYPASS;
-   public static final ModConfigSpec.DoubleValue SHARK_SPEED_MULTIPLIER;
-   public static final ModConfigSpec.IntValue DRYOUT_DELAY_TICKS;
-   public static final ModConfigSpec.IntValue DRYOUT_DURATION_TICKS;
-   public static final ModConfigSpec.BooleanValue ITEM_EATING_ENABLED;
-   public static final ModConfigSpec.BooleanValue SHARKS_ATTACK_BOATS;
-   public static final ModConfigSpec.DoubleValue AGGRO_FOLLOW_RANGE_MULTIPLIER;
-   public static final ModConfigSpec.IntValue HARD_DESPAWN_DISTANCE_BLOCKS;
-   private static final Map<String, ModConfigSpec.BooleanValue> SPECIES_FLAGS = new HashMap<>();
-   private static final Map<String, ModConfigSpec.DoubleValue> SPECIES_DAMAGE_MULTIPLIERS = new HashMap<>();
-   private static final Map<String, ModConfigSpec.DoubleValue> SPECIES_HEALTH_OVERRIDES = new HashMap<>();
-   private static final Map<String, ModConfigSpec.DoubleValue> SPECIES_SPEED_MULTIPLIERS = new HashMap<>();
+   public static final ForgeConfigSpec SPEC;
+   public static final ForgeConfigSpec.IntValue CONFIG_VERSION;
+   public static final ForgeConfigSpec.BooleanValue SPAWNING_ENABLED;
+   public static final ForgeConfigSpec.BooleanValue OCEAN_ONLY;
+   public static final ForgeConfigSpec.IntValue LARGE_SHARK_GLOBAL_CAP;
+   public static final ForgeConfigSpec.IntValue AMBIENT_FISH_GLOBAL_CAP;
+   public static final ForgeConfigSpec.DoubleValue SHARK_DAMAGE_MULTIPLIER;
+   public static final ForgeConfigSpec.DoubleValue MEGALODON_DAMAGE;
+   public static final ForgeConfigSpec.BooleanValue MEGALODON_ARMOR_BYPASS;
+   public static final ForgeConfigSpec.DoubleValue SHARK_SPEED_MULTIPLIER;
+   public static final ForgeConfigSpec.IntValue DRYOUT_DELAY_TICKS;
+   public static final ForgeConfigSpec.IntValue DRYOUT_DURATION_TICKS;
+   public static final ForgeConfigSpec.BooleanValue ITEM_EATING_ENABLED;
+   public static final ForgeConfigSpec.BooleanValue SHARKS_ATTACK_BOATS;
+   public static final ForgeConfigSpec.DoubleValue AGGRO_FOLLOW_RANGE_MULTIPLIER;
+   public static final ForgeConfigSpec.IntValue HARD_DESPAWN_DISTANCE_BLOCKS;
+   private static final Map<String, ForgeConfigSpec.BooleanValue> SPECIES_FLAGS = new HashMap<>();
+   private static final Map<String, ForgeConfigSpec.DoubleValue> SPECIES_DAMAGE_MULTIPLIERS = new HashMap<>();
+   private static final Map<String, ForgeConfigSpec.DoubleValue> SPECIES_HEALTH_OVERRIDES = new HashMap<>();
+   private static final Map<String, ForgeConfigSpec.DoubleValue> SPECIES_SPEED_MULTIPLIERS = new HashMap<>();
 
    static final String[] SPECIES_KEYS = {
       "axodile", "barracuda", "basking_shark", "blacktip_reef_shark", "blue_shark", "bonnethead_shark",
@@ -42,7 +42,7 @@ public final class DwurdySharksConfig {
    };
 
    static {
-      ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+      ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
       builder.comment(
          "Dwurdy Sharks server configuration. Gamerules remain the per-world runtime knobs (caps, aggression);",
          "this file holds global balance, defaults, and master toggles. Where a value exists in both places,",
@@ -168,39 +168,39 @@ public final class DwurdySharksConfig {
       if (!isModEntity(type)) {
          return true;
       }
-      ModConfigSpec.BooleanValue flag = SPECIES_FLAGS.get(speciesKey(type));
+      ForgeConfigSpec.BooleanValue flag = SPECIES_FLAGS.get(speciesKey(type));
       return flag == null || flag.get();
    }
 
    public static double damageMultiplier(@Nullable EntityType<?> type) {
       double global = SHARK_DAMAGE_MULTIPLIER.get();
-      ModConfigSpec.DoubleValue perSpecies = SPECIES_DAMAGE_MULTIPLIERS.get(speciesKey(type));
+      ForgeConfigSpec.DoubleValue perSpecies = SPECIES_DAMAGE_MULTIPLIERS.get(speciesKey(type));
       return perSpecies == null ? global : global * perSpecies.get();
    }
 
    public static double speedMultiplier(@Nullable EntityType<?> type) {
       double global = SHARK_SPEED_MULTIPLIER.get();
-      ModConfigSpec.DoubleValue perSpecies = SPECIES_SPEED_MULTIPLIERS.get(speciesKey(type));
+      ForgeConfigSpec.DoubleValue perSpecies = SPECIES_SPEED_MULTIPLIERS.get(speciesKey(type));
       return perSpecies == null ? global : global * perSpecies.get();
    }
 
    public static double healthOverride(@Nullable EntityType<?> type) {
-      ModConfigSpec.DoubleValue override = SPECIES_HEALTH_OVERRIDES.get(speciesKey(type));
+      ForgeConfigSpec.DoubleValue override = SPECIES_HEALTH_OVERRIDES.get(speciesKey(type));
       return override == null ? 0.0 : override.get();
    }
 
    @Nullable
-   public static ModConfigSpec.DoubleValue speciesDamageMultiplierValue(String speciesKey) {
+   public static ForgeConfigSpec.DoubleValue speciesDamageMultiplierValue(String speciesKey) {
       return SPECIES_DAMAGE_MULTIPLIERS.get(speciesKey);
    }
 
    @Nullable
-   public static ModConfigSpec.DoubleValue speciesHealthOverrideValue(String speciesKey) {
+   public static ForgeConfigSpec.DoubleValue speciesHealthOverrideValue(String speciesKey) {
       return SPECIES_HEALTH_OVERRIDES.get(speciesKey);
    }
 
    @Nullable
-   public static ModConfigSpec.DoubleValue speciesSpeedMultiplierValue(String speciesKey) {
+   public static ForgeConfigSpec.DoubleValue speciesSpeedMultiplierValue(String speciesKey) {
       return SPECIES_SPEED_MULTIPLIERS.get(speciesKey);
    }
 }

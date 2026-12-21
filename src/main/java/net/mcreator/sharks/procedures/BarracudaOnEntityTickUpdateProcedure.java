@@ -22,7 +22,7 @@ public class BarracudaOnEntityTickUpdateProcedure {
          if (entity instanceof BarracudaEntity
             && !entity.isInWaterRainOrBubble()
             && entity instanceof LivingEntity _livEnt9
-            && _livEnt9.hasEffect(DwurdySharksModMobEffects.FRENZY)
+            && _livEnt9.hasEffect(DwurdySharksModMobEffects.FRENZY.get())
             && entity instanceof BarracudaEntity) {
             ((BarracudaEntity)entity).setAnimation("sprint");
          }

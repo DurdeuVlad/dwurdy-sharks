@@ -12,7 +12,7 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public class RollParticleLayer extends GeoRenderLayer<RollParticleEntity> {
-   private static final ResourceLocation LAYER = ResourceLocation.parse("dwurdysharks:textures/entities/rollparticle.png");
+   private static final ResourceLocation LAYER = new ResourceLocation("dwurdysharks:textures/entities/rollparticle.png");
 
    public RollParticleLayer(GeoRenderer<RollParticleEntity> entityRenderer) {
       super(entityRenderer);
@@ -41,7 +41,7 @@ public class RollParticleLayer extends GeoRenderLayer<RollParticleEntity> {
             partialTick,
             packedLight,
             OverlayTexture.NO_OVERLAY,
-            -1
+            1.0F, 1.0F, 1.0F, 1.0F
          );
    }
 }

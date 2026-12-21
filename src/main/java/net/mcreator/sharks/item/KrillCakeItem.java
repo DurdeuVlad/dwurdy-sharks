@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 
 public class KrillCakeItem extends Item {
    public KrillCakeItem() {
-      super(new Properties().stacksTo(64).rarity(Rarity.COMMON).food(new Builder().nutrition(5).saturationModifier(2.4F).build()));
+      super(new Properties().stacksTo(64).rarity(Rarity.COMMON).food(new Builder().nutrition(5).saturationMod(2.4F).build()));
    }
 
    public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {

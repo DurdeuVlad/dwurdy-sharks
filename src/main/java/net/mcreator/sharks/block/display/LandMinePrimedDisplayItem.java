@@ -6,13 +6,14 @@ import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.level.block.Block;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.client.GeoRenderProvider;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
+
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class LandMinePrimedDisplayItem extends BlockItem implements GeoItem {
@@ -26,11 +27,11 @@ public class LandMinePrimedDisplayItem extends BlockItem implements GeoItem {
       return PlayState.CONTINUE;
    }
 
-   public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
-      consumer.accept(new GeoRenderProvider() {
+   public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+      consumer.accept(new IClientItemExtensions() {
          private LandMinePrimedDisplayItemRenderer renderer;
 
-         public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+         public BlockEntityWithoutLevelRenderer getCustomRenderer() {
             if (this.renderer == null) {
                this.renderer = new LandMinePrimedDisplayItemRenderer();
             }

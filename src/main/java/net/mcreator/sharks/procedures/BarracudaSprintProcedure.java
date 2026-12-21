@@ -53,13 +53,13 @@ public class BarracudaSprintProcedure {
 
       if (frenzy) {
          if (entity instanceof LivingEntity living && !living.level().isClientSide()) {
-            living.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY, 60, 2, true, false));
+            living.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY.get(), 60, 2, true, false));
          }
          ((BarracudaEntity)entity).setAnimation("sprint");
       } else {
          ((BarracudaEntity)entity).setAnimation("empty");
          if (entity instanceof LivingEntity living) {
-            living.removeEffect(DwurdySharksModMobEffects.FRENZY);
+            living.removeEffect(DwurdySharksModMobEffects.FRENZY.get());
          }
       }
    }

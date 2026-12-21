@@ -5,10 +5,10 @@ import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
 
 @EventBusSubscriber
 public class EntityDiesWithSealingProcedure {
@@ -26,10 +26,10 @@ public class EntityDiesWithSealingProcedure {
    private static void execute(@Nullable Event event, Entity entity) {
       if (entity != null) {
          if (entity instanceof LivingEntity _livEnt0
-            && _livEnt0.hasEffect(DwurdySharksModMobEffects.PARASITE)
+            && _livEnt0.hasEffect(DwurdySharksModMobEffects.PARASITE.get())
             && entity instanceof LivingEntity _entity
             && !_entity.level().isClientSide()) {
-            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.DETACHED, 60, 0, true, false));
+            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.DETACHED.get(), 60, 0, true, false));
          }
       }
    }

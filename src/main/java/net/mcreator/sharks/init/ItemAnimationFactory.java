@@ -1,38 +1,40 @@
 package net.mcreator.sharks.init;
 
 import net.mcreator.sharks.item.SpetumItem;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.CustomData;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent.Post;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.TickEvent;
 import software.bernie.geckolib.animatable.GeoItem;
 
 @EventBusSubscriber
 public class ItemAnimationFactory {
    @SubscribeEvent
-   public static void animatedItems(Post event) {
+   public static void animatedItems(TickEvent.PlayerTickEvent event) {
+      if (event.phase != TickEvent.Phase.END) {
+         return;
+      }
+
       String animation = "";
-      ItemStack mainhandItem = event.getEntity().getMainHandItem().copy();
-      ItemStack offhandItem = event.getEntity().getOffhandItem().copy();
+      ItemStack mainhandItem = event.player.getMainHandItem().copy();
+      ItemStack offhandItem = event.player.getOffhandItem().copy();
       if (mainhandItem.getItem() instanceof GeoItem || offhandItem.getItem() instanceof GeoItem) {
          if (mainhandItem.getItem() instanceof SpetumItem animatable) {
-            animation = ((CustomData)mainhandItem.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).copyTag().getString("geckoAnim");
+            animation = mainhandItem.getOrCreateTag().getString("geckoAnim");
             if (!animation.isEmpty()) {
-               CustomData.update(DataComponents.CUSTOM_DATA, event.getEntity().getMainHandItem(), tag -> tag.putString("geckoAnim", ""));
-               if (event.getEntity().level().isClientSide()) {
-                  ((SpetumItem)event.getEntity().getMainHandItem().getItem()).animationprocedure = animation;
+               (event.player.getMainHandItem()).getOrCreateTag().putString("geckoAnim", "");
+               if (event.player.level().isClientSide()) {
+                  ((SpetumItem)event.player.getMainHandItem().getItem()).animationprocedure = animation;
                }
             }
          }
 
          if (offhandItem.getItem() instanceof SpetumItem animatablex) {
-            animation = ((CustomData)offhandItem.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY)).copyTag().getString("geckoAnim");
+            animation = offhandItem.getOrCreateTag().getString("geckoAnim");
             if (!animation.isEmpty()) {
-               CustomData.update(DataComponents.CUSTOM_DATA, event.getEntity().getOffhandItem(), tag -> tag.putString("geckoAnim", ""));
-               if (event.getEntity().level().isClientSide()) {
-                  ((SpetumItem)event.getEntity().getOffhandItem().getItem()).animationprocedure = animation;
+               (event.player.getOffhandItem()).getOrCreateTag().putString("geckoAnim", "");
+               if (event.player.level().isClientSide()) {
+                  ((SpetumItem)event.player.getOffhandItem().getItem()).animationprocedure = animation;
                }
             }
          }

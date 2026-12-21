@@ -39,7 +39,7 @@ public class SeekerSharkProjectileProjectileHitsBlockProcedure {
                _level.playSound(
                   null,
                   BlockPos.containing(immediatesourceentity.getX(), immediatesourceentity.getY(), immediatesourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.attack.target")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.conduit.attack.target")),
                   SoundSource.HOSTILE,
                   2.0F,
                   1.0F
@@ -49,7 +49,7 @@ public class SeekerSharkProjectileProjectileHitsBlockProcedure {
                   immediatesourceentity.getX(),
                   immediatesourceentity.getY(),
                   immediatesourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.attack.target")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.conduit.attack.target")),
                   SoundSource.HOSTILE,
                   2.0F,
                   1.0F,
@@ -63,7 +63,7 @@ public class SeekerSharkProjectileProjectileHitsBlockProcedure {
                _levelx.playSound(
                   null,
                   BlockPos.containing(immediatesourceentity.getX(), immediatesourceentity.getY(), immediatesourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.firework_rocket.large_blast")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.firework_rocket.large_blast")),
                   SoundSource.HOSTILE,
                   1.0F,
                   1.0F
@@ -73,7 +73,7 @@ public class SeekerSharkProjectileProjectileHitsBlockProcedure {
                   immediatesourceentity.getX(),
                   immediatesourceentity.getY(),
                   immediatesourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.firework_rocket.large_blast")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.firework_rocket.large_blast")),
                   SoundSource.HOSTILE,
                   1.0F,
                   1.0F,
@@ -87,7 +87,7 @@ public class SeekerSharkProjectileProjectileHitsBlockProcedure {
                _levelxx.playSound(
                   null,
                   BlockPos.containing(immediatesourceentity.getX(), immediatesourceentity.getY(), immediatesourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.explode")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.generic.explode")),
                   SoundSource.HOSTILE,
                   1.0F,
                   2.0F
@@ -97,7 +97,7 @@ public class SeekerSharkProjectileProjectileHitsBlockProcedure {
                   immediatesourceentity.getX(),
                   immediatesourceentity.getY(),
                   immediatesourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.explode")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.generic.explode")),
                   SoundSource.HOSTILE,
                   1.0F,
                   2.0F,

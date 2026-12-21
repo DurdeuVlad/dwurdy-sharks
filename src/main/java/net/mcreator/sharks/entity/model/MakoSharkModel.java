@@ -6,14 +6,14 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class MakoSharkModel extends GeoModel<MakoSharkEntity> {
    public ResourceLocation getAnimationResource(MakoSharkEntity entity) {
-      return ResourceLocation.parse("dwurdysharks:animations/makoshark.animation.json");
+      return new ResourceLocation("dwurdysharks:animations/makoshark.animation.json");
    }
 
    public ResourceLocation getModelResource(MakoSharkEntity entity) {
-      return ResourceLocation.parse("dwurdysharks:geo/makoshark.geo.json");
+      return new ResourceLocation("dwurdysharks:geo/makoshark.geo.json");
    }
 
    public ResourceLocation getTextureResource(MakoSharkEntity entity) {
-      return ResourceLocation.parse("dwurdysharks:textures/entities/" + entity.getTexture() + ".png");
+      return new ResourceLocation("dwurdysharks:textures/entities/" + entity.getTexture() + ".png");
    }
 }

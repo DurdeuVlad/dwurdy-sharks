@@ -2,8 +2,6 @@ package net.mcreator.sharks.item;
 
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.procedures.SharkToothClubLivingEntityIsHitWithToolProcedure;
-import net.minecraft.tags.BlockTags;
-import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
@@ -11,7 +9,6 @@ import net.minecraft.world.item.Tier;
 import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.ItemLike;
-import net.minecraft.world.level.block.Block;
 
 public class SharkToothClubItem extends SwordItem {
    private static final Tier TOOL_TIER = new Tier() {
@@ -27,8 +24,9 @@ public class SharkToothClubItem extends SwordItem {
          return 0.0F;
       }
 
-      public TagKey<Block> getIncorrectBlocksForDrops() {
-         return BlockTags.INCORRECT_FOR_WOODEN_TOOL;
+      public int getLevel() {
+         // Wooden tier, matching INCORRECT_FOR_WOODEN_TOOL on 1.21.1.
+         return 0;
       }
 
       public int getEnchantmentValue() {
@@ -41,7 +39,7 @@ public class SharkToothClubItem extends SwordItem {
    };
 
    public SharkToothClubItem() {
-      super(TOOL_TIER, new Properties().attributes(SwordItem.createAttributes(TOOL_TIER, 6.0F, -2.4F)));
+      super(TOOL_TIER, 6, -2.4F, new Properties());
    }
 
    public boolean hurtEnemy(ItemStack itemstack, LivingEntity entity, LivingEntity sourceentity) {

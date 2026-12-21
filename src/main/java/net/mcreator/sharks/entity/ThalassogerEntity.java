@@ -11,7 +11,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.network.syncher.SynchedEntityData.Builder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -22,6 +21,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -35,27 +35,23 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.raid.Raider;
-import net.minecraft.world.entity.raid.Raid.RaiderType;
 import net.minecraft.world.level.Level;
-import net.neoforged.fml.common.asm.enumextension.EnumProxy;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar;
+import software.bernie.geckolib.core.animation.AnimationController.State;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class ThalassogerEntity extends Raider implements RangedAttackMob, GeoEntity {
    public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(ThalassogerEntity.class, EntityDataSerializers.BOOLEAN);
    public static final EntityDataAccessor<String> ANIMATION = SynchedEntityData.defineId(ThalassogerEntity.class, EntityDataSerializers.STRING);
    public static final EntityDataAccessor<String> TEXTURE = SynchedEntityData.defineId(ThalassogerEntity.class, EntityDataSerializers.STRING);
-   public static final EnumProxy<RaiderType> RAIDER_TYPE = new EnumProxy(
-      RaiderType.class, new Object[]{DwurdySharksModEntities.THALASSOGER, new int[]{0, 0, 1, 3, 3, 5, 5, 5}}
-   );
    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
    private boolean swinging;
    private boolean lastloop;
@@ -65,15 +61,16 @@ public class ThalassogerEntity extends Raider implements RangedAttackMob, GeoEnt
 
    public ThalassogerEntity(EntityType<ThalassogerEntity> type, Level world) {
       super(type, world);
+      this.setMaxUpStep(0.6F);
       this.xpReward = 4;
       this.setNoAi(false);
    }
 
-   protected void defineSynchedData(Builder builder) {
-      super.defineSynchedData(builder);
-      builder.define(SHOOT, false);
-      builder.define(ANIMATION, "undefined");
-      builder.define(TEXTURE, "thalassoger");
+   protected void defineSynchedData() {
+      super.defineSynchedData();
+      this.entityData.define(SHOOT, false);
+      this.entityData.define(ANIMATION, "undefined");
+      this.entityData.define(TEXTURE, "thalassoger");
    }
 
    public void setTexture(String texture) {
@@ -104,19 +101,19 @@ public class ThalassogerEntity extends Raider implements RangedAttackMob, GeoEnt
    }
 
    public SoundEvent getAmbientSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.illusioner.ambient"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.illusioner.ambient"));
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.illusioner.hurt"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.illusioner.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.illusioner.death"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.illusioner.death"));
    }
 
    public SoundEvent getCelebrateSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.evoker.celebrate"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.evoker.celebrate"));
    }
 
    public void addAdditionalSaveData(CompoundTag compound) {
@@ -141,8 +138,8 @@ public class ThalassogerEntity extends Raider implements RangedAttackMob, GeoEnt
       ThalassogerOnEntityTickUpdateProcedure.execute();
    }
 
-   public EntityDimensions getDefaultDimensions(Pose pose) {
-      return super.getDefaultDimensions(pose).scale(1.0F);
+   public EntityDimensions getDimensions(Pose pose) {
+      return super.getDimensions(pose).scale(1.0F);
    }
 
    public void performRangedAttack(LivingEntity target, float flval) {
@@ -154,10 +151,16 @@ public class ThalassogerEntity extends Raider implements RangedAttackMob, GeoEnt
       this.updateSwingTime();
    }
 
-   public static void init(RegisterSpawnPlacementsEvent event) {
+   @Override
+   public MobType getMobType() {
+      // 1.21.1 marks this mob through the minecraft:illager entity tag; 1.20.1 uses MobType (Impaling, Bane-style checks).
+      return MobType.ILLAGER;
    }
 
-   public void applyRaidBuffs(ServerLevel serverLevel, int num, boolean logic) {
+   public static void init(SpawnPlacementRegisterEvent event) {
+   }
+
+   public void applyRaidBuffs(int num, boolean logic) {
    }
 
    public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {
@@ -167,7 +170,6 @@ public class ThalassogerEntity extends Raider implements RangedAttackMob, GeoEnt
       builder = builder.add(Attributes.ARMOR, 0.0);
       builder = builder.add(Attributes.ATTACK_DAMAGE, 3.0);
       builder = builder.add(Attributes.FOLLOW_RANGE, 16.0);
-      builder = builder.add(Attributes.STEP_HEIGHT, 0.6);
       return builder.add(Attributes.KNOCKBACK_RESISTANCE, 0.1);
    }
 
@@ -208,7 +210,7 @@ public class ThalassogerEntity extends Raider implements RangedAttackMob, GeoEnt
       this.deathTime++;
       if (this.deathTime == 20) {
          this.remove(RemovalReason.KILLED);
-         this.dropExperience(this);
+         this.dropExperience();
       }
    }
 

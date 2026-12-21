@@ -20,20 +20,20 @@ public class SharkToothClubLivingEntityIsHitWithToolProcedure {
                _level.playSound(
                   null,
                   BlockPos.containing(x, y, z),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:club_hit")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:club_hit")),
                   SoundSource.NEUTRAL,
                   1.0F,
                   1.0F
                );
             } else {
                _level.playLocalSound(
-                  x, y, z, (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:club_hit")), SoundSource.NEUTRAL, 1.0F, 1.0F, false
+                  x, y, z, (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:club_hit")), SoundSource.NEUTRAL, 1.0F, 1.0F, false
                );
             }
          }
 
          if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING, 240, 1, false, true));
+            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING.get(), 240, 1, false, true));
          }
       }
    }

@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 #    can never reintroduce river/swamp/beach spawns.
 
 $root = Split-Path -Parent $PSScriptRoot
-$modDir = Join-Path $root 'src/main/resources/data/dwurdysharks/neoforge/biome_modifier'
+$modDir = Join-Path $root 'src/main/resources/data/dwurdysharks/forge/biome_modifier'
 $entityDir = Join-Path $root 'src/main/java/net/mcreator/sharks/entity'
 
 $ocean = @('ocean','deep_ocean','frozen_ocean','deep_frozen_ocean','cold_ocean',
@@ -15,6 +15,7 @@ $ocean = @('ocean','deep_ocean','frozen_ocean','deep_frozen_ocean','cold_ocean',
 
 $badJson = Get-ChildItem $modDir -Filter '*.json' -File | Where-Object {
     $biomes = (Get-Content $_.FullName -Raw | ConvertFrom-Json).biomes
+    if ($biomes -is [string]) { $biomes = @($biomes) }
     $biomes | Where-Object { -not $_.StartsWith('#') -and ($ocean -notcontains ($_.Split(':')[-1])) }
 }
 if ($badJson) {
@@ -23,7 +24,7 @@ if ($badJson) {
 
 $badPred = Get-ChildItem $entityDir -Filter '*.java' -File | Where-Object {
     $src = Get-Content $_.FullName -Raw
-    $src -match 'SpawnPlacementTypes\.IN_WATER' -and $src -notmatch 'SHARK_SPAWNING_OCEANS'
+    $src -match 'SpawnPlacements\.Type\.IN_WATER' -and $src -notmatch 'SHARK_SPAWNING_OCEANS'
 }
 if ($badPred) {
     throw "Water spawn placements missing ocean-biome check: $(($badPred | ForEach-Object { $_.Name }) -join ', ')"

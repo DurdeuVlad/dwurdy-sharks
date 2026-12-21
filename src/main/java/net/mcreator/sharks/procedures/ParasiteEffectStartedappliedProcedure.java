@@ -17,7 +17,7 @@ public class ParasiteEffectStartedappliedProcedure {
                _level.playSound(
                   null,
                   BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.enter")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.beehive.enter")),
                   SoundSource.NEUTRAL,
                   1.0F,
                   1.0F
@@ -27,7 +27,7 @@ public class ParasiteEffectStartedappliedProcedure {
                   entity.getX(),
                   entity.getY(),
                   entity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.enter")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.beehive.enter")),
                   SoundSource.NEUTRAL,
                   1.0F,
                   1.0F,

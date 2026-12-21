@@ -15,6 +15,7 @@ import net.mcreator.sharks.entity.ShrakEntity;
 import net.mcreator.sharks.entity.TigerSharkEntity;
 import net.mcreator.sharks.entity.WhitetipSharkEntity;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -41,10 +42,10 @@ public class SharkBleedProcedure {
                   || entity instanceof LandSharkEntity
             )
             && entity instanceof LivingEntity _livEnt13
-            && _livEnt13.hasEffect(DwurdySharksModMobEffects.BLEEDING)
+            && _livEnt13.hasEffect(DwurdySharksModMobEffects.BLEEDING.get())
             && !entity.getPersistentData().getBoolean("bleed")) {
             entity.getPersistentData().putBoolean("bleed", true);
-            entity.hurt(new DamageSource(world.holderOrThrow(DamageTypes.GENERIC_KILL)), 1.0F);
+            entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.GENERIC_KILL)), 1.0F);
             DwurdySharksMod.queueServerWork(60, () -> entity.getPersistentData().putBoolean("bleed", false));
          }
       }

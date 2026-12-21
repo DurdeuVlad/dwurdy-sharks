@@ -106,7 +106,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                           _levelx.playSound(
                                              null,
                                              BlockPos.containing(x - 1.0, y, z),
-                                             (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                             (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                              SoundSource.NEUTRAL,
                                              1.0F,
                                              1.0F
@@ -116,7 +116,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                              x - 1.0,
                                              y,
                                              z,
-                                             (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                             (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                              SoundSource.NEUTRAL,
                                              1.0F,
                                              1.0F,
@@ -129,7 +129,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                        _levelxx.playSound(
                                           null,
                                           BlockPos.containing(x - 1.0, y, z),
-                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                           SoundSource.NEUTRAL,
                                           1.0F,
                                           0.9F
@@ -139,7 +139,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                           x - 1.0,
                                           y,
                                           z,
-                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                           SoundSource.NEUTRAL,
                                           1.0F,
                                           0.9F,
@@ -256,7 +256,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                        _levelxxxx.playSound(
                                           null,
                                           BlockPos.containing(x, y, z + 1.0),
-                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                           SoundSource.NEUTRAL,
                                           1.0F,
                                           1.0F
@@ -266,7 +266,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                           x,
                                           y,
                                           z + 1.0,
-                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                           SoundSource.NEUTRAL,
                                           1.0F,
                                           1.0F,
@@ -279,7 +279,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                     _levelxxxxx.playSound(
                                        null,
                                        BlockPos.containing(x, y, z + 1.0),
-                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                        SoundSource.NEUTRAL,
                                        1.0F,
                                        0.9F
@@ -289,7 +289,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                        x,
                                        y,
                                        z + 1.0,
-                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                        SoundSource.NEUTRAL,
                                        1.0F,
                                        0.9F,
@@ -406,7 +406,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                     _levelxxxxxxx.playSound(
                                        null,
                                        BlockPos.containing(x + 1.0, y, z),
-                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                        SoundSource.NEUTRAL,
                                        1.0F,
                                        1.0F
@@ -416,7 +416,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                        x + 1.0,
                                        y,
                                        z,
-                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                        SoundSource.NEUTRAL,
                                        1.0F,
                                        1.0F,
@@ -429,7 +429,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                  _levelxxxxxxxx.playSound(
                                     null,
                                     BlockPos.containing(x + 1.0, y, z),
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                     SoundSource.NEUTRAL,
                                     1.0F,
                                     0.9F
@@ -439,7 +439,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                     x + 1.0,
                                     y,
                                     z,
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                     SoundSource.NEUTRAL,
                                     1.0F,
                                     0.9F,
@@ -556,7 +556,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                  _levelxxxxxxxxxx.playSound(
                                     null,
                                     BlockPos.containing(x, y, z - 1.0),
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                     SoundSource.NEUTRAL,
                                     1.0F,
                                     1.0F
@@ -566,7 +566,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                     x,
                                     y,
                                     z - 1.0,
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                     SoundSource.NEUTRAL,
                                     1.0F,
                                     1.0F,
@@ -579,7 +579,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                               _levelxxxxxxxxxxx.playSound(
                                  null,
                                  BlockPos.containing(x, y, z - 1.0),
-                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                  SoundSource.NEUTRAL,
                                  1.0F,
                                  0.9F
@@ -589,7 +589,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                  x,
                                  y,
                                  z - 1.0,
-                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                  SoundSource.NEUTRAL,
                                  1.0F,
                                  0.9F,
@@ -706,7 +706,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                               _levelxxxxxxxxxxxxx.playSound(
                                  null,
                                  BlockPos.containing(x, y - 1.0, z),
-                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                  SoundSource.NEUTRAL,
                                  1.0F,
                                  1.0F
@@ -716,7 +716,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                                  x,
                                  y - 1.0,
                                  z,
-                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                  SoundSource.NEUTRAL,
                                  1.0F,
                                  1.0F,
@@ -729,7 +729,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                            _levelxxxxxxxxxxxxxx.playSound(
                               null,
                               BlockPos.containing(x, y - 1.0, z),
-                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                               SoundSource.NEUTRAL,
                               1.0F,
                               0.9F
@@ -739,7 +739,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                               x,
                               y - 1.0,
                               z,
-                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                               SoundSource.NEUTRAL,
                               1.0F,
                               0.9F,
@@ -854,7 +854,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                            _levelxxxxxxxxxxxxxxxx.playSound(
                               null,
                               BlockPos.containing(x, y + 1.0, z),
-                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                               SoundSource.NEUTRAL,
                               1.0F,
                               1.0F
@@ -864,7 +864,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                               x,
                               y + 1.0,
                               z,
-                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                               SoundSource.NEUTRAL,
                               1.0F,
                               1.0F,
@@ -877,7 +877,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                         _levelxxxxxxxxxxxxxxxxx.playSound(
                            null,
                            BlockPos.containing(x, y + 1.0, z),
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            0.9F
@@ -887,7 +887,7 @@ public class BonnetheadBucketRightclickedOnBlockProcedure {
                            x,
                            y + 1.0,
                            z,
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            0.9F,

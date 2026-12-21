@@ -49,7 +49,7 @@ public class LandMineOnBlockHitByProjectileProcedure {
                   _level.playSound(
                      null,
                      BlockPos.containing(x, y, z),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.bamboo_wood_button.click_on")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.bamboo_wood_button.click_on")),
                      SoundSource.BLOCKS,
                      1.0F,
                      1.0F
@@ -59,7 +59,7 @@ public class LandMineOnBlockHitByProjectileProcedure {
                      x,
                      y,
                      z,
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.bamboo_wood_button.click_on")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.bamboo_wood_button.click_on")),
                      SoundSource.BLOCKS,
                      1.0F,
                      1.0F,

@@ -3,7 +3,7 @@ package net.mcreator.sharks.procedures;
 import net.mcreator.sharks.DwurdySharksMod;
 import net.mcreator.sharks.entity.BlueSharkEntity;
 import net.mcreator.sharks.init.DwurdySharksModItems;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -59,7 +59,7 @@ public class BlueSharkRightClickedOnEntityProcedure {
                         _level.playSound(
                            null,
                            BlockPos.containing(x, y, z),
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F
@@ -69,7 +69,7 @@ public class BlueSharkRightClickedOnEntityProcedure {
                            x,
                            y,
                            z,
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F,
@@ -79,7 +79,7 @@ public class BlueSharkRightClickedOnEntityProcedure {
                   }
 
                   if (world instanceof ServerLevel _levelx) {
-                     ItemEntity entityToSpawn = new ItemEntity(_levelx, x, y, z, new ItemStack(Items.TURTLE_SCUTE));
+                     ItemEntity entityToSpawn = new ItemEntity(_levelx, x, y, z, new ItemStack(Items.SCUTE));
                      entityToSpawn.setPickUpDelay(10);
                      _levelx.addFreshEntity(entityToSpawn);
                   }
@@ -89,7 +89,7 @@ public class BlueSharkRightClickedOnEntityProcedure {
                   }
 
                   if (sourceentity instanceof ServerPlayer _player) {
-                     AdvancementHolder _adv = _player.server.getAdvancements().get(ResourceLocation.parse("dwurdysharks:pleasure"));
+                     Advancement _adv = _player.server.getAdvancements().getAdvancement(new ResourceLocation("dwurdysharks:pleasure"));
                      if (_adv != null) {
                         AdvancementProgress _ap = _player.getAdvancements().getOrStartProgress(_adv);
                         if (!_ap.isDone()) {
@@ -132,7 +132,7 @@ public class BlueSharkRightClickedOnEntityProcedure {
                      _levelx.playSound(
                         null,
                         BlockPos.containing(x, y, z),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -142,7 +142,7 @@ public class BlueSharkRightClickedOnEntityProcedure {
                         x,
                         y,
                         z,
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.fox.bite")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.fox.bite")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -152,7 +152,7 @@ public class BlueSharkRightClickedOnEntityProcedure {
                }
 
                if (world instanceof ServerLevel _levelxx) {
-                  ItemEntity entityToSpawn = new ItemEntity(_levelxx, x, y, z, new ItemStack(Items.TURTLE_SCUTE));
+                  ItemEntity entityToSpawn = new ItemEntity(_levelxx, x, y, z, new ItemStack(Items.SCUTE));
                   entityToSpawn.setPickUpDelay(10);
                   _levelxx.addFreshEntity(entityToSpawn);
                }
@@ -162,7 +162,7 @@ public class BlueSharkRightClickedOnEntityProcedure {
                }
 
                if (sourceentity instanceof ServerPlayer _playerx) {
-                  AdvancementHolder _adv = _playerx.server.getAdvancements().get(ResourceLocation.parse("dwurdysharks:pleasure"));
+                  Advancement _adv = _playerx.server.getAdvancements().getAdvancement(new ResourceLocation("dwurdysharks:pleasure"));
                   if (_adv != null) {
                      AdvancementProgress _ap = _playerx.getAdvancements().getOrStartProgress(_adv);
                      if (!_ap.isDone()) {

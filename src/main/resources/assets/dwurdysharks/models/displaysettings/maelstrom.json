@@ -55,6 +55,6 @@
     }
   },
   "textures": {
-    "particle": "dwurdysharks:item/MaelstromModel"
+    "particle": "dwurdysharks:item/maelstrom"
   }
 }

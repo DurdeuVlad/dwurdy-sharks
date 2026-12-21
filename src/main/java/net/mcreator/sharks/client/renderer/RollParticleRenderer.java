@@ -33,11 +33,11 @@ public class RollParticleRenderer extends GeoEntityRenderer<RollParticleEntity> 
       float partialTick,
       int packedLight,
       int packedOverlay,
-      int color
+      float red, float green, float blue, float alpha
    ) {
       float scale = 0.1F;
       this.scaleHeight = scale;
       this.scaleWidth = scale;
-      super.preRender(poseStack, entity, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);
+      super.preRender(poseStack, entity, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
    }
 }
