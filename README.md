@@ -8,10 +8,10 @@
 
 <p align="center">
   <a href="https://github.com/DurdeuVlad/dwurdy-sharks/releases"><img src="https://img.shields.io/github/v/release/DurdeuVlad/dwurdy-sharks?display_name=tag&label=release&color=0f8a8a" alt="Latest release"></a>
-  <a href="https://github.com/DurdeuVlad/dwurdy-sharks/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DurdeuVlad/dwurdy-sharks/ci.yml?branch=master&label=build&color=2ea44f" alt="Build status"></a>
+  <a href="https://github.com/DurdeuVlad/dwurdy-sharks/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DurdeuVlad/dwurdy-sharks/ci.yml?branch=1.20.1&label=build&color=2ea44f" alt="Build status"></a>
   <a href="https://github.com/DurdeuVlad/dwurdy-sharks/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-LGPL--3.0-2f81f7" alt="LGPL-3.0"></a>
-  <img src="https://img.shields.io/badge/Minecraft-1.21.1-5B8731" alt="Minecraft 1.21.1">
-  <img src="https://img.shields.io/badge/NeoForge-21.1.x-e16b2f" alt="NeoForge 21.1.x">
+  <img src="https://img.shields.io/badge/Minecraft-1.20.1-5B8731" alt="Minecraft 1.20.1">
+  <img src="https://img.shields.io/badge/Forge-47.1%2B-e16b2f" alt="Forge 47.1+">
 </p>
 
 <p align="center">
@@ -23,23 +23,26 @@
   <a href="#contributing">Contributing</a>
 </p>
 
-Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github.com/PaoloBen/BensSharks)** by **benndevs / PaoloBen** for Minecraft 1.21.1 and NeoForge. It keeps the original ocean adventure alive while fixing a serious entity-persistence bug that could leave every large shark permanently loaded and leak server memory.
+Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github.com/PaoloBen/BensSharks)** by **benndevs / PaoloBen** for Minecraft 1.20.1 and Forge. (This is the `1.20.1` branch; the 1.21.1 NeoForge build lives on `master`.) It keeps the original ocean adventure alive while fixing a serious entity-persistence bug that could leave every large shark permanently loaded and leak server memory.
 
 > **Respect the source.** Dwurdy Sharks is an independent fork and is not endorsed or sponsored by benndevs / PaoloBen. The original project and its creative work remain credited to the original author.
 
 | 🌊 Deep-sea content | 🛠️ Maintained lifecycle | 🔁 Safe upgrade path |
 | --- | --- | --- |
-| 26 registered marine entity types, shark-tooth gear, armor, plushies, and food | Wild sharks despawn normally; tamed sharks still persist | Own `dwurdysharks` mod ID since 1.3.0 |
+| 26 registered marine entity types, shark-tooth gear, armor, plushies, and food | Wild sharks despawn normally; tamed sharks still persist | Loads Ben's Sharks worlds: `benssharks` ids are remapped |
 
 ## Download
 
-The latest release is **Dwurdy Sharks 1.3.0** for Minecraft 1.21.1 + NeoForge. Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
+This branch builds **Dwurdy Sharks 1.4.1 for Minecraft 1.20.1 + Forge**. Get the jar (`dwurdysharks-1.4.1+mc1.20.1-forge.jar`) from [CurseForge](https://www.curseforge.com/projects/1693295) (pick the 1.20.1 Forge file) and place it in your instance or server's `mods/` folder together with GeckoLib.
 
 | Target | Status |
 | --- | --- |
-| Minecraft 1.21.1 | ✅ Verified |
-| NeoForge 21.1.x | ✅ Verified |
-| GeckoLib 4.x | ✅ Required |
+| Minecraft 1.20.1 | ✅ Verified (GameTests + real dedicated server + client) |
+| Forge 47.1.0 to 47.4.x | ✅ Verified on 47.1.0 and 47.4.32 |
+| GeckoLib 4.4.9 to 4.8.x (Forge 1.20.1) | ✅ Required, verified on 4.4.9 and 4.8.6 |
+| Java | 17 or newer |
+
+Looking for Minecraft 1.21.1 NeoForge? Use the `master` branch and the 1.21.1 file on CurseForge.
 
 ## Why the fork?
 
@@ -56,11 +59,11 @@ Dwurdy Sharks keeps the original content and compatibility surface while restori
 
 ### 🆕 New in 1.3.0
 
-- **`dwurdySharksAggressiveSharks` gamerule** (opt-in, `false` by default): large predatory sharks — great white, bull, tiger, mako, megalodon, and more — actively hunt players. Filter feeders and tamed sharks stay passive. See [docs/GAMERULES.md](docs/GAMERULES.md).
+- **`dwurdySharksAggressiveSharks` gamerule** (opt-in, `false` by default): large predatory sharks (great white, bull, tiger, mako, megalodon, and more) actively hunt players. Filter feeders and tamed sharks stay passive. See [docs/GAMERULES.md](docs/GAMERULES.md).
 - **In-game effect descriptions** for the nine custom mob effects, on the effects screen and potion tooltips.
 - **Simplified Chinese localization** (`zh_cn`) covering all 157 lang keys.
 - **Shader-friendly rendering**: sharks render in the cutout pass, fixing invisible sharks above water with shader packs such as Iris "makeup-ultrafast".
-- **Tamed sharks no longer beach themselves** following their owner — they only path through water.
+- **Tamed sharks no longer beach themselves** following their owner; they only path through water.
 - Full details and verification evidence: [release notes](docs/releases/v1.3.0-mc1.21.1.md).
 
 ### 🦈 A whole ocean of trouble
@@ -82,22 +85,23 @@ The fork fixes the persistent-shark despawn regression without changing the inte
 
 ## Migration
 
-Dwurdy Sharks replaces **Ben's Sharks** on Minecraft 1.21.1.
+Dwurdy Sharks replaces **Ben's Sharks** on Minecraft 1.20.1 Forge.
 
 1. Stop the game or server and make a world backup.
 2. Remove the Ben's Sharks jar from `mods/`.
-3. Add the Dwurdy Sharks jar.
+3. Add the Dwurdy Sharks jar (keep GeckoLib).
 4. Keep the rest of the modpack unchanged and launch normally.
 
-> **⚠️ Breaking change in 1.3.0:** the mod ID changed from `benssharks` to `dwurdysharks`. Worlds saved by Ben's Sharks or Dwurdy Sharks ≤1.2.8 contain `benssharks:*` entity, item, block, effect, and sound identifiers that this build does not resolve — those objects will be missing after loading such a world under 1.3.0. **Back up your world first**, and do not load both jars at the same time.
+The mod ID is `dwurdysharks`, but this 1.20.1 build reads Ben's Sharks worlds: when Forge finds `benssharks:*` ids in a saved world, Dwurdy Sharks remaps each one to the `dwurdysharks:*` entry with the same name (entities, items, blocks, block entities, effects, potions, sounds, the Serrated enchantment). Sharks, placed blocks, and items in chests and inventories carry over; the server log lists how many ids were remapped per registry. An id with no Dwurdy Sharks counterpart is dropped with Forge's usual warning. CI checks this on every change by saving a world, rewriting it to `benssharks` ids, and loading it again. Back up your world first anyway, and never load both jars at the same time.
 
 ## Requirements
 
-- Minecraft **1.21.1**
-- **NeoForge 21.1.x**
-- **GeckoLib 4.x**
+- Minecraft **1.20.1**
+- **Forge 47.1 or newer** (47.x)
+- **GeckoLib 4.4 or newer** (4.x for Forge 1.20.1)
+- Java 17 or newer
 
-The currently verified target is NeoForge 1.21.1. See [docs/VERSIONS.md](docs/VERSIONS.md) for the version-branch and support policy. Future launcher listings should only advertise a Minecraft 1.12.x-or-newer target after that target has been built and tested.
+The verified targets are Forge 1.20.1 (this branch) and NeoForge 1.21.1 (`master`). See [docs/VERSIONS.md](docs/VERSIONS.md) for the version-branch and support policy. Future launcher listings should only advertise a Minecraft 1.12.x-or-newer target after that target has been built and tested.
 
 ## Build
 
@@ -111,7 +115,7 @@ gradlew.bat build
 ./gradlew build
 ```
 
-The compiled jar is written to `build/libs/`.
+The build needs JDK 17 (Gradle downloads it through the toolchain if missing). The release jar is written to `build/libs/` (`dwurdysharks-<version>+mc1.20.1-forge.jar`); `build/devlibs/` holds the unobfuscated development jar, which does not run in a normal Forge install. See [docs/TESTING.md](docs/TESTING.md) for the GameTest suite and the production-server checks.
 
 ## Contributing
 

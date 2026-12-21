@@ -2,12 +2,15 @@
 
 ## Build gate
 
-The current maintained target is Minecraft 1.21.1 on NeoForge 21.1.x with
-Java 21. Run:
+This is the `1.20.1` branch: Minecraft 1.20.1 on Forge 47.x with Java 17
+(ModDevGradle `legacyforge`). The 1.21.1 NeoForge line lives on `master`. Run:
 
 ```powershell
 .\gradlew.bat clean build
 ```
+
+The release jar is `build/libs/dwurdysharks-<version>+mc1.20.1-forge.jar`
+(reobfuscated to SRG names); `build/devlibs/` holds the dev jar.
 
 Run the static regression guards as well:
 
@@ -38,7 +41,28 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 17 required tests passed` with no `(optional) ... failed` warnings.
+`All 33 required tests passed` with no `(optional) ... failed` warnings.
+
+CI runs the suite as
+`./gradlew runGameTestServer -PsharksStressSeconds=15 -PsharksTickBudgetScale=3`:
+15-second stress profiles and tick budgets scaled 3x for 2-vCPU shared runners.
+That is a regression smoke, not release-budget evidence; the knobs table below
+lists every property.
+
+### 1.20.1-specific notes
+
+- `EntityType#spawn` returns the mob even when `MobSpawnEvent.FinalizeSpawn`
+  cancelled it (Forge then refuses the join), so the tests count admitted
+  spawns with `spawnAdmitted`, which checks that the mob actually joined.
+- Forge 1.20.1 opens mod configs with autosave plus a file watcher; the tests
+  detach the watcher so concurrent `ConfigValue#set` calls cannot be undone by a
+  late reload.
+- A 1.20.1 GameTest stops running scheduled callbacks once it succeeds, so any
+  config or gamerule restore must run before `succeed()`.
+- `cap_disabled` checks reclamation by identity (weak references to the 150
+  discarded sharks after GC), after the 600-tick `*IsHurt` animation tasks have
+  drained. Pass `-PsharksHeapDump=/path/heap.hprof` to dump the heap if any
+  shark is still reachable.
 
 Required tests:
 
@@ -54,7 +78,7 @@ Required tests:
 | `cap_disabled` | `dwurdySharksLargeSharkLocalCap=0` disables enforcement, 150/150 spawn, heap is reclaimed after despawn+GC |
 | `despawn` | wild shark despawns past 128 blocks; tamed shark persists |
 
-Optional (timed) stress profiles — each runs at least
+Optional (timed) stress profiles: each runs at least
 `-Dsharks.stress.seconds` wall-clock seconds (default 300):
 
 | Batch | Profile |
@@ -78,8 +102,11 @@ Every stress sample logs spawned/alive counts, `avg tick`, and `p95 tick`
 | `sharks.stress.capDisabledCount` | `150` | population in `cap_disabled` |
 | `sharks.stress.population` | `100` | target for `stress_population_100` |
 | `sharks.stress.population.500` | `500` | target for `stress_population_500` |
+| `sharks.tickBudgetScale` | `1.0` | multiplies the 50/75 ms P95 tick budgets (CI uses 3); Gradle: `-PsharksTickBudgetScale` |
+| `sharks.heapDumpOnLeak` | unset | heap dump path when `cap_disabled` finds a reachable shark; Gradle: `-PsharksHeapDump` |
 
-Pass them to the forked JVM via `JAVA_TOOL_OPTIONS`, e.g.
+`sharks.stress.seconds` is also settable as `-PsharksStressSeconds=N`. Pass the
+others to the forked JVM via `JAVA_TOOL_OPTIONS`, e.g.
 `$env:JAVA_TOOL_OPTIONS="-Dsharks.stress.seconds=15"` for a fast smoke pass
 (not valid as gate evidence).
 
@@ -90,7 +117,7 @@ external profiler. This is a **documented deviation** from the original
 request to profile with Spark: Spark is not a test-runtime dependency, so the
 GameTest server cannot load it. To collect Spark evidence on a real server:
 
-1. Build the jar (`.\gradlew.bat build`) and install it plus GeckoLib 4.7.x and
+1. Build the jar (`.\gradlew.bat build`) and install it plus GeckoLib 4.4.9 or newer (Forge 1.20.1) and
    [spark](https://spark.lucko.me/) on a dedicated test server.
 2. Run `/spark tps` and `/spark profiler start --timeout 300` under each load
    profile above, then compare spark's MSPT/P95 with the GameTest numbers.
@@ -98,10 +125,30 @@ GameTest server cannot load it. To collect Spark evidence on a real server:
 The vanilla GameTest server also writes a Java Flight Recorder capture under
 `runs/gameTestServer/` for offline analysis.
 
-For a dedicated-server smoke boot, run `./gradlew runServer --no-daemon` (or
-`.\gradlew.bat runServer --no-daemon` on Windows), confirm the log reaches
-`Done`, then stop the test server. This confirms that NeoForge can discover the
-mod and its required GeckoLib dependency on the target version.
+## Production server checks (official Forge)
+
+The dev GameTest server runs Mojang names on NeoForged's Forge fork. Players run
+the reobfuscated jar on official Forge, so CI also runs (Linux, needs Java 17,
+curl and python3):
+
+```bash
+./gradlew build
+tools/ci-production-boot.sh 47.4.32 4.8.6     # newest Forge + GeckoLib
+tools/ci-production-boot.sh 47.1.0 4.4.9      # oldest supported
+pip install nbtlib
+tools/ci-legacy-migration.sh build/production-boot/forge-47.4.32-geckolib-4.8.6
+```
+
+`ci-production-boot.sh` installs the official Forge server, adds GeckoLib and
+the release jar, summons every mod mob into water over RCON, applies effects,
+lets the server tick for a minute and fails on any crash report, error line or
+mod stack trace. `ci-legacy-migration.sh` saves a named shark, a shark plush
+block and a chest of shark teeth, rewrites the world to `benssharks:*` ids
+(`tools/legacy_world_rewrite.py`), reloads it and requires all three back.
+
+For an interactive client check, start one of those servers and run
+`./gradlew runClient "-PclientArgs=--quickPlayMultiplayer 127.0.0.1:25565 --username Tester"`
+(set `online-mode=false` on the server).
 
 ## Persistent-shark regression check
 
@@ -116,13 +163,13 @@ Run a dedicated test world with the built jar and GeckoLib 4.x installed.
    not turn a wild shark into a permanently persistent entity.
 
 The regression is fixed in the entity persistence paths. As of 1.3.0 the mod
-id is `dwurdysharks` (previously `benssharks`), so worlds saved by older
-versions contain `benssharks:*` identifiers that this build does not resolve —
-test upgrades only on a backup copy.
+id is `dwurdysharks` (previously `benssharks`). On this 1.20.1 branch, worlds
+saved with `benssharks:*` ids are remapped on load (see Production server
+checks); still test upgrades on a backup copy.
 
 ## Release evidence
 
-Record the Minecraft version, NeoForge version, Java version, GeckoLib version,
+Record the Minecraft version, Forge version, Java version, GeckoLib version,
 build command, artifact name, and the result of the wild/tamed checks in the
 release notes or pull request. Do not publish an unexecuted behavior check as
 passing.
