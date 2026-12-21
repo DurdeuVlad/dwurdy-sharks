@@ -1,5 +1,7 @@
 name: Build
 
+# Minecraft 1.20.1 Forge line (branch 1.20.1). master stays on 1.21.1 NeoForge.
+
 on:
   push:
     branches:
@@ -28,11 +30,11 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up Java 21
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '17'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -40,9 +42,13 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Verify persistence regression guard
+      - name: Static regression guards
         shell: pwsh
-        run: ./tools/verify-persistence.ps1
+        run: |
+          Get-ChildItem tools -Filter 'verify-*.ps1' | Sort-Object Name | ForEach-Object {
+            & $_.FullName
+            if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "$($_.Name) failed" }
+          }
 
       - name: Build mod
         run: ./gradlew build --no-daemon
@@ -53,3 +59,90 @@ jobs:
           name: dwurdy-sharks-${{ github.sha }}
           path: build/libs/*.jar
           if-no-files-found: error
+
+  gametest:
+    # Full required GameTest suite on the dev GameTest server. Stress profiles are shortened
+    # to 15 s and tick budgets scaled for shared 2-vCPU runners (see docs/TESTING.md).
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run GameTest suite
+        run: |
+          chmod +x gradlew
+          ./gradlew runGameTestServer --no-daemon -PsharksStressSeconds=15 -PsharksTickBudgetScale=3 2>&1 | tee gametest.log
+          grep -q 'All [0-9]* required tests passed' gametest.log
+
+      - name: Upload GameTest log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gametest-log-${{ github.sha }}
+          path: |
+            gametest.log
+            run/logs/latest.log
+          if-no-files-found: ignore
+
+  production-boot:
+    # Boots the official Forge 1.20.1 dedicated server (SRG names, not the dev fork) with the
+    # release jar, oldest supported and newest Forge/GeckoLib, and exercises every mod mob.
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - forge: '47.1.0'
+            geckolib: '4.4.9'
+          - forge: '47.4.32'
+            geckolib: '4.8.6'
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Download built jar
+        uses: actions/download-artifact@v4
+        with:
+          name: dwurdy-sharks-${{ github.sha }}
+          path: build/libs
+
+      - name: Boot Forge ${{ matrix.forge }} with GeckoLib ${{ matrix.geckolib }}
+        run: |
+          chmod +x tools/ci-production-boot.sh
+          tools/ci-production-boot.sh '${{ matrix.forge }}' '${{ matrix.geckolib }}' "$RUNNER_TEMP/server"
+
+      - name: Load a Ben's Sharks (benssharks ids) world
+        run: |
+          python3 -m pip install --quiet nbtlib
+          chmod +x tools/ci-legacy-migration.sh
+          tools/ci-legacy-migration.sh "$RUNNER_TEMP/server"
+
+      - name: Upload server log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: production-boot-${{ matrix.forge }}-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/server/logs/latest.log
+            ${{ runner.temp }}/server/crash-reports/
+            ${{ runner.temp }}/server/rcon-*.out
+            ${{ runner.temp }}/server/legacy-*.out
+          if-no-files-found: ignore

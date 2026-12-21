@@ -9,15 +9,15 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
 foreach ($tag in @('large_sharks', 'ambient_fish')) {
-    $path = Join-Path $root "src/main/resources/data/dwurdysharks/tags/entity_type/$tag.json"
+    $path = Join-Path $root "src/main/resources/data/dwurdysharks/tags/entity_types/$tag.json"
     if (-not (Test-Path $path)) { throw "Missing entity-type tag: $tag" }
 }
 
 foreach ($mod in @('large_shark_spawn_costs', 'ambient_fish_spawn_costs')) {
-    $path = Join-Path $root "src/main/resources/data/dwurdysharks/neoforge/biome_modifier/$mod.json"
+    $path = Join-Path $root "src/main/resources/data/dwurdysharks/forge/biome_modifier/$mod.json"
     if (-not (Test-Path $path)) { throw "Missing spawn-cost modifier: $mod" }
     $d = Get-Content $path -Raw | ConvertFrom-Json
-    if ($d.type -ne 'neoforge:add_spawn_costs') { throw "$mod is not an add_spawn_costs modifier" }
+    if ($d.type -ne 'dwurdysharks:add_spawn_costs') { throw "$mod is not an add_spawn_costs modifier" }
     if ($d.biomes -ne '#dwurdysharks:shark_spawning_oceans') { throw "$mod must scope to the ocean tag" }
 }
 
@@ -27,7 +27,7 @@ foreach ($rule in @('dwurdySharksLargeSharkLocalCap', 'dwurdySharksAmbientFishLo
 }
 
 $ambient = @('krill', 'pilot_fish', 'remora')
-Get-ChildItem (Join-Path $root 'src/main/resources/data/dwurdysharks/neoforge/biome_modifier') -Filter '*_biome_modifier.json' |
+Get-ChildItem (Join-Path $root 'src/main/resources/data/dwurdysharks/forge/biome_modifier') -Filter '*_biome_modifier.json' |
     Where-Object { $ambient -notcontains ($_.BaseName -replace '_biome_modifier$', '') } |
     ForEach-Object {
         $s = (Get-Content $_.FullName -Raw | ConvertFrom-Json).spawners

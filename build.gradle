@@ -31,6 +31,10 @@ legacyForge {
     runs {
         client {
             client()
+            // Smoke tests pass e.g. -PclientArgs="--quickPlayMultiplayer 127.0.0.1:25565 --username Tester".
+            if (project.hasProperty('clientArgs')) {
+                programArguments.addAll(project.property('clientArgs').toString().split(' ').toList())
+            }
         }
         server {
             server()
@@ -39,6 +43,11 @@ legacyForge {
         gameTestServer {
             type = 'gameTestServer'
             systemProperty 'forge.enabledGameTestNamespaces', mod_id
+            // Wall-clock seconds per optional stress profile (docs/TESTING.md); -PsharksStressSeconds=N to shorten.
+            systemProperty 'sharks.stress.seconds', (project.findProperty('sharksStressSeconds') ?: '300').toString()
+            // CI scales the tick-time budgets of the stress GameTests (see tickBudget in the tests).
+            systemProperty 'sharks.tickBudgetScale', (project.findProperty('sharksTickBudgetScale') ?: '1.0').toString()
+            if (project.hasProperty('sharksHeapDump')) { systemProperty 'sharks.heapDumpOnLeak', project.property('sharksHeapDump').toString() }
         }
         configureEach {
             systemProperty 'forge.logging.markers', 'REGISTRIES'
@@ -91,8 +100,4 @@ jar {
             'Implementation-Version': mod_version
         ])
     }
-}
-
-tasks.named('compileJava') {
-    options.compilerArgs += ['-Xmaxerrs', '20000']
 }
