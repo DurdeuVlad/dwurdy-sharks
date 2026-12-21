@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "dwurdysharks:megalodon_bite"
+    "dwurdysharks:megalodon_bite",
+    "dwurdysharks:bleeding"
   ]
 }

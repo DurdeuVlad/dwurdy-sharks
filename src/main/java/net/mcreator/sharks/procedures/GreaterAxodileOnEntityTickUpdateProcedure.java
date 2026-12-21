@@ -1,24 +1,19 @@
 package net.mcreator.sharks.procedures;
 
-import java.util.Comparator;
 import net.mcreator.sharks.DwurdySharksMod;
 import net.mcreator.sharks.entity.GreaterAxodileEntity;
 import net.mcreator.sharks.entity.RollParticleEntity;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.level.LevelAccessor;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.Vec3;
 
 public class GreaterAxodileOnEntityTickUpdateProcedure {
    public static void execute(LevelAccessor world, Entity entity) {
@@ -64,37 +59,18 @@ public class GreaterAxodileOnEntityTickUpdateProcedure {
 
                   if (entity.onGround()) {
                      if (world instanceof ServerLevel _level) {
-                        Entity entityToSpawn = ((EntityType)DwurdySharksModEntities.ROLL_PARTICLE.get())
-                           .spawn(_level, BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()), MobSpawnType.MOB_SUMMONED);
-                        if (entityToSpawn != null) {
-                           entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
+                        RollParticleEntity ball = DwurdySharksModEntities.ROLL_PARTICLE.get()
+                           .spawn(_level, entity.blockPosition(), MobSpawnType.MOB_SUMMONED);
+                        // Another mod may refuse the spawn; then there is simply no roll this time.
+                        if (ball != null && entity.startRiding(ball)) {
+                           ball.setDeltaMovement(0.0, 0.0, 0.0);
+                           ((GreaterAxodileEntity)entity).setAnimation("roll");
+                           DwurdySharksMod.queueServerWork(300, () -> {
+                              ((GreaterAxodileEntity)entity).setAnimation("empty");
+                              entity.stopRiding();
+                           });
                         }
                      }
-
-                     entity.startRiding(
-                        world.getEntitiesOfClass(
-                              RollParticleEntity.class, AABB.ofSize(new Vec3(entity.getX(), entity.getY(), entity.getZ()), 4.0, 4.0, 4.0), e -> true
-                           )
-                           .stream()
-                           .sorted((new Object() {
-                              Comparator<Entity> compareDistOf(double _x, double _y, double _z) {
-                                 return Comparator.comparingDouble(_entcnd -> _entcnd.distanceToSqr(_x, _y, _z));
-                              }
-                           }).compareDistOf(entity.getX(), entity.getY(), entity.getZ()))
-                           .findFirst()
-                           .orElse(null)
-                     );
-                     if (entity instanceof GreaterAxodileEntity) {
-                        ((GreaterAxodileEntity)entity).setAnimation("roll");
-                     }
-
-                     DwurdySharksMod.queueServerWork(300, () -> {
-                        if (entity instanceof GreaterAxodileEntity) {
-                           ((GreaterAxodileEntity)entity).setAnimation("empty");
-                        }
-
-                        entity.stopRiding();
-                     });
                   }
                }
             }
@@ -126,24 +102,13 @@ public class GreaterAxodileOnEntityTickUpdateProcedure {
             ((GreaterAxodileEntity)entity).setAnimation("empty");
          }
 
-         if (world.getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 0.5, entity.getZ()))
-            .is(BlockTags.create(ResourceLocation.parse("minecraft:ice")))) {
-            world.destroyBlock(BlockPos.containing(entity.getX(), entity.getY() + 0.5, entity.getZ()), false);
-         }
-
-         if (world.getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 1.0, entity.getZ()))
-            .is(BlockTags.create(ResourceLocation.parse("minecraft:ice")))) {
-            world.destroyBlock(BlockPos.containing(entity.getX(), entity.getY() + 1.0, entity.getZ()), false);
-         }
-
-         if (world.getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 1.5, entity.getZ()))
-            .is(BlockTags.create(ResourceLocation.parse("minecraft:ice")))) {
-            world.destroyBlock(BlockPos.containing(entity.getX(), entity.getY() + 1.5, entity.getZ()), false);
-         }
-
-         if (world.getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 2.0, entity.getZ()))
-            .is(BlockTags.create(ResourceLocation.parse("minecraft:ice")))) {
-            world.destroyBlock(BlockPos.containing(entity.getX(), entity.getY() + 2.0, entity.getZ()), false);
+         if (EntityGriefing.isAllowed(entity)) {
+            for (double height = 0.5; height <= 2.0; height += 0.5) {
+               BlockPos pos = BlockPos.containing(entity.getX(), entity.getY() + height, entity.getZ());
+               if (world.getBlockState(pos).is(BlockTags.ICE)) {
+                  world.destroyBlock(pos, false, entity);
+               }
+            }
          }
       }
    }

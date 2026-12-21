@@ -8,13 +8,13 @@ import net.mcreator.sharks.init.DwurdySharksBiomeTags;
 import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.procedures.SharkAttackBoatProcedure;
 import net.mcreator.sharks.procedures.StopRidingBoatProcedure;
-import net.mcreator.sharks.procedures.SharkBleedProcedure;
 import net.mcreator.sharks.procedures.EatDroppedItemProcedure;
 import net.mcreator.sharks.procedures.AggressiveSharksProcedureProcedure;
 import net.mcreator.sharks.procedures.BlacktipReefSharkEntityIsHurtProcedure;
 import net.mcreator.sharks.procedures.BlacktipReefSharkOnEntityTickUpdateProcedure;
 import net.mcreator.sharks.procedures.BlacktipReefSharkOnInitialEntitySpawnProcedure;
-import net.mcreator.sharks.procedures.BlacktipReefSharkRightClickedOnEntityProcedure;
+import net.mcreator.sharks.init.DwurdySharksModItems;
+import net.mcreator.sharks.item.SharkBucketItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -39,7 +39,6 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.SpawnPlacementTypes;
-import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
 import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
@@ -195,8 +194,8 @@ public class BlacktipReefSharkEntity extends Animal implements GeoEntity {
       this.goalSelector.addGoal(19, new TemptGoal(this, 1.0, Ingredient.of(new ItemLike[]{Items.COD}), false));
       this.goalSelector.addGoal(21, new LookAtPlayerGoal(this, BonnetheadSharkEntity.class, 16.0F));
       this.goalSelector.addGoal(22, new LookAtPlayerGoal(this, WaterAnimal.class, 16.0F));
-      this.goalSelector.addGoal(23, new AvoidEntityGoal(this, ElderGuardian.class, 64.0F, 16.0, 16.0));
-      this.goalSelector.addGoal(24, new AvoidEntityGoal(this, Guardian.class, 64.0F, 16.0, 16.0));
+      this.goalSelector.addGoal(23, new AvoidEntityGoal(this, ElderGuardian.class, 32.0F, 16.0, 16.0));
+      this.goalSelector.addGoal(24, new AvoidEntityGoal(this, Guardian.class, 32.0F, 16.0, 16.0));
       this.goalSelector.addGoal(25, new AvoidEntityGoal(this, ShrakEntity.class, 16.0F, 16.0, 16.0));
       this.goalSelector.addGoal(26, new AvoidEntityGoal(this, TigerSharkEntity.class, 16.0F, 16.0, 16.0));
       this.goalSelector.addGoal(27, new AvoidEntityGoal(this, MakoSharkEntity.class, 16.0F, 16.0, 16.0));
@@ -277,7 +276,7 @@ public class BlacktipReefSharkEntity extends Animal implements GeoEntity {
       double y = this.getY();
       double z = this.getZ();
       Level world = this.level();
-      BlacktipReefSharkRightClickedOnEntityProcedure.execute(world, x, y, z, this, sourceentity);
+      SharkBucketItem.pickUp(this, sourceentity, DwurdySharksModItems.BLACKTIP_REEF_SHARK_BUCKET.get());
       return retval;
    }
 
@@ -285,7 +284,6 @@ public class BlacktipReefSharkEntity extends Animal implements GeoEntity {
       super.baseTick();
       BlacktipReefSharkOnEntityTickUpdateProcedure.execute(this.level(), this);
       EatDroppedItemProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
-      SharkBleedProcedure.execute(this.level(), this);
       SharkAttackBoatProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
       StopRidingBoatProcedure.execute(this);
    }
@@ -399,19 +397,16 @@ public class BlacktipReefSharkEntity extends Animal implements GeoEntity {
       return PlayState.CONTINUE;
    }
 
-   protected void tickDeath() {
-      this.deathTime++;
-      if (this.deathTime == 20) {
-         this.remove(RemovalReason.KILLED);
-         this.dropExperience(this);
-      }
-   }
-
    public String getSyncedAnimation() {
       return (String)this.entityData.get(ANIMATION);
    }
 
    public void setAnimation(String animation) {
+      // Already idle: resending "empty" every tick would only produce entity data packets.
+      if ("empty".equals(animation) && "empty".equals(this.animationprocedure) && "undefined".equals(this.getSyncedAnimation())) {
+         return;
+      }
+
       this.entityData.set(ANIMATION, animation);
    }
 

@@ -17,7 +17,7 @@ public class BonnetheadSharkOnEntityTickUpdateProcedure {
             DryoutProcedure.wetTick(_entity);
          }
 
-         if (world.getBlockState(BlockPos.containing(x, y, z)).getBlock() == Blocks.TALL_SEAGRASS) {
+         if (world.getBlockState(BlockPos.containing(x, y, z)).getBlock() == Blocks.TALL_SEAGRASS && EntityGriefing.isAllowed(entity)) {
             if (world.getBlockState(BlockPos.containing(x, y, z)).getBlock() == Blocks.TALL_SEAGRASS
                && world.getBlockState(BlockPos.containing(x, y - 1.0, z)).getBlock() == Blocks.TALL_SEAGRASS
                && world.getBlockState(BlockPos.containing(x, y - 2.0, z)).canOcclude()) {

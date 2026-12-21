@@ -5,13 +5,9 @@ import net.mcreator.sharks.block.display.LandMinePrimedDisplayItem;
 import net.mcreator.sharks.block.display.SharkPlushieDisplayItem;
 import net.mcreator.sharks.item.AxoleatherItem;
 import net.mcreator.sharks.item.AxoscuteItem;
-import net.mcreator.sharks.item.BarracudaBucketItem;
-import net.mcreator.sharks.item.BlacktipReefSharkBucketItem;
-import net.mcreator.sharks.item.BonnetheadBucketItem;
 import net.mcreator.sharks.item.CellophaneNoodlesItem;
 import net.mcreator.sharks.item.CookedBarracudaItem;
 import net.mcreator.sharks.item.CookedPilotFishItem;
-import net.mcreator.sharks.item.CookiecutterSharkBucketItem;
 import net.mcreator.sharks.item.CookiecutterSharkLiveItem;
 import net.mcreator.sharks.item.DentItem;
 import net.mcreator.sharks.item.EggCapsuleItem;
@@ -25,10 +21,9 @@ import net.mcreator.sharks.item.MaelstromBowItem;
 import net.mcreator.sharks.item.MaelstromItem;
 import net.mcreator.sharks.item.MegalodonToothItem;
 import net.mcreator.sharks.item.MutatedEggItem;
-import net.mcreator.sharks.item.PilotFishBucketItem;
 import net.mcreator.sharks.item.RawBarracudaItem;
 import net.mcreator.sharks.item.RawPilotFishItem;
-import net.mcreator.sharks.item.RemoraBucketItem;
+import net.mcreator.sharks.item.SharkBucketItem;
 import net.mcreator.sharks.item.SharkFinItem;
 import net.mcreator.sharks.item.SharkFinSoupItem;
 import net.mcreator.sharks.item.SharkMealItem;
@@ -60,7 +55,7 @@ public class DwurdySharksModItems {
       "remora_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.REMORA, -14210244, -7495501, new Properties())
    );
    public static final DeferredItem<Item> SHARK_TOOTH = REGISTRY.register("shark_tooth", SharkToothItem::new);
-   public static final DeferredItem<Item> REMORA_BUCKET = REGISTRY.register("remora_bucket", RemoraBucketItem::new);
+   public static final DeferredItem<Item> REMORA_BUCKET = REGISTRY.register("remora_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.REMORA));
    public static final DeferredItem<Item> SUCKER = REGISTRY.register("sucker", SuckerItem::new);
    public static final DeferredItem<Item> LAND_MINE = REGISTRY.register(
       DwurdySharksModBlocks.LAND_MINE.getId().getPath(), () -> new LandMineDisplayItem((Block)DwurdySharksModBlocks.LAND_MINE.get(), new Properties())
@@ -90,15 +85,15 @@ public class DwurdySharksModItems {
    public static final DeferredItem<Item> MAKO_SHARK_SPAWN_EGG = REGISTRY.register(
       "mako_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.MAKO_SHARK, -10389086, -526598, new Properties())
    );
-   public static final DeferredItem<Item> BONNETHEAD_SHARK_BUCKET = REGISTRY.register("bonnethead_shark_bucket", BonnetheadBucketItem::new);
+   public static final DeferredItem<Item> BONNETHEAD_SHARK_BUCKET = REGISTRY.register("bonnethead_shark_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.BONNETHEAD_SHARK));
    public static final DeferredItem<Item> COOKIECUTTER_SHARK_SPAWN_EGG = REGISTRY.register(
       "cookiecutter_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.COOKIECUTTER_SHARK, -10728903, -6322827, new Properties())
    );
-   public static final DeferredItem<Item> COOKIECUTTER_SHARK_BUCKET = REGISTRY.register("cookiecutter_shark_bucket", CookiecutterSharkBucketItem::new);
+   public static final DeferredItem<Item> COOKIECUTTER_SHARK_BUCKET = REGISTRY.register("cookiecutter_shark_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.COOKIECUTTER_SHARK));
    public static final DeferredItem<Item> BLACKTIP_REEF_SHARK_SPAWN_EGG = REGISTRY.register(
       "blacktip_reef_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.BLACKTIP_REEF_SHARK, -7169893, -12828864, new Properties())
    );
-   public static final DeferredItem<Item> BLACKTIP_REEF_SHARK_BUCKET = REGISTRY.register("blacktip_reef_shark_bucket", BlacktipReefSharkBucketItem::new);
+   public static final DeferredItem<Item> BLACKTIP_REEF_SHARK_BUCKET = REGISTRY.register("blacktip_reef_shark_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.BLACKTIP_REEF_SHARK));
    public static final DeferredItem<Item> COOKIECUTTER_SHARK_LIVE = REGISTRY.register("cookiecutter_shark_live", CookiecutterSharkLiveItem::new);
    public static final DeferredItem<Item> BASKING_SHARK_SPAWN_EGG = REGISTRY.register(
       "basking_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.BASKING_SHARK, -9738139, -6579302, new Properties())
@@ -142,7 +137,7 @@ public class DwurdySharksModItems {
       "pilot_fish_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.PILOT_FISH, -5322279, -13617608, new Properties())
    );
    public static final DeferredItem<Item> RAW_PILOT_FISH = REGISTRY.register("raw_pilot_fish", RawPilotFishItem::new);
-   public static final DeferredItem<Item> PILOT_FISH_BUCKET = REGISTRY.register("pilot_fish_bucket", PilotFishBucketItem::new);
+   public static final DeferredItem<Item> PILOT_FISH_BUCKET = REGISTRY.register("pilot_fish_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.PILOT_FISH));
    public static final DeferredItem<Item> COOKED_PILOT_FISH = REGISTRY.register("cooked_pilot_fish", CookedPilotFishItem::new);
    public static final DeferredItem<Item> KRILL_CAKE = REGISTRY.register("krill_cake", KrillCakeItem::new);
    public static final DeferredItem<Item> KRILL_NOODLES = REGISTRY.register("krill_noodles", KrillNoodlesItem::new);
@@ -164,6 +159,6 @@ public class DwurdySharksModItems {
       "barracuda_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.BARRACUDA, -4469285, -11962230, new Properties())
    );
    public static final DeferredItem<Item> RAW_BARRACUDA = REGISTRY.register("raw_barracuda", RawBarracudaItem::new);
-   public static final DeferredItem<Item> BARRACUDA_BUCKET = REGISTRY.register("barracuda_bucket", BarracudaBucketItem::new);
+   public static final DeferredItem<Item> BARRACUDA_BUCKET = REGISTRY.register("barracuda_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.BARRACUDA));
    public static final DeferredItem<Item> COOKED_BARRACUDA = REGISTRY.register("cooked_barracuda", CookedBarracudaItem::new);
 }
