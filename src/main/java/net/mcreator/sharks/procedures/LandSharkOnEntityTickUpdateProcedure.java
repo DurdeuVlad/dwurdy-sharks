@@ -21,7 +21,7 @@ public class LandSharkOnEntityTickUpdateProcedure {
 
          if (entity instanceof LandSharkEntity && entity.isInWaterOrBubble()) {
             if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY, 20, 3, true, false));
+               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY.get(), 20, 3, true, false));
             }
 
             if (entity instanceof LandSharkEntity) {

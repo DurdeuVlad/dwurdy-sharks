@@ -1,7 +1,7 @@
 package net.mcreator.sharks.procedures;
 
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,7 +14,7 @@ public class MegalodonPlayerCollidesWithThisEntityProcedure {
    public static void execute(Entity sourceentity) {
       if (sourceentity != null) {
          if (sourceentity instanceof Player && sourceentity instanceof ServerPlayer _player) {
-            AdvancementHolder _adv = _player.server.getAdvancements().get(ResourceLocation.parse("dwurdysharks:the_meg"));
+            Advancement _adv = _player.server.getAdvancements().getAdvancement(new ResourceLocation("dwurdysharks:the_meg"));
             if (_adv != null) {
                AdvancementProgress _ap = _player.getAdvancements().getOrStartProgress(_adv);
                if (!_ap.isDone()) {
@@ -26,7 +26,7 @@ public class MegalodonPlayerCollidesWithThisEntityProcedure {
          }
 
          if (sourceentity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.PREY, 60, 0, true, false));
+            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.PREY.get(), 60, 0, true, false));
          }
       }
    }

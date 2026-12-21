@@ -4,7 +4,7 @@ import javax.annotation.Nullable;
 import net.mcreator.sharks.DwurdySharksMod;
 import net.mcreator.sharks.entity.TigerSharkEntity;
 import net.mcreator.sharks.init.DwurdySharksModItems;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -27,10 +27,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract;
 
 @EventBusSubscriber
 public class TigerSharkRightClickedOnEntityProcedure {
@@ -77,7 +77,7 @@ public class TigerSharkRightClickedOnEntityProcedure {
                         _level.playSound(
                            null,
                            BlockPos.containing(x, y, z),
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F
@@ -87,7 +87,7 @@ public class TigerSharkRightClickedOnEntityProcedure {
                            x,
                            y,
                            z,
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F,
@@ -107,7 +107,7 @@ public class TigerSharkRightClickedOnEntityProcedure {
                   }
 
                   if (sourceentity instanceof ServerPlayer _player) {
-                     AdvancementHolder _adv = _player.server.getAdvancements().get(ResourceLocation.parse("dwurdysharks:pleasure"));
+                     Advancement _adv = _player.server.getAdvancements().getAdvancement(new ResourceLocation("dwurdysharks:pleasure"));
                      if (_adv != null) {
                         AdvancementProgress _ap = _player.getAdvancements().getOrStartProgress(_adv);
                         if (!_ap.isDone()) {
@@ -150,7 +150,7 @@ public class TigerSharkRightClickedOnEntityProcedure {
                      _levelx.playSound(
                         null,
                         BlockPos.containing(x, y, z),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -160,7 +160,7 @@ public class TigerSharkRightClickedOnEntityProcedure {
                         x,
                         y,
                         z,
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -180,7 +180,7 @@ public class TigerSharkRightClickedOnEntityProcedure {
                }
 
                if (sourceentity instanceof ServerPlayer _playerx) {
-                  AdvancementHolder _adv = _playerx.server.getAdvancements().get(ResourceLocation.parse("dwurdysharks:pleasure"));
+                  Advancement _adv = _playerx.server.getAdvancements().getAdvancement(new ResourceLocation("dwurdysharks:pleasure"));
                   if (_adv != null) {
                      AdvancementProgress _ap = _playerx.getAdvancements().getOrStartProgress(_adv);
                      if (!_ap.isDone()) {

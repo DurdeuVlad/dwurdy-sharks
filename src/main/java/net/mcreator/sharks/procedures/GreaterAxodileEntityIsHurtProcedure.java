@@ -1,15 +1,15 @@
 package net.mcreator.sharks.procedures;
 
 import javax.annotation.Nullable;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 
 @EventBusSubscriber
 public class GreaterAxodileEntityIsHurtProcedure {
    @SubscribeEvent
-   public static void onEntityAttacked(LivingIncomingDamageEvent event) {
+   public static void onEntityAttacked(LivingAttackEvent event) {
       if (event.getEntity() != null) {
          execute(event);
       }

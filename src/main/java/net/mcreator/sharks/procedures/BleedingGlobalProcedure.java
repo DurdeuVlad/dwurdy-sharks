@@ -16,6 +16,7 @@ import net.mcreator.sharks.entity.ShrakEntity;
 import net.mcreator.sharks.entity.TigerSharkEntity;
 import net.mcreator.sharks.entity.WhitetipSharkEntity;
 import net.mcreator.sharks.init.DwurdySharksModItems;
+import net.mcreator.sharks.init.DwurdySharksModEnchantments;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -31,15 +32,15 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
 import net.minecraft.world.item.TridentItem;
 import net.minecraft.world.level.LevelAccessor;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 
 @EventBusSubscriber
 public class BleedingGlobalProcedure {
    @SubscribeEvent
-   public static void onEntityAttacked(LivingIncomingDamageEvent event) {
+   public static void onEntityAttacked(LivingAttackEvent event) {
       if (event.getEntity() != null) {
          execute(event, event.getEntity().level(), event.getSource(), event.getEntity(), event.getSource().getEntity());
       }
@@ -67,39 +68,35 @@ public class BleedingGlobalProcedure {
             )
             && entity instanceof LivingEntity _entity
             && !_entity.level().isClientSide()) {
-            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING, 200, 0, true, false));
+            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING.get(), 200, 0, true, false));
          }
 
          if ((sourceentity instanceof LivingEntity _livEntxxxxxxxxx ? _livEntxxxxxxxxx.getMainHandItem() : ItemStack.EMPTY)
-                  .getEnchantmentLevel(
-                     world.registryAccess()
-                        .lookupOrThrow(Registries.ENCHANTMENT)
-                        .getOrThrow(ResourceKey.create(Registries.ENCHANTMENT, ResourceLocation.parse("dwurdysharks:serrated")))
-                  )
+                  .getEnchantmentLevel(DwurdySharksModEnchantments.SERRATED.get())
                != 0
             && (
                (sourceentity instanceof LivingEntity _livEntxxxxxxxx ? _livEntxxxxxxxx.getMainHandItem() : ItemStack.EMPTY)
-                     .is(ItemTags.create(ResourceLocation.parse("minecraft:tools/swords")))
+                     .is(ItemTags.create(new ResourceLocation("minecraft:tools/swords")))
                   || (sourceentity instanceof LivingEntity _livEntxxxxxxx ? _livEntxxxxxxx.getMainHandItem() : ItemStack.EMPTY)
-                     .is(ItemTags.create(ResourceLocation.parse("minecraft:swords")))
+                     .is(ItemTags.create(new ResourceLocation("minecraft:swords")))
                   || (sourceentity instanceof LivingEntity _livEntxxxxxx ? _livEntxxxxxx.getMainHandItem() : ItemStack.EMPTY)
-                     .is(ItemTags.create(ResourceLocation.parse("minecraft:tools/tridents")))
+                     .is(ItemTags.create(new ResourceLocation("minecraft:tools/tridents")))
                   || (sourceentity instanceof LivingEntity _livEntxxxxx ? _livEntxxxxx.getOffhandItem() : ItemStack.EMPTY)
-                     .is(ItemTags.create(ResourceLocation.parse("minecraft:tools/tridents")))
+                     .is(ItemTags.create(new ResourceLocation("minecraft:tools/tridents")))
                   || (sourceentity instanceof LivingEntity _livEntxxxx ? _livEntxxxx.getMainHandItem() : ItemStack.EMPTY).getItem() instanceof TridentItem
                   || (sourceentity instanceof LivingEntity _livEntxxx ? _livEntxxx.getMainHandItem() : ItemStack.EMPTY).getItem() instanceof SwordItem
                   || (sourceentity instanceof LivingEntity _livEntxx ? _livEntxx.getMainHandItem() : ItemStack.EMPTY)
-                     .is(ItemTags.create(ResourceLocation.parse("minecraft:tools/axes")))
+                     .is(ItemTags.create(new ResourceLocation("minecraft:tools/axes")))
                   || (sourceentity instanceof LivingEntity _livEntx ? _livEntx.getMainHandItem() : ItemStack.EMPTY)
-                     .is(ItemTags.create(ResourceLocation.parse("minecraft:axes")))
+                     .is(ItemTags.create(new ResourceLocation("minecraft:axes")))
                   || (sourceentity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getItem() instanceof AxeItem
             )
             && entity instanceof LivingEntity _entity
             && !_entity.level().isClientSide()) {
-            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING, 200, 0, true, false));
+            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING.get(), 200, 0, true, false));
          }
 
-         if (damagesource.isDirect()
+         if (!damagesource.isIndirect()
             && (
                entity instanceof AxodileEntity
                   || entity instanceof GreaterAxodileEntity
@@ -114,7 +111,7 @@ public class BleedingGlobalProcedure {
             )
             && sourceentity instanceof LivingEntity _entity
             && !_entity.level().isClientSide()) {
-            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING, 100, 0, true, false));
+            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING.get(), 100, 0, true, false));
          }
       }
    }

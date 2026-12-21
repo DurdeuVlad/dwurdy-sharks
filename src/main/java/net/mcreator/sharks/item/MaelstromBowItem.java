@@ -34,7 +34,7 @@ public class MaelstromBowItem extends Item {
       return 10;
    }
 
-   public int getUseDuration(ItemStack itemstack, LivingEntity livingEntity) {
+   public int getUseDuration(ItemStack itemstack) {
       return 99999;
    }
 
@@ -57,7 +57,7 @@ public class MaelstromBowItem extends Item {
 
    public void releaseUsing(ItemStack itemstack, Level world, LivingEntity entity, int time) {
       if (!world.isClientSide() && entity instanceof ServerPlayer player) {
-         float pullingPower = BowItem.getPowerForTime(this.getUseDuration(itemstack, player) - time);
+         float pullingPower = BowItem.getPowerForTime(this.getUseDuration(itemstack) - time);
          if (pullingPower < 0.1) {
             return;
          }
@@ -65,12 +65,12 @@ public class MaelstromBowItem extends Item {
          ItemStack stack = this.findAmmo(player);
          if (player.getAbilities().instabuild || stack != ItemStack.EMPTY) {
             SeekingArrowEntity projectile = SeekingArrowEntity.shoot(world, entity, world.getRandom(), pullingPower);
-            itemstack.hurtAndBreak(1, entity, LivingEntity.getSlotForHand(entity.getUsedItemHand()));
+            itemstack.hurtAndBreak(1, entity, _brokenEntity -> _brokenEntity.broadcastBreakEvent(entity.getUsedItemHand()));
             if (player.getAbilities().instabuild) {
                projectile.pickup = Pickup.CREATIVE_ONLY;
             } else if (stack.isDamageableItem()) {
                if (world instanceof ServerLevel serverLevel) {
-                  stack.hurtAndBreak(1, serverLevel, player, _stkprov -> {});
+                  stack.hurtAndBreak(1, player, _brokenEntity -> {});
                }
             } else {
                stack.shrink(1);

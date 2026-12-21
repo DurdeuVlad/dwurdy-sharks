@@ -22,10 +22,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract;
 
 @EventBusSubscriber
 public class BaskingSharkRightClickedOnEntityProcedure {
@@ -66,7 +66,7 @@ public class BaskingSharkRightClickedOnEntityProcedure {
                         _level.playSound(
                            null,
                            BlockPos.containing(x, y, z),
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F
@@ -76,7 +76,7 @@ public class BaskingSharkRightClickedOnEntityProcedure {
                            x,
                            y,
                            z,
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F,
@@ -121,7 +121,7 @@ public class BaskingSharkRightClickedOnEntityProcedure {
                      _levelx.playSound(
                         null,
                         BlockPos.containing(x, y, z),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -131,7 +131,7 @@ public class BaskingSharkRightClickedOnEntityProcedure {
                         x,
                         y,
                         z,
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,

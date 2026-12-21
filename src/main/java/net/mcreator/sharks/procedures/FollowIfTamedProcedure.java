@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForgeMod;
+import net.minecraftforge.common.ForgeMod;
 
 public class FollowIfTamedProcedure {
    public static void execute(LevelAccessor world, double x, double y, double z, Entity entity) {
@@ -22,7 +22,7 @@ public class FollowIfTamedProcedure {
          if ((entity instanceof TamableAnimal _tamEntx ? _tamEntx.getOwner() : null) instanceof Player
             && (entity instanceof NurseSharkEntity || entity instanceof BonnetheadSharkEntity || entity instanceof BlacktipReefSharkEntity)
             && entity instanceof TamableAnimal _tamIsTamedBy
-            && (entity instanceof TamableAnimal _tamEnt ? _tamEnt.getOwner() : null) instanceof LivingEntity _livEnt
+            && (Entity)(entity instanceof TamableAnimal _tamEnt ? _tamEnt.getOwner() : null) instanceof LivingEntity _livEnt
             && _tamIsTamedBy.isOwnedBy(_livEnt)
             && !world.getEntitiesOfClass(Player.class, AABB.ofSize(new Vec3(x, y, z), 64.0, 64.0, 64.0), e -> true).isEmpty()) {
             double _ownerX = _livEnt.getX();
@@ -39,8 +39,8 @@ public class FollowIfTamedProcedure {
                      ((ShrakEntity)entity).setAnimation("sprint");
                   }
 
-                  if (entity instanceof LivingEntity _livingEntity17 && _livingEntity17.getAttributes().hasAttribute(NeoForgeMod.SWIM_SPEED)) {
-                     _livingEntity17.getAttribute(NeoForgeMod.SWIM_SPEED).setBaseValue(1.25);
+                  if (entity instanceof LivingEntity _livingEntity17 && _livingEntity17.getAttributes().hasAttribute(ForgeMod.SWIM_SPEED.get())) {
+                     _livingEntity17.getAttribute(ForgeMod.SWIM_SPEED.get()).setBaseValue(1.25);
                   }
                }
             }

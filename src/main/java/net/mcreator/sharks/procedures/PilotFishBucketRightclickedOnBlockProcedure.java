@@ -105,7 +105,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                           _levelx.playSound(
                                              null,
                                              BlockPos.containing(x - 1.0, y, z),
-                                             (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                             (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                              SoundSource.NEUTRAL,
                                              1.0F,
                                              1.0F
@@ -115,7 +115,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                              x - 1.0,
                                              y,
                                              z,
-                                             (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                             (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                              SoundSource.NEUTRAL,
                                              1.0F,
                                              1.0F,
@@ -128,7 +128,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                        _levelxx.playSound(
                                           null,
                                           BlockPos.containing(x - 1.0, y, z),
-                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                           SoundSource.NEUTRAL,
                                           1.0F,
                                           0.9F
@@ -138,7 +138,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                           x - 1.0,
                                           y,
                                           z,
-                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                           SoundSource.NEUTRAL,
                                           1.0F,
                                           0.9F,
@@ -255,7 +255,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                        _levelxxxx.playSound(
                                           null,
                                           BlockPos.containing(x, y, z + 1.0),
-                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                           SoundSource.NEUTRAL,
                                           1.0F,
                                           1.0F
@@ -265,7 +265,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                           x,
                                           y,
                                           z + 1.0,
-                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                          (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                           SoundSource.NEUTRAL,
                                           1.0F,
                                           1.0F,
@@ -278,7 +278,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                     _levelxxxxx.playSound(
                                        null,
                                        BlockPos.containing(x, y, z + 1.0),
-                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                        SoundSource.NEUTRAL,
                                        1.0F,
                                        0.9F
@@ -288,7 +288,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                        x,
                                        y,
                                        z + 1.0,
-                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                        SoundSource.NEUTRAL,
                                        1.0F,
                                        0.9F,
@@ -405,7 +405,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                     _levelxxxxxxx.playSound(
                                        null,
                                        BlockPos.containing(x + 1.0, y, z),
-                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                        SoundSource.NEUTRAL,
                                        1.0F,
                                        1.0F
@@ -415,7 +415,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                        x + 1.0,
                                        y,
                                        z,
-                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                       (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                        SoundSource.NEUTRAL,
                                        1.0F,
                                        1.0F,
@@ -428,7 +428,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                  _levelxxxxxxxx.playSound(
                                     null,
                                     BlockPos.containing(x + 1.0, y, z),
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                     SoundSource.NEUTRAL,
                                     1.0F,
                                     0.9F
@@ -438,7 +438,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                     x + 1.0,
                                     y,
                                     z,
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                     SoundSource.NEUTRAL,
                                     1.0F,
                                     0.9F,
@@ -555,7 +555,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                  _levelxxxxxxxxxx.playSound(
                                     null,
                                     BlockPos.containing(x, y, z - 1.0),
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                     SoundSource.NEUTRAL,
                                     1.0F,
                                     1.0F
@@ -565,7 +565,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                     x,
                                     y,
                                     z - 1.0,
-                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                    (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                     SoundSource.NEUTRAL,
                                     1.0F,
                                     1.0F,
@@ -578,7 +578,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                               _levelxxxxxxxxxxx.playSound(
                                  null,
                                  BlockPos.containing(x, y, z - 1.0),
-                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                  SoundSource.NEUTRAL,
                                  1.0F,
                                  0.9F
@@ -588,7 +588,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                  x,
                                  y,
                                  z - 1.0,
-                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                  SoundSource.NEUTRAL,
                                  1.0F,
                                  0.9F,
@@ -705,7 +705,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                               _levelxxxxxxxxxxxxx.playSound(
                                  null,
                                  BlockPos.containing(x, y - 1.0, z),
-                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                  SoundSource.NEUTRAL,
                                  1.0F,
                                  1.0F
@@ -715,7 +715,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                                  x,
                                  y - 1.0,
                                  z,
-                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                                 (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                                  SoundSource.NEUTRAL,
                                  1.0F,
                                  1.0F,
@@ -728,7 +728,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                            _levelxxxxxxxxxxxxxx.playSound(
                               null,
                               BlockPos.containing(x, y - 1.0, z),
-                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                               SoundSource.NEUTRAL,
                               1.0F,
                               0.9F
@@ -738,7 +738,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                               x,
                               y - 1.0,
                               z,
-                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                               SoundSource.NEUTRAL,
                               1.0F,
                               0.9F,
@@ -853,7 +853,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                            _levelxxxxxxxxxxxxxxxx.playSound(
                               null,
                               BlockPos.containing(x, y + 1.0, z),
-                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                               SoundSource.NEUTRAL,
                               1.0F,
                               1.0F
@@ -863,7 +863,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                               x,
                               y + 1.0,
                               z,
-                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                              (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                               SoundSource.NEUTRAL,
                               1.0F,
                               1.0F,
@@ -876,7 +876,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                         _levelxxxxxxxxxxxxxxxxx.playSound(
                            null,
                            BlockPos.containing(x, y + 1.0, z),
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            0.9F
@@ -886,7 +886,7 @@ public class PilotFishBucketRightclickedOnBlockProcedure {
                            x,
                            y + 1.0,
                            z,
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.empty")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.empty")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            0.9F,

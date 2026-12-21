@@ -18,10 +18,10 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract;
 
 @EventBusSubscriber
 public class ParasiteCollectProcedure {
@@ -38,14 +38,14 @@ public class ParasiteCollectProcedure {
 
    private static void execute(@Nullable Event event, LevelAccessor world, Entity entity, Entity sourceentity) {
       if (entity != null && sourceentity != null) {
-         if (entity instanceof LivingEntity _livEnt0 && _livEnt0.hasEffect(DwurdySharksModMobEffects.PARASITE)) {
+         if (entity instanceof LivingEntity _livEnt0 && _livEnt0.hasEffect(DwurdySharksModMobEffects.PARASITE.get())) {
             if ((sourceentity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getItem() == Blocks.AIR.asItem()) {
                if (world instanceof Level _level) {
                   if (!_level.isClientSide()) {
                      _level.playSound(
                         null,
                         BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.exit")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.beehive.exit")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -55,7 +55,7 @@ public class ParasiteCollectProcedure {
                         entity.getX(),
                         entity.getY(),
                         entity.getZ(),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.exit")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.beehive.exit")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -69,11 +69,11 @@ public class ParasiteCollectProcedure {
                }
 
                if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-                  _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.DETACHED, 1, 0, true, false));
+                  _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.DETACHED.get(), 1, 0, true, false));
                }
 
                if (entity instanceof LivingEntity _entity) {
-                  _entity.removeEffect(DwurdySharksModMobEffects.PARASITE);
+                  _entity.removeEffect(DwurdySharksModMobEffects.PARASITE.get());
                }
 
                if (sourceentity instanceof LivingEntity _entity) {
@@ -92,7 +92,7 @@ public class ParasiteCollectProcedure {
                      _levelx.playSound(
                         null,
                         BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.exit")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.beehive.exit")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -102,7 +102,7 @@ public class ParasiteCollectProcedure {
                         entity.getX(),
                         entity.getY(),
                         entity.getZ(),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.exit")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.beehive.exit")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -116,11 +116,11 @@ public class ParasiteCollectProcedure {
                }
 
                if (entity instanceof LivingEntity _entityx && !_entityx.level().isClientSide()) {
-                  _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.DETACHED, 1, 0, true, false));
+                  _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.DETACHED.get(), 1, 0, true, false));
                }
 
                if (entity instanceof LivingEntity _entityx) {
-                  _entityx.removeEffect(DwurdySharksModMobEffects.PARASITE);
+                  _entityx.removeEffect(DwurdySharksModMobEffects.PARASITE.get());
                }
 
                if (sourceentity instanceof LivingEntity _entityx) {

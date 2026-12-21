@@ -8,7 +8,7 @@ import net.minecraft.world.level.biome.Biome;
 public final class DwurdySharksBiomeTags {
    public static final TagKey<Biome> SHARK_SPAWNING_OCEANS = TagKey.create(
       Registries.BIOME,
-      ResourceLocation.fromNamespaceAndPath("dwurdysharks", "shark_spawning_oceans")
+      new ResourceLocation("dwurdysharks", "shark_spawning_oceans")
    );
 
    private DwurdySharksBiomeTags() {

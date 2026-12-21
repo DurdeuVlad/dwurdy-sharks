@@ -36,8 +36,8 @@ public class AxodileOnEntityTickUpdateProcedure {
             && world.isEmptyBlock(BlockPos.containing(x, y + 1.0, z))
             && (
                !world.getBlockState(BlockPos.containing(x, y - 2.0, z)).canOcclude()
-                  || !world.getBlockState(BlockPos.containing(x, y - 2.0, z)).is(BlockTags.create(ResourceLocation.parse("minecraft:ice")))
-                  || !world.getBlockState(BlockPos.containing(x, y - 2.0, z)).is(BlockTags.create(ResourceLocation.parse("minecraft:glass")))
+                  || !world.getBlockState(BlockPos.containing(x, y - 2.0, z)).is(BlockTags.create(new ResourceLocation("minecraft:ice")))
+                  || !world.getBlockState(BlockPos.containing(x, y - 2.0, z)).is(BlockTags.create(new ResourceLocation("minecraft:glass")))
             )) {
             entity.setDeltaMovement(new Vec3(entity.getDeltaMovement().x(), 1.0, entity.getDeltaMovement().z()));
             if (entity instanceof AxodileEntity) {
@@ -49,7 +49,7 @@ public class AxodileOnEntityTickUpdateProcedure {
                   _level.playSound(
                      null,
                      BlockPos.containing(x, y, z),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.dolphin.jump")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.dolphin.jump")),
                      SoundSource.BLOCKS,
                      0.25F,
                      1.0F
@@ -59,7 +59,7 @@ public class AxodileOnEntityTickUpdateProcedure {
                      x,
                      y,
                      z,
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.dolphin.jump")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.dolphin.jump")),
                      SoundSource.BLOCKS,
                      0.25F,
                      1.0F,
@@ -75,7 +75,7 @@ public class AxodileOnEntityTickUpdateProcedure {
             world.setBlock(BlockPos.containing(x, y + 1.0, z), Blocks.WATER.defaultBlockState(), 3);
          }
 
-         if (world.getBlockState(BlockPos.containing(x, y + 1.0, z)).is(BlockTags.create(ResourceLocation.parse("minecraft:ice")))) {
+         if (world.getBlockState(BlockPos.containing(x, y + 1.0, z)).is(BlockTags.create(new ResourceLocation("minecraft:ice")))) {
             world.destroyBlock(BlockPos.containing(x, y + 1.0, z), false);
             entity.setDeltaMovement(new Vec3(0.0, 1.0, 0.0));
             DwurdySharksMod.queueServerWork(2, () -> entity.setDeltaMovement(new Vec3(0.0, 0.0, 0.0)));

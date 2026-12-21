@@ -11,7 +11,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.network.syncher.SynchedEntityData.Builder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -24,7 +23,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -41,18 +40,18 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraftforge.fluids.FluidType;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar;
+import software.bernie.geckolib.core.animation.AnimationController.State;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class KrillEntity extends PathfinderMob implements GeoEntity {
@@ -68,9 +67,10 @@ public class KrillEntity extends PathfinderMob implements GeoEntity {
 
    public KrillEntity(EntityType<KrillEntity> type, Level world) {
       super(type, world);
+      this.setMaxUpStep(0.6F);
       this.xpReward = 1;
       this.setNoAi(false);
-      this.setPathfindingMalus(PathType.WATER, 0.0F);
+      this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
       this.moveControl = new MoveControl(this) {
          public void tick() {
             if (KrillEntity.this.isInWater()) {
@@ -106,11 +106,11 @@ public class KrillEntity extends PathfinderMob implements GeoEntity {
       };
    }
 
-   protected void defineSynchedData(Builder builder) {
-      super.defineSynchedData(builder);
-      builder.define(SHOOT, false);
-      builder.define(ANIMATION, "undefined");
-      builder.define(TEXTURE, "krill");
+   protected void defineSynchedData() {
+      super.defineSynchedData();
+      this.entityData.define(SHOOT, false);
+      this.entityData.define(ANIMATION, "undefined");
+      this.entityData.define(TEXTURE, "krill");
    }
 
    public void setTexture(String texture) {
@@ -136,21 +136,21 @@ public class KrillEntity extends PathfinderMob implements GeoEntity {
       this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
    }
 
-   protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource source, boolean recentlyHitIn) {
-      super.dropCustomDeathLoot(serverLevel, source, recentlyHitIn);
+   protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHitIn) {
+      super.dropCustomDeathLoot(source, looting, recentlyHitIn);
       this.spawnAtLocation(new ItemStack((ItemLike)DwurdySharksModItems.KRILL_ITEM.get()));
    }
 
    public SoundEvent getAmbientSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.ambient"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.tropical_fish.ambient"));
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.hurt"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.tropical_fish.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.death"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.tropical_fish.death"));
    }
 
    public void addAdditionalSaveData(CompoundTag compound) {
@@ -171,8 +171,8 @@ public class KrillEntity extends PathfinderMob implements GeoEntity {
       StopRidingBoatProcedure.execute(this);
    }
 
-   public EntityDimensions getDefaultDimensions(Pose pose) {
-      return super.getDefaultDimensions(pose).scale(0.6F);
+   public EntityDimensions getDimensions(Pose pose) {
+      return super.getDimensions(pose).scale(0.6F);
    }
 
    public boolean canDrownInFluidType(FluidType type) {
@@ -202,14 +202,14 @@ public class KrillEntity extends PathfinderMob implements GeoEntity {
       this.updateSwingTime();
    }
 
-   public static void init(RegisterSpawnPlacementsEvent event) {
+   public static void init(SpawnPlacementRegisterEvent event) {
       event.register(
          (EntityType)DwurdySharksModEntities.KRILL.get(),
-         SpawnPlacementTypes.IN_WATER,
+         SpawnPlacements.Type.IN_WATER,
          Types.MOTION_BLOCKING_NO_LEAVES,
          (entityType, world, reason, pos, random) -> world.getBlockState(pos).is(Blocks.WATER) && world.getBlockState(pos.above()).is(Blocks.WATER)
             && (!DwurdySharksConfig.OCEAN_ONLY.get() || world.getBiome(pos).is(DwurdySharksBiomeTags.SHARK_SPAWNING_OCEANS)),
-         net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE
+         SpawnPlacementRegisterEvent.Operation.REPLACE
       );
    }
 
@@ -220,8 +220,7 @@ public class KrillEntity extends PathfinderMob implements GeoEntity {
       builder = builder.add(Attributes.ARMOR, 0.0);
       builder = builder.add(Attributes.ATTACK_DAMAGE, 0.0);
       builder = builder.add(Attributes.FOLLOW_RANGE, 16.0);
-      builder = builder.add(Attributes.STEP_HEIGHT, 0.6);
-      return builder.add(NeoForgeMod.SWIM_SPEED, 0.8);
+      return builder.add(ForgeMod.SWIM_SPEED.get(), 0.8);
    }
 
    private PlayState movementPredicate(AnimationState event) {
@@ -263,7 +262,7 @@ public class KrillEntity extends PathfinderMob implements GeoEntity {
       this.deathTime++;
       if (this.deathTime == 20) {
          this.remove(RemovalReason.KILLED);
-         this.dropExperience(this);
+         this.dropExperience();
       }
    }
 

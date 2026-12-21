@@ -10,12 +10,12 @@ public class BleedingMobEffect extends MobEffect {
       super(MobEffectCategory.HARMFUL, -10092544);
    }
 
-   public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+   public boolean isDurationEffectTick(int duration, int amplifier) {
       return true;
    }
 
-   public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+   public void applyEffectTick(LivingEntity entity, int amplifier) {
       BleedingOnEffectActiveTickProcedure.execute(entity.level(), entity.getX(), entity.getY(), entity.getZ(), entity);
-      return super.applyEffectTick(entity, amplifier);
+      super.applyEffectTick(entity, amplifier);
    }
 }

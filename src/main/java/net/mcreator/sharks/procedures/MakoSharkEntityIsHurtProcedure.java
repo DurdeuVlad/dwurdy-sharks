@@ -8,15 +8,15 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.LevelAccessor;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 
 @EventBusSubscriber
 public class MakoSharkEntityIsHurtProcedure {
    @SubscribeEvent
-   public static void onEntityAttacked(LivingIncomingDamageEvent event) {
+   public static void onEntityAttacked(LivingAttackEvent event) {
       if (event.getEntity() != null) {
          execute(event, event.getEntity().level(), event.getEntity());
       }
@@ -34,7 +34,7 @@ public class MakoSharkEntityIsHurtProcedure {
             }
 
             if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY, 600, 2, true, false));
+               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY.get(), 600, 2, true, false));
             }
 
             DwurdySharksMod.queueServerWork(600, () -> {

@@ -23,7 +23,7 @@ public class MaelstromBowRightclickedProcedure {
                _level.playSound(
                   null,
                   BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.ambient.short")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.conduit.ambient.short")),
                   SoundSource.NEUTRAL,
                   2.0F,
                   1.0F
@@ -33,7 +33,7 @@ public class MaelstromBowRightclickedProcedure {
                   entity.getX(),
                   entity.getY(),
                   entity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.ambient.short")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.conduit.ambient.short")),
                   SoundSource.NEUTRAL,
                   2.0F,
                   1.0F,

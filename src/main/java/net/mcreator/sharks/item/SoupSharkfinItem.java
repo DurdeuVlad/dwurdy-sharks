@@ -15,7 +15,7 @@ import net.minecraft.world.level.Level;
 
 public class SoupSharkfinItem extends Item {
    public SoupSharkfinItem() {
-      super(new Properties().stacksTo(1).rarity(Rarity.RARE).food(new Builder().nutrition(3).saturationModifier(2.5F).build()));
+      super(new Properties().stacksTo(1).rarity(Rarity.RARE).food(new Builder().nutrition(3).saturationMod(2.5F).build()));
    }
 
    public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {

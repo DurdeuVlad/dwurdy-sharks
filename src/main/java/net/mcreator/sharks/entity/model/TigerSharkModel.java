@@ -6,14 +6,14 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class TigerSharkModel extends GeoModel<TigerSharkEntity> {
    public ResourceLocation getAnimationResource(TigerSharkEntity entity) {
-      return ResourceLocation.parse("dwurdysharks:animations/tiger_shark.animation.json");
+      return new ResourceLocation("dwurdysharks:animations/tiger_shark.animation.json");
    }
 
    public ResourceLocation getModelResource(TigerSharkEntity entity) {
-      return ResourceLocation.parse("dwurdysharks:geo/tiger_shark.geo.json");
+      return new ResourceLocation("dwurdysharks:geo/tiger_shark.geo.json");
    }
 
    public ResourceLocation getTextureResource(TigerSharkEntity entity) {
-      return ResourceLocation.parse("dwurdysharks:textures/entities/" + entity.getTexture() + ".png");
+      return new ResourceLocation("dwurdysharks:textures/entities/" + entity.getTexture() + ".png");
    }
 }

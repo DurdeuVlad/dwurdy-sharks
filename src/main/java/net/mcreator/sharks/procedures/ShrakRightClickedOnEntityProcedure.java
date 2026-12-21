@@ -5,7 +5,7 @@ import net.mcreator.sharks.DwurdySharksMod;
 import net.mcreator.sharks.entity.ShrakEntity;
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -26,10 +26,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract;
 
 @EventBusSubscriber
 public class ShrakRightClickedOnEntityProcedure {
@@ -72,7 +72,7 @@ public class ShrakRightClickedOnEntityProcedure {
                         _level.playSound(
                            null,
                            BlockPos.containing(x, y, z),
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F
@@ -82,7 +82,7 @@ public class ShrakRightClickedOnEntityProcedure {
                            x,
                            y,
                            z,
-                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite")),
+                           (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite")),
                            SoundSource.NEUTRAL,
                            1.0F,
                            1.0F,
@@ -92,7 +92,7 @@ public class ShrakRightClickedOnEntityProcedure {
                   }
 
                   if (sourceentity instanceof ServerPlayer _player) {
-                     AdvancementHolder _adv = _player.server.getAdvancements().get(ResourceLocation.parse("dwurdysharks:shark_aid"));
+                     Advancement _adv = _player.server.getAdvancements().getAdvancement(new ResourceLocation("dwurdysharks:shark_aid"));
                      if (_adv != null) {
                         AdvancementProgress _ap = _player.getAdvancements().getOrStartProgress(_adv);
                         if (!_ap.isDone()) {
@@ -104,7 +104,7 @@ public class ShrakRightClickedOnEntityProcedure {
                   }
 
                   if (sourceentity instanceof LivingEntity _entityx && !_entityx.level().isClientSide()) {
-                     _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.JAWS, 6000, 0));
+                     _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.JAWS.get(), 6000, 0));
                   }
 
                   if (entity instanceof LivingEntity _entityx && !_entityx.level().isClientSide()) {
@@ -143,7 +143,7 @@ public class ShrakRightClickedOnEntityProcedure {
                      _levelx.playSound(
                         null,
                         BlockPos.containing(x, y, z),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -153,7 +153,7 @@ public class ShrakRightClickedOnEntityProcedure {
                         x,
                         y,
                         z,
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -163,7 +163,7 @@ public class ShrakRightClickedOnEntityProcedure {
                }
 
                if (sourceentity instanceof ServerPlayer _playerx) {
-                  AdvancementHolder _adv = _playerx.server.getAdvancements().get(ResourceLocation.parse("dwurdysharks:shark_aid"));
+                  Advancement _adv = _playerx.server.getAdvancements().getAdvancement(new ResourceLocation("dwurdysharks:shark_aid"));
                   if (_adv != null) {
                      AdvancementProgress _ap = _playerx.getAdvancements().getOrStartProgress(_adv);
                      if (!_ap.isDone()) {
@@ -175,7 +175,7 @@ public class ShrakRightClickedOnEntityProcedure {
                }
 
                if (sourceentity instanceof LivingEntity _entityxx && !_entityxx.level().isClientSide()) {
-                  _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.JAWS, 6000, 0));
+                  _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.JAWS.get(), 6000, 0));
                }
 
                if (entity instanceof LivingEntity _entityxx && !_entityxx.level().isClientSide()) {

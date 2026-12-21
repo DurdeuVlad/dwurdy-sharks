@@ -15,10 +15,10 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.EntityInteract;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent.EntityInteract;
 
 @EventBusSubscriber
 public class SuckerRightClickedOnEntityProcedure {
@@ -37,7 +37,7 @@ public class SuckerRightClickedOnEntityProcedure {
       if (entity != null && sourceentity != null) {
          if ((sourceentity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getItem() == DwurdySharksModItems.SUCKER.get()
             && entity instanceof LivingEntity _livEnt2
-            && _livEnt2.hasEffect(DwurdySharksModMobEffects.BLEEDING)) {
+            && _livEnt2.hasEffect(DwurdySharksModMobEffects.BLEEDING.get())) {
             if (sourceentity instanceof LivingEntity _entity) {
                _entity.swing(InteractionHand.MAIN_HAND, true);
             }
@@ -53,7 +53,7 @@ public class SuckerRightClickedOnEntityProcedure {
                   _level.playSound(
                      null,
                      BlockPos.containing(x, y, z),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.puffer_fish.flop")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.puffer_fish.flop")),
                      SoundSource.NEUTRAL,
                      1.0F,
                      1.0F
@@ -63,7 +63,7 @@ public class SuckerRightClickedOnEntityProcedure {
                      x,
                      y,
                      z,
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.puffer_fish.flop")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.puffer_fish.flop")),
                      SoundSource.NEUTRAL,
                      1.0F,
                      1.0F,
@@ -73,11 +73,11 @@ public class SuckerRightClickedOnEntityProcedure {
             }
 
             if (entity instanceof LivingEntity _entity) {
-               _entity.removeEffect(DwurdySharksModMobEffects.BLEEDING);
+               _entity.removeEffect(DwurdySharksModMobEffects.BLEEDING.get());
             }
          } else if ((sourceentity instanceof LivingEntity _livEnt ? _livEnt.getOffhandItem() : ItemStack.EMPTY).getItem() == DwurdySharksModItems.SUCKER.get()
             && entity instanceof LivingEntity _livEnt10
-            && _livEnt10.hasEffect(DwurdySharksModMobEffects.BLEEDING)) {
+            && _livEnt10.hasEffect(DwurdySharksModMobEffects.BLEEDING.get())) {
             if (sourceentity instanceof LivingEntity _entity) {
                _entity.swing(InteractionHand.OFF_HAND, true);
             }
@@ -93,7 +93,7 @@ public class SuckerRightClickedOnEntityProcedure {
                   _levelx.playSound(
                      null,
                      BlockPos.containing(x, y, z),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.puffer_fish.flop")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.puffer_fish.flop")),
                      SoundSource.NEUTRAL,
                      1.0F,
                      1.0F
@@ -103,7 +103,7 @@ public class SuckerRightClickedOnEntityProcedure {
                      x,
                      y,
                      z,
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.puffer_fish.flop")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.puffer_fish.flop")),
                      SoundSource.NEUTRAL,
                      1.0F,
                      1.0F,
@@ -113,7 +113,7 @@ public class SuckerRightClickedOnEntityProcedure {
             }
 
             if (entity instanceof LivingEntity _entity) {
-               _entity.removeEffect(DwurdySharksModMobEffects.BLEEDING);
+               _entity.removeEffect(DwurdySharksModMobEffects.BLEEDING.get());
             }
          }
       }

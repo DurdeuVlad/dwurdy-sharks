@@ -3,32 +3,23 @@ package net.mcreator.sharks.client;
 import java.util.List;
 import net.mcreator.sharks.DwurdySharksMod;
 import net.minecraft.ChatFormatting;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.item.alchemy.PotionContents;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.GatherEffectScreenTooltipsEvent;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraft.world.item.alchemy.PotionUtils;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 
 @EventBusSubscriber(modid = DwurdySharksMod.MODID, value = Dist.CLIENT)
 public class EffectDescriptionTooltipHandler {
    @SubscribeEvent
-   public static void onGatherEffectTooltips(GatherEffectScreenTooltipsEvent event) {
-      addDescription(event.getEffectInstance(), event.getTooltip());
-   }
-
-   @SubscribeEvent
    public static void onItemTooltip(ItemTooltipEvent event) {
-      PotionContents contents = event.getItemStack().get(DataComponents.POTION_CONTENTS);
-      if (contents == null) {
-         return;
-      }
-
-      for (MobEffectInstance instance : contents.getAllEffects()) {
+      // 1.20.1 has no effect-screen tooltip event (NeoForge's GatherEffectScreenTooltipsEvent),
+      // so the description is shown on potion item tooltips only.
+      for (MobEffectInstance instance : PotionUtils.getMobEffects(event.getItemStack())) {
          addDescription(instance, event.getToolTip());
       }
    }

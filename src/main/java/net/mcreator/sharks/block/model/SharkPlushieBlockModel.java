@@ -6,14 +6,14 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class SharkPlushieBlockModel extends GeoModel<SharkPlushieTileEntity> {
    public ResourceLocation getAnimationResource(SharkPlushieTileEntity animatable) {
-      return ResourceLocation.parse("dwurdysharks:animations/blahaj.animation.json");
+      return new ResourceLocation("dwurdysharks:animations/blahaj.animation.json");
    }
 
    public ResourceLocation getModelResource(SharkPlushieTileEntity animatable) {
-      return ResourceLocation.parse("dwurdysharks:geo/blahaj.geo.json");
+      return new ResourceLocation("dwurdysharks:geo/blahaj.geo.json");
    }
 
    public ResourceLocation getTextureResource(SharkPlushieTileEntity animatable) {
-      return ResourceLocation.parse("dwurdysharks:textures/block/blahaj.png");
+      return new ResourceLocation("dwurdysharks:textures/block/blahaj.png");
    }
 }

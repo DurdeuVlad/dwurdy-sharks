@@ -1,49 +1,42 @@
 package net.mcreator.sharks.potion;
 
-import java.util.Set;
-import net.mcreator.sharks.init.DwurdySharksModMobEffects;
+import java.util.function.Consumer;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
-import net.neoforged.neoforge.client.extensions.common.IClientMobEffectExtensions;
-import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.common.EffectCure;
+import net.minecraftforge.client.extensions.common.IClientMobEffectExtensions;
 
-@EventBusSubscriber(
-   bus = Bus.MOD
-)
 public class FertilizedMobEffect extends MobEffect {
    public FertilizedMobEffect() {
       super(MobEffectCategory.NEUTRAL, -6924638);
    }
 
-   public void fillEffectCures(Set<EffectCure> cures, MobEffectInstance effectInstance) {
+   public List<ItemStack> getCurativeItems() {
+      // Not curable by milk, matching the empty fillEffectCures on 1.21.1.
+      return new ArrayList<>();
    }
 
-   @SubscribeEvent
-   public static void registerMobEffectExtensions(RegisterClientExtensionsEvent event) {
-      event.registerMobEffect(
-         new IClientMobEffectExtensions() {
-            public boolean isVisibleInInventory(MobEffectInstance effect) {
-               return false;
-            }
+   @Override
+   public void initializeClient(Consumer<IClientMobEffectExtensions> consumer) {
+      consumer.accept(new IClientMobEffectExtensions() {
+         public boolean isVisibleInInventory(MobEffectInstance effect) {
+            return false;
+         }
 
-            public boolean renderInventoryText(
-               MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphics guiGraphics, int x, int y, int blitOffset
-            ) {
-               return false;
-            }
+         public boolean renderInventoryText(
+            MobEffectInstance instance, EffectRenderingInventoryScreen<?> screen, GuiGraphics guiGraphics, int x, int y, int blitOffset
+         ) {
+            return false;
+         }
 
-            public boolean isVisibleInGui(MobEffectInstance effect) {
-               return false;
-            }
-         },
-         new MobEffect[]{(MobEffect)DwurdySharksModMobEffects.FERTILIZED.get()}
-      );
+         public boolean isVisibleInGui(MobEffectInstance effect) {
+            return false;
+         }
+      });
    }
 }

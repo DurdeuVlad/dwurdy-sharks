@@ -14,10 +14,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.RightClickItem;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.player.PlayerInteractEvent.RightClickItem;
 
 @EventBusSubscriber
 public class SqueakProcedure {
@@ -42,7 +42,7 @@ public class SqueakProcedure {
                      _level.playSound(
                         null,
                         BlockPos.containing(x, y, z),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:squeak")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:squeak")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -52,7 +52,7 @@ public class SqueakProcedure {
                         x,
                         y,
                         z,
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:squeak")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:squeak")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -67,7 +67,7 @@ public class SqueakProcedure {
                   _levelx.playSound(
                      null,
                      BlockPos.containing(x, y, z),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:squeak")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:squeak")),
                      SoundSource.NEUTRAL,
                      1.0F,
                      1.0F
@@ -77,7 +77,7 @@ public class SqueakProcedure {
                      x,
                      y,
                      z,
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:squeak")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("dwurdysharks:squeak")),
                      SoundSource.NEUTRAL,
                      1.0F,
                      1.0F,

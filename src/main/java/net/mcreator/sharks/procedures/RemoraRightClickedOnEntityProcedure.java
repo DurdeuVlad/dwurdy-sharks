@@ -2,10 +2,9 @@ package net.mcreator.sharks.procedures;
 
 import net.mcreator.sharks.entity.RemoraEntity;
 import net.mcreator.sharks.init.DwurdySharksModItems;
-import net.minecraft.advancements.AdvancementHolder;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -18,7 +17,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -63,28 +61,20 @@ public class RemoraRightClickedOnEntityProcedure {
                }
 
                (sourceentity instanceof LivingEntity _livEntx ? _livEntx.getMainHandItem() : ItemStack.EMPTY)
-                  .set(DataComponents.CUSTOM_NAME, Component.literal(entity.getDisplayName().getString()));
+                  .setHoverName(Component.literal(entity.getDisplayName().getString()));
                String _tagName = "health";
                double _tagValue;
                double var76 = _tagValue = entity instanceof LivingEntity _livEntxx ? _livEntxx.getHealth() : -1.0;
-               CustomData.update(
-                  DataComponents.CUSTOM_DATA,
-                  sourceentity instanceof LivingEntity _livEntxxx ? _livEntxxx.getMainHandItem() : ItemStack.EMPTY,
-                  tag -> tag.putDouble("health", _tagValue)
-               );
+               (sourceentity instanceof LivingEntity _livEntxxx ? _livEntxxx.getMainHandItem() : ItemStack.EMPTY).getOrCreateTag().putDouble("health", _tagValue);
                _tagName = "nametag";
                String _tagValuex = entity.getDisplayName().getString();
-               CustomData.update(
-                  DataComponents.CUSTOM_DATA,
-                  sourceentity instanceof LivingEntity _livEntxxxx ? _livEntxxxx.getMainHandItem() : ItemStack.EMPTY,
-                  tag -> tag.putString("nametag", _tagValuex)
-               );
+               (sourceentity instanceof LivingEntity _livEntxxxx ? _livEntxxxx.getMainHandItem() : ItemStack.EMPTY).getOrCreateTag().putString("nametag", _tagValuex);
                if (world instanceof Level _level) {
                   if (!_level.isClientSide()) {
                      _level.playSound(
                         null,
                         BlockPos.containing(x, y, z),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.fill_fish")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.fill_fish")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -94,7 +84,7 @@ public class RemoraRightClickedOnEntityProcedure {
                         x,
                         y,
                         z,
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.fill_fish")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.fill_fish")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -108,7 +98,7 @@ public class RemoraRightClickedOnEntityProcedure {
                }
 
                if (sourceentity instanceof ServerPlayer _player) {
-                  AdvancementHolder _adv = _player.server.getAdvancements().get(ResourceLocation.parse("minecraft:husbandry/tactical_fishing"));
+                  Advancement _adv = _player.server.getAdvancements().getAdvancement(new ResourceLocation("minecraft:husbandry/tactical_fishing"));
                   if (_adv != null) {
                      AdvancementProgress _ap = _player.getAdvancements().getOrStartProgress(_adv);
                      if (!_ap.isDone()) {
@@ -133,28 +123,20 @@ public class RemoraRightClickedOnEntityProcedure {
                }
 
                (sourceentity instanceof LivingEntity _livEntxxxxx ? _livEntxxxxx.getOffhandItem() : ItemStack.EMPTY)
-                  .set(DataComponents.CUSTOM_NAME, Component.literal(entity.getDisplayName().getString()));
+                  .setHoverName(Component.literal(entity.getDisplayName().getString()));
                String _tagNamex = "health";
                double _tagValuexx;
                double var79 = _tagValuexx = entity instanceof LivingEntity _livEntxxxxxx ? _livEntxxxxxx.getHealth() : -1.0;
-               CustomData.update(
-                  DataComponents.CUSTOM_DATA,
-                  sourceentity instanceof LivingEntity _livEntxxxxxxx ? _livEntxxxxxxx.getOffhandItem() : ItemStack.EMPTY,
-                  tag -> tag.putDouble("health", _tagValuexx)
-               );
+               (sourceentity instanceof LivingEntity _livEntxxxxxxx ? _livEntxxxxxxx.getOffhandItem() : ItemStack.EMPTY).getOrCreateTag().putDouble("health", _tagValuexx);
                _tagNamex = "nametag";
                String _tagValuexxx = entity.getDisplayName().getString();
-               CustomData.update(
-                  DataComponents.CUSTOM_DATA,
-                  sourceentity instanceof LivingEntity _livEntxxxxxxxx ? _livEntxxxxxxxx.getOffhandItem() : ItemStack.EMPTY,
-                  tag -> tag.putString("nametag", _tagValuexxx)
-               );
+               (sourceentity instanceof LivingEntity _livEntxxxxxxxx ? _livEntxxxxxxxx.getOffhandItem() : ItemStack.EMPTY).getOrCreateTag().putString("nametag", _tagValuexxx);
                if (world instanceof Level _levelx) {
                   if (!_levelx.isClientSide()) {
                      _levelx.playSound(
                         null,
                         BlockPos.containing(x, y, z),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.fill_fish")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.fill_fish")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -164,7 +146,7 @@ public class RemoraRightClickedOnEntityProcedure {
                         x,
                         y,
                         z,
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.bucket.fill_fish")),
+                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.bucket.fill_fish")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -178,7 +160,7 @@ public class RemoraRightClickedOnEntityProcedure {
                }
 
                if (sourceentity instanceof ServerPlayer _playerx) {
-                  AdvancementHolder _adv = _playerx.server.getAdvancements().get(ResourceLocation.parse("minecraft:husbandry/tactical_fishing"));
+                  Advancement _adv = _playerx.server.getAdvancements().getAdvancement(new ResourceLocation("minecraft:husbandry/tactical_fishing"));
                   if (_adv != null) {
                      AdvancementProgress _ap = _playerx.getAdvancements().getOrStartProgress(_adv);
                      if (!_ap.isDone()) {

@@ -17,16 +17,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingChangeTargetEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingChangeTargetEvent;
 
 @EventBusSubscriber
 public class ThalassogerAnimProcedure {
    @SubscribeEvent
    public static void onEntitySetsAttackTarget(LivingChangeTargetEvent event) {
-      execute(event, event.getEntity().level(), event.getOriginalAboutToBeSetTarget(), event.getEntity());
+      execute(event, event.getEntity().level(), event.getOriginalTarget(), event.getEntity());
    }
 
    public static void execute(LevelAccessor world, Entity entity, Entity sourceentity) {
@@ -66,7 +66,7 @@ public class ThalassogerAnimProcedure {
                   _level.playSound(
                      null,
                      BlockPos.containing(sourceentity.getX(), sourceentity.getY(), sourceentity.getZ()),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.ambient.short")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.conduit.ambient.short")),
                      SoundSource.NEUTRAL,
                      2.0F,
                      1.0F
@@ -76,7 +76,7 @@ public class ThalassogerAnimProcedure {
                      sourceentity.getX(),
                      sourceentity.getY(),
                      sourceentity.getZ(),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.ambient.short")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.conduit.ambient.short")),
                      SoundSource.NEUTRAL,
                      2.0F,
                      1.0F,

@@ -19,7 +19,7 @@ public class PreyOnEffectActiveTickProcedure {
       if (entity != null) {
          if ((!(entity instanceof BullSharkEntity) || !(entity instanceof MegalodonEntity) || !(entity instanceof WhitetipSharkEntity))
             && entity instanceof LivingEntity _livEnt3
-            && _livEnt3.hasEffect(DwurdySharksModMobEffects.PREY)
+            && _livEnt3.hasEffect(DwurdySharksModMobEffects.PREY.get())
             && !(entity instanceof Player _plr && _plr.getAbilities().instabuild)) {
             Vec3 _center = new Vec3(x, y, z);
 

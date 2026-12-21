@@ -6,12 +6,12 @@ import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+import net.minecraftforge.registries.DeferredRegister;
 
 public class DwurdySharksModTabs {
    public static final DeferredRegister<CreativeModeTab> REGISTRY = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "dwurdysharks");
-   public static final DeferredHolder<CreativeModeTab, CreativeModeTab> DWURDY_SHARKS = REGISTRY.register(
+   public static final RegistryObject<CreativeModeTab> DWURDY_SHARKS = REGISTRY.register(
       "dwurdy_sharks",
       () -> CreativeModeTab.builder()
          .title(Component.translatable("item_group.dwurdysharks.dwurdy_sharks"))

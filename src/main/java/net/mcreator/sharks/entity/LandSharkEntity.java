@@ -17,7 +17,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.network.syncher.SynchedEntityData.Builder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -62,16 +61,16 @@ import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
+import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar;
+import software.bernie.geckolib.core.animation.AnimationController.State;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class LandSharkEntity extends TamableAnimal implements GeoEntity {
@@ -90,18 +89,19 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
 
    public LandSharkEntity(EntityType<LandSharkEntity> type, Level world) {
       super(type, world);
+      this.setMaxUpStep(0.6F);
       this.xpReward = 5;
       this.setNoAi(false);
          }
 
-   protected void defineSynchedData(Builder builder) {
-      super.defineSynchedData(builder);
-      builder.define(SHOOT, false);
-      builder.define(ANIMATION, "undefined");
-      builder.define(TEXTURE, "land_shark");
-      builder.define(DATA_Sitting, false);
-      builder.define(DATA_Tamed, false);
-      builder.define(DATA_InWater, false);
+   protected void defineSynchedData() {
+      super.defineSynchedData();
+      this.entityData.define(SHOOT, false);
+      this.entityData.define(ANIMATION, "undefined");
+      this.entityData.define(TEXTURE, "land_shark");
+      this.entityData.define(DATA_Sitting, false);
+      this.entityData.define(DATA_Tamed, false);
+      this.entityData.define(DATA_InWater, false);
    }
 
    public void setTexture(String texture) {
@@ -171,7 +171,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
             return super.canContinueToUse() && IfTamedProcedure.execute(entity);
          }
       });
-      this.goalSelector.addGoal(4, new FollowOwnerGoal(this, 1.0, 16.0F, 2.0F) {
+      this.goalSelector.addGoal(4, new FollowOwnerGoal(this, 1.0, 16.0F, 2.0F, false) {
          public boolean canUse() {
             double x = LandSharkEntity.this.getX();
             double y = LandSharkEntity.this.getY();
@@ -232,10 +232,8 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
          .addGoal(
             7,
             new MeleeAttackGoal(this, 1.0, false) {
-               protected boolean canPerformAttack(LivingEntity entity) {
-                  return this.isTimeToAttack()
-                     && this.mob.distanceToSqr(entity) < this.mob.getBbWidth() * this.mob.getBbWidth() + entity.getBbWidth()
-                     && this.mob.getSensing().hasLineOfSight(entity);
+               protected double getAttackReachSqr(LivingEntity entity) {
+                  return this.mob.getBbWidth() * this.mob.getBbWidth() + entity.getBbWidth();
                }
             }
          );
@@ -475,15 +473,15 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
    }
 
    public void playStepSound(BlockPos pos, BlockState blockIn) {
-      this.playSound((SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.wolf.step")), 0.15F, 1.0F);
+      this.playSound((SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.wolf.step")), 0.15F, 1.0F);
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.armadillo.hurt"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.armadillo.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.armadillo.death"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.armadillo.death"));
    }
 
    public boolean hurt(DamageSource source, float amount) {
@@ -492,8 +490,8 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
       return source.is(DamageTypes.DROWN) ? false : super.hurt(source, amount);
    }
 
-   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata) {
-      SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata);
+   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata, @Nullable CompoundTag tag) {
+      SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata, tag);
       LandSharkOnInitialEntitySpawnProcedure.execute();
       return retval;
    }
@@ -540,7 +538,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
             if (this.isFood(itemstack) && this.getHealth() < this.getMaxHealth()) {
                this.usePlayerItem(sourceentity, hand, itemstack);
                FoodProperties foodproperties = itemstack.getFoodProperties(this);
-               float nutrition = foodproperties != null ? foodproperties.nutrition() : 1.0F;
+               float nutrition = foodproperties != null ? foodproperties.getNutrition() : 1.0F;
                this.heal(nutrition);
                retval = InteractionResult.sidedSuccess(this.level().isClientSide());
             } else if (this.isFood(itemstack) && this.getHealth() < this.getMaxHealth()) {
@@ -553,7 +551,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
          }
       } else if (this.isFood(itemstack)) {
          this.usePlayerItem(sourceentity, hand, itemstack);
-         if (this.random.nextInt(3) == 0 && !EventHooks.onAnimalTame(this, sourceentity)) {
+         if (this.random.nextInt(3) == 0 && !ForgeEventFactory.onAnimalTame(this, sourceentity)) {
             this.tame(sourceentity);
             this.level().broadcastEntityEvent(this, (byte)7);
          } else {
@@ -579,13 +577,13 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
       SharkBleedProcedure.execute(this.level(), this);
    }
 
-   public EntityDimensions getDefaultDimensions(Pose pose) {
-      return super.getDefaultDimensions(pose).scale(1.0F);
+   public EntityDimensions getDimensions(Pose pose) {
+      return super.getDimensions(pose).scale(1.0F);
    }
 
    public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageable) {
       LandSharkEntity retval = (LandSharkEntity)((EntityType)DwurdySharksModEntities.LAND_SHARK.get()).create(serverWorld);
-      retval.finalizeSpawn(serverWorld, serverWorld.getCurrentDifficultyAt(retval.blockPosition()), MobSpawnType.BREEDING, null);
+      retval.finalizeSpawn(serverWorld, serverWorld.getCurrentDifficultyAt(retval.blockPosition()), MobSpawnType.BREEDING, null, null);
       return retval;
    }
 
@@ -598,7 +596,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
       this.updateSwingTime();
    }
 
-   public static void init(RegisterSpawnPlacementsEvent event) {
+   public static void init(SpawnPlacementRegisterEvent event) {
    }
 
    public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {
@@ -608,7 +606,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
       builder = builder.add(Attributes.ARMOR, 0.0);
       builder = builder.add(Attributes.ATTACK_DAMAGE, 10.0);
       builder = builder.add(Attributes.FOLLOW_RANGE, 32.0);
-      return builder.add(Attributes.STEP_HEIGHT, 0.6);
+      return builder;
    }
 
    private PlayState movementPredicate(AnimationState event) {
@@ -673,7 +671,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
       this.deathTime++;
       if (this.deathTime == 20) {
          this.remove(RemovalReason.KILLED);
-         this.dropExperience(this);
+         this.dropExperience();
       }
    }
 

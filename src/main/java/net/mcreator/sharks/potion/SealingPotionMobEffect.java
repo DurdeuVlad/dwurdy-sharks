@@ -10,12 +10,12 @@ public class SealingPotionMobEffect extends MobEffect {
       super(MobEffectCategory.BENEFICIAL, -3230104);
    }
 
-   public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+   public boolean isDurationEffectTick(int duration, int amplifier) {
       return true;
    }
 
-   public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+   public void applyEffectTick(LivingEntity entity, int amplifier) {
       SealingPotionOnEffectActiveTickProcedure.execute(entity);
-      return super.applyEffectTick(entity, amplifier);
+      super.applyEffectTick(entity, amplifier);
    }
 }

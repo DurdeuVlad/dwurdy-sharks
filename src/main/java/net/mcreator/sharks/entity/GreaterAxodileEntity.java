@@ -16,7 +16,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.network.syncher.SynchedEntityData.Builder;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -31,7 +30,7 @@ import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.Entity.RemovalReason;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.MoveControl;
@@ -51,18 +50,18 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import net.neoforged.neoforge.fluids.FluidType;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
+import net.minecraftforge.common.ForgeMod;
+import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
+import net.minecraftforge.fluids.FluidType;
 import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar;
+import software.bernie.geckolib.core.animation.AnimationController.State;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class GreaterAxodileEntity extends PathfinderMob implements GeoEntity {
@@ -78,9 +77,10 @@ public class GreaterAxodileEntity extends PathfinderMob implements GeoEntity {
 
    public GreaterAxodileEntity(EntityType<GreaterAxodileEntity> type, Level world) {
       super(type, world);
+      this.setMaxUpStep(1.6F);
       this.xpReward = 10;
       this.setNoAi(false);
-            this.setPathfindingMalus(PathType.WATER, 0.0F);
+            this.setPathfindingMalus(BlockPathTypes.WATER, 0.0F);
       this.moveControl = new MoveControl(this) {
          public void tick() {
             if (GreaterAxodileEntity.this.isInWater()) {
@@ -116,11 +116,11 @@ public class GreaterAxodileEntity extends PathfinderMob implements GeoEntity {
       };
    }
 
-   protected void defineSynchedData(Builder builder) {
-      super.defineSynchedData(builder);
-      builder.define(SHOOT, false);
-      builder.define(ANIMATION, "undefined");
-      builder.define(TEXTURE, "greateraxodile");
+   protected void defineSynchedData() {
+      super.defineSynchedData();
+      this.entityData.define(SHOOT, false);
+      this.entityData.define(ANIMATION, "undefined");
+      this.entityData.define(TEXTURE, "greateraxodile");
    }
 
    public void setTexture(String texture) {
@@ -138,8 +138,8 @@ public class GreaterAxodileEntity extends PathfinderMob implements GeoEntity {
    protected void registerGoals() {
       super.registerGoals();
       this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.5, false) {
-         protected boolean canPerformAttack(LivingEntity entity) {
-            return this.isTimeToAttack() && this.mob.distanceToSqr(entity) < 18.0625 && this.mob.getSensing().hasLineOfSight(entity);
+         protected double getAttackReachSqr(LivingEntity entity) {
+            return 18.0625;
          }
       });
       this.targetSelector.addGoal(2, new HurtByTargetGoal(this, new Class[0]));
@@ -152,23 +152,23 @@ public class GreaterAxodileEntity extends PathfinderMob implements GeoEntity {
    }
 
    public SoundEvent getAmbientSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.turtle.ambient_land"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.turtle.ambient_land"));
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.shulker.hurt_closed"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.shulker.hurt_closed"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.shulker.death"));
+      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.shulker.death"));
    }
 
    public boolean hurt(DamageSource source, float amount) {
       return source.getDirectEntity() instanceof AbstractArrow ? false : super.hurt(source, amount);
    }
 
-   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata) {
-      SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata);
+   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata, @Nullable CompoundTag tag) {
+      SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata, tag);
       GreaterAxodileOnInitialEntitySpawnProcedure.execute(world, this.getX(), this.getY(), this.getZ(), this);
       return retval;
    }
@@ -198,8 +198,8 @@ public class GreaterAxodileEntity extends PathfinderMob implements GeoEntity {
       StopRidingBoatProcedure.execute(this);
    }
 
-   public EntityDimensions getDefaultDimensions(Pose pose) {
-      return super.getDefaultDimensions(pose).scale(3.0F);
+   public EntityDimensions getDimensions(Pose pose) {
+      return super.getDimensions(pose).scale(3.0F);
    }
 
    public boolean canDrownInFluidType(FluidType type) {
@@ -219,14 +219,14 @@ public class GreaterAxodileEntity extends PathfinderMob implements GeoEntity {
       this.updateSwingTime();
    }
 
-   public static void init(RegisterSpawnPlacementsEvent event) {
+   public static void init(SpawnPlacementRegisterEvent event) {
       event.register(
          (EntityType)DwurdySharksModEntities.GREATER_AXODILE.get(),
-         SpawnPlacementTypes.IN_WATER,
+         SpawnPlacements.Type.IN_WATER,
          Types.MOTION_BLOCKING_NO_LEAVES,
          (entityType, world, reason, pos, random) -> world.getBlockState(pos).is(Blocks.WATER) && world.getBlockState(pos.above()).is(Blocks.WATER)
             && (!DwurdySharksConfig.OCEAN_ONLY.get() || world.getBiome(pos).is(DwurdySharksBiomeTags.SHARK_SPAWNING_OCEANS)),
-         net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE
+         SpawnPlacementRegisterEvent.Operation.REPLACE
       );
    }
 
@@ -237,9 +237,8 @@ public class GreaterAxodileEntity extends PathfinderMob implements GeoEntity {
       builder = builder.add(Attributes.ARMOR, 40.0);
       builder = builder.add(Attributes.ATTACK_DAMAGE, 18.0);
       builder = builder.add(Attributes.FOLLOW_RANGE, 16.0);
-      builder = builder.add(Attributes.STEP_HEIGHT, 1.6);
       builder = builder.add(Attributes.KNOCKBACK_RESISTANCE, 5.0);
-      return builder.add(NeoForgeMod.SWIM_SPEED, 1.0);
+      return builder.add(ForgeMod.SWIM_SPEED.get(), 1.0);
    }
 
    private PlayState movementPredicate(AnimationState event) {
@@ -302,7 +301,7 @@ public class GreaterAxodileEntity extends PathfinderMob implements GeoEntity {
       this.deathTime++;
       if (this.deathTime == 20) {
          this.remove(RemovalReason.KILLED);
-         this.dropExperience(this);
+         this.dropExperience();
       }
    }
 

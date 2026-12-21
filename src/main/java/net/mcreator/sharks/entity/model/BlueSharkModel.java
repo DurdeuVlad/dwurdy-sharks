@@ -6,14 +6,14 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class BlueSharkModel extends GeoModel<BlueSharkEntity> {
    public ResourceLocation getAnimationResource(BlueSharkEntity entity) {
-      return ResourceLocation.parse("dwurdysharks:animations/blueshark.animation.json");
+      return new ResourceLocation("dwurdysharks:animations/blueshark.animation.json");
    }
 
    public ResourceLocation getModelResource(BlueSharkEntity entity) {
-      return ResourceLocation.parse("dwurdysharks:geo/blueshark.geo.json");
+      return new ResourceLocation("dwurdysharks:geo/blueshark.geo.json");
    }
 
    public ResourceLocation getTextureResource(BlueSharkEntity entity) {
-      return ResourceLocation.parse("dwurdysharks:textures/entities/" + entity.getTexture() + ".png");
+      return new ResourceLocation("dwurdysharks:textures/entities/" + entity.getTexture() + ".png");
    }
 }

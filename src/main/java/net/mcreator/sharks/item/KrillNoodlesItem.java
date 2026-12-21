@@ -14,7 +14,7 @@ import net.minecraft.world.level.Level;
 
 public class KrillNoodlesItem extends Item {
    public KrillNoodlesItem() {
-      super(new Properties().stacksTo(1).rarity(Rarity.COMMON).food(new Builder().nutrition(8).saturationModifier(1.5F).build()));
+      super(new Properties().stacksTo(1).rarity(Rarity.COMMON).food(new Builder().nutrition(8).saturationMod(1.5F).build()));
    }
 
    public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {

@@ -6,7 +6,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.LevelAccessor;
-import net.neoforged.neoforge.common.NeoForgeMod;
+import net.minecraftforge.common.ForgeMod;
 
 public class FrenzyEffectStartedappliedProcedure {
    public static void execute(LevelAccessor world, Entity entity) {
@@ -14,8 +14,8 @@ public class FrenzyEffectStartedappliedProcedure {
          double SwimSpeed = 0.0;
          double KBRes = 0.0;
          DwurdySharksModVariables.MapVariables.get(world).SwimSpeed = entity instanceof LivingEntity _livingEntity0
-               && _livingEntity0.getAttributes().hasAttribute(NeoForgeMod.SWIM_SPEED)
-            ? _livingEntity0.getAttribute(NeoForgeMod.SWIM_SPEED).getBaseValue()
+               && _livingEntity0.getAttributes().hasAttribute(ForgeMod.SWIM_SPEED.get())
+            ? _livingEntity0.getAttribute(ForgeMod.SWIM_SPEED.get()).getBaseValue()
             : 0.0;
          DwurdySharksModVariables.MapVariables.get(world).syncData(world);
          DwurdySharksModVariables.MapVariables.get(world).KBRes = entity instanceof LivingEntity _livingEntity1
@@ -23,17 +23,17 @@ public class FrenzyEffectStartedappliedProcedure {
             ? _livingEntity1.getAttribute(Attributes.KNOCKBACK_RESISTANCE).getBaseValue()
             : 0.0;
          DwurdySharksModVariables.MapVariables.get(world).syncData(world);
-         if (entity instanceof LivingEntity _livingEntity4 && _livingEntity4.getAttributes().hasAttribute(NeoForgeMod.SWIM_SPEED)) {
-            _livingEntity4.getAttribute(NeoForgeMod.SWIM_SPEED)
+         if (entity instanceof LivingEntity _livingEntity4 && _livingEntity4.getAttributes().hasAttribute(ForgeMod.SWIM_SPEED.get())) {
+            _livingEntity4.getAttribute(ForgeMod.SWIM_SPEED.get())
                .setBaseValue(
                   (
-                        entity instanceof LivingEntity _livingEntity2 && _livingEntity2.getAttributes().hasAttribute(NeoForgeMod.SWIM_SPEED)
-                           ? _livingEntity2.getAttribute(NeoForgeMod.SWIM_SPEED).getBaseValue()
+                        entity instanceof LivingEntity _livingEntity2 && _livingEntity2.getAttributes().hasAttribute(ForgeMod.SWIM_SPEED.get())
+                           ? _livingEntity2.getAttribute(ForgeMod.SWIM_SPEED.get()).getBaseValue()
                            : 0.0
                      )
                      + (
-                           entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(DwurdySharksModMobEffects.FRENZY)
-                              ? _livEnt.getEffect(DwurdySharksModMobEffects.FRENZY).getAmplifier()
+                           entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(DwurdySharksModMobEffects.FRENZY.get())
+                              ? _livEnt.getEffect(DwurdySharksModMobEffects.FRENZY.get()).getAmplifier()
                               : 0
                         )
                         * 2
@@ -49,8 +49,8 @@ public class FrenzyEffectStartedappliedProcedure {
                            : 0.0
                      )
                      + (
-                           entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(DwurdySharksModMobEffects.FRENZY)
-                              ? _livEnt.getEffect(DwurdySharksModMobEffects.FRENZY).getAmplifier()
+                           entity instanceof LivingEntity _livEnt && _livEnt.hasEffect(DwurdySharksModMobEffects.FRENZY.get())
+                              ? _livEnt.getEffect(DwurdySharksModMobEffects.FRENZY.get()).getAmplifier()
                               : 0
                         )
                         * 2

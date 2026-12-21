@@ -83,7 +83,7 @@ public class EatKrillProcedure {
 
    private static void playEatSound(LevelAccessor world, Entity entity) {
       if (world instanceof Level level) {
-         SoundEvent sound = (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite"));
+         SoundEvent sound = (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.panda.bite"));
          if (!level.isClientSide()) {
             level.playSound(null, BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()), sound, SoundSource.NEUTRAL, 1.0F, 1.0F);
          } else {

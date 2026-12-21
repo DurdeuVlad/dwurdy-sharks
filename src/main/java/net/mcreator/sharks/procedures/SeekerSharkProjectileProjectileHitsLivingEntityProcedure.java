@@ -8,6 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -49,7 +50,7 @@ public class SeekerSharkProjectileProjectileHitsLivingEntityProcedure {
                _level.playSound(
                   null,
                   BlockPos.containing(immediatesourceentity.getX(), immediatesourceentity.getY(), immediatesourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.attack.target")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.conduit.attack.target")),
                   SoundSource.HOSTILE,
                   2.0F,
                   1.0F
@@ -59,7 +60,7 @@ public class SeekerSharkProjectileProjectileHitsLivingEntityProcedure {
                   immediatesourceentity.getX(),
                   immediatesourceentity.getY(),
                   immediatesourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.attack.target")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.conduit.attack.target")),
                   SoundSource.HOSTILE,
                   2.0F,
                   1.0F,
@@ -73,7 +74,7 @@ public class SeekerSharkProjectileProjectileHitsLivingEntityProcedure {
                _levelx.playSound(
                   null,
                   BlockPos.containing(immediatesourceentity.getX(), immediatesourceentity.getY(), immediatesourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.firework_rocket.large_blast")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.firework_rocket.large_blast")),
                   SoundSource.HOSTILE,
                   1.0F,
                   1.0F
@@ -83,7 +84,7 @@ public class SeekerSharkProjectileProjectileHitsLivingEntityProcedure {
                   immediatesourceentity.getX(),
                   immediatesourceentity.getY(),
                   immediatesourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.firework_rocket.large_blast")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.firework_rocket.large_blast")),
                   SoundSource.HOSTILE,
                   1.0F,
                   1.0F,
@@ -97,7 +98,7 @@ public class SeekerSharkProjectileProjectileHitsLivingEntityProcedure {
                _levelxx.playSound(
                   null,
                   BlockPos.containing(immediatesourceentity.getX(), immediatesourceentity.getY(), immediatesourceentity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.explode")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.generic.explode")),
                   SoundSource.HOSTILE,
                   1.0F,
                   2.0F
@@ -107,7 +108,7 @@ public class SeekerSharkProjectileProjectileHitsLivingEntityProcedure {
                   immediatesourceentity.getX(),
                   immediatesourceentity.getY(),
                   immediatesourceentity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.explode")),
+                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("entity.generic.explode")),
                   SoundSource.HOSTILE,
                   1.0F,
                   2.0F,
@@ -125,14 +126,17 @@ public class SeekerSharkProjectileProjectileHitsLivingEntityProcedure {
                Comparator<Entity> compareDistOf(double _x, double _y, double _z) {
                   return Comparator.comparingDouble(_entcnd -> _entcnd.distanceToSqr(_x, _y, _z));
                }
-            }).compareDistOf(x, y, z)).findFirst().orElse(null).hurt(new DamageSource(world.holderOrThrow(DamageTypes.MAGIC)), 18.0F);
+            }).compareDistOf(x, y, z)).findFirst().orElse(null).hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.MAGIC)), 18.0F);
          }
 
          if (entity instanceof LivingEntity _livEnt26
             && _livEnt26.isBlocking()
             && (entity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getItem() == Items.SHIELD) {
             if (world instanceof ServerLevel _levelxxx) {
-               (entity instanceof LivingEntity _livEntx ? _livEntx.getMainHandItem() : ItemStack.EMPTY).hurtAndBreak(3, _levelxxx, null, _stkprov -> {});
+               if ((entity instanceof LivingEntity _livEntx ? _livEntx.getMainHandItem() : ItemStack.EMPTY).hurt(3, _levelxxx.getRandom(), null)) {
+                  (entity instanceof LivingEntity _livEntx ? _livEntx.getMainHandItem() : ItemStack.EMPTY).shrink(1);
+                  (entity instanceof LivingEntity _livEntx ? _livEntx.getMainHandItem() : ItemStack.EMPTY).setDamageValue(0);
+               }
             }
 
             if (world instanceof Level _levelxxx) {
@@ -140,7 +144,7 @@ public class SeekerSharkProjectileProjectileHitsLivingEntityProcedure {
                   _levelxxx.playSound(
                      null,
                      BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.shield.block")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.shield.block")),
                      SoundSource.HOSTILE,
                      0.5F,
                      1.0F
@@ -150,7 +154,7 @@ public class SeekerSharkProjectileProjectileHitsLivingEntityProcedure {
                      entity.getX(),
                      entity.getY(),
                      entity.getZ(),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.shield.block")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.shield.block")),
                      SoundSource.HOSTILE,
                      0.5F,
                      1.0F,
@@ -162,7 +166,10 @@ public class SeekerSharkProjectileProjectileHitsLivingEntityProcedure {
             && _livEnt35.isBlocking()
             && (entity instanceof LivingEntity _livEnt ? _livEnt.getOffhandItem() : ItemStack.EMPTY).getItem() == Items.SHIELD) {
             if (world instanceof ServerLevel _levelxxxx) {
-               (entity instanceof LivingEntity _livEntx ? _livEntx.getOffhandItem() : ItemStack.EMPTY).hurtAndBreak(3, _levelxxxx, null, _stkprov -> {});
+               if ((entity instanceof LivingEntity _livEntx ? _livEntx.getOffhandItem() : ItemStack.EMPTY).hurt(3, _levelxxxx.getRandom(), null)) {
+                  (entity instanceof LivingEntity _livEntx ? _livEntx.getOffhandItem() : ItemStack.EMPTY).shrink(1);
+                  (entity instanceof LivingEntity _livEntx ? _livEntx.getOffhandItem() : ItemStack.EMPTY).setDamageValue(0);
+               }
             }
 
             if (world instanceof Level _levelxxxx) {
@@ -170,7 +177,7 @@ public class SeekerSharkProjectileProjectileHitsLivingEntityProcedure {
                   _levelxxxx.playSound(
                      null,
                      BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.shield.block")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.shield.block")),
                      SoundSource.HOSTILE,
                      0.5F,
                      1.0F
@@ -180,7 +187,7 @@ public class SeekerSharkProjectileProjectileHitsLivingEntityProcedure {
                      entity.getX(),
                      entity.getY(),
                      entity.getZ(),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("item.shield.block")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("item.shield.block")),
                      SoundSource.HOSTILE,
                      0.5F,
                      1.0F,

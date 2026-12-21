@@ -8,15 +8,15 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.LevelAccessor;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 
 @EventBusSubscriber
 public class NurseSharkEntityIsHurtProcedure {
    @SubscribeEvent
-   public static void onEntityAttacked(LivingIncomingDamageEvent event) {
+   public static void onEntityAttacked(LivingAttackEvent event) {
       if (event.getEntity() != null) {
          execute(event, event.getEntity().level(), event.getEntity());
       }

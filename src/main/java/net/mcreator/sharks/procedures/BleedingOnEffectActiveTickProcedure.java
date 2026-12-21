@@ -16,6 +16,7 @@ import net.mcreator.sharks.entity.ShrakEntity;
 import net.mcreator.sharks.entity.TigerSharkEntity;
 import net.mcreator.sharks.entity.WhitetipSharkEntity;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
@@ -42,7 +43,7 @@ public class BleedingOnEffectActiveTickProcedure {
             && (entity instanceof LivingEntity _entGetArmor ? _entGetArmor.getItemBySlot(EquipmentSlot.FEET) : ItemStack.EMPTY).getItem()
                != Items.CHAINMAIL_BOOTS
             && entity instanceof LivingEntity _livEnt8
-            && _livEnt8.hasEffect(DwurdySharksModMobEffects.BLEEDING)
+            && _livEnt8.hasEffect(DwurdySharksModMobEffects.BLEEDING.get())
             && !(entity instanceof Player _plr && _plr.getAbilities().instabuild)) {
             Vec3 _center = new Vec3(x, y, z);
 
@@ -90,7 +91,7 @@ public class BleedingOnEffectActiveTickProcedure {
 
             if (!entity.getPersistentData().getBoolean("bleed")) {
                entity.getPersistentData().putBoolean("bleed", true);
-               entity.hurt(new DamageSource(world.holderOrThrow(DamageTypes.GENERIC_KILL)), 1.0F);
+               entity.hurt(new DamageSource(world.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(DamageTypes.GENERIC_KILL)), 1.0F);
                DwurdySharksMod.queueServerWork(60, () -> entity.getPersistentData().putBoolean("bleed", false));
             }
          }

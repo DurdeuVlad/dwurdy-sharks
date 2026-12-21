@@ -14,7 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 public class SeekingArrowRenderer extends EntityRenderer<SeekingArrowEntity> {
-   private static final ResourceLocation texture = ResourceLocation.parse("dwurdysharks:textures/entities/seekingarrow.png");
+   private static final ResourceLocation texture = new ResourceLocation("dwurdysharks:textures/entities/seekingarrow.png");
    private final ModelSeekingArrow model;
 
    public SeekingArrowRenderer(Context context) {
@@ -27,7 +27,7 @@ public class SeekingArrowRenderer extends EntityRenderer<SeekingArrowEntity> {
       poseStack.pushPose();
       poseStack.mulPose(Axis.YP.rotationDegrees(Mth.lerp(partialTicks, entityIn.yRotO, entityIn.getYRot()) - 90.0F));
       poseStack.mulPose(Axis.ZP.rotationDegrees(90.0F + Mth.lerp(partialTicks, entityIn.xRotO, entityIn.getXRot())));
-      this.model.renderToBuffer(poseStack, vb, packedLightIn, OverlayTexture.NO_OVERLAY);
+      this.model.renderToBuffer(poseStack, vb, packedLightIn, OverlayTexture.NO_OVERLAY, 1.0F, 1.0F, 1.0F, 1.0F);
       poseStack.popPose();
       super.render(entityIn, entityYaw, partialTicks, poseStack, bufferIn, packedLightIn);
    }

@@ -27,11 +27,11 @@ import net.mcreator.sharks.client.renderer.TigerSharkRenderer;
 import net.mcreator.sharks.client.renderer.WhaleSharkRenderer;
 import net.mcreator.sharks.client.renderer.WhitetipSharkRenderer;
 import net.minecraft.world.entity.EntityType;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
+import net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers;
 
 @EventBusSubscriber(
    bus = Bus.MOD,

@@ -6,15 +6,15 @@ import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
 
 @EventBusSubscriber
 public class CookieGlobalProcedure {
    @SubscribeEvent
-   public static void onEntityAttacked(LivingIncomingDamageEvent event) {
+   public static void onEntityAttacked(LivingAttackEvent event) {
       if (event.getEntity() != null) {
          execute(event, event.getEntity(), event.getSource().getEntity());
       }
@@ -28,16 +28,16 @@ public class CookieGlobalProcedure {
       if (entity != null && sourceentity != null) {
          if (entity instanceof LivingEntity
             && !(entity instanceof CookiecutterSharkEntity)
-            && !(entity instanceof LivingEntity _livEnt2 && _livEnt2.hasEffect(DwurdySharksModMobEffects.PARASITE))
+            && !(entity instanceof LivingEntity _livEnt2 && _livEnt2.hasEffect(DwurdySharksModMobEffects.PARASITE.get()))
             && sourceentity instanceof CookiecutterSharkEntity
             && !(
                entity instanceof LivingEntity _livEnt4
-                  && _livEnt4.hasEffect(DwurdySharksModMobEffects.PARASITE)
+                  && _livEnt4.hasEffect(DwurdySharksModMobEffects.PARASITE.get())
                   && entity instanceof LivingEntity _livEnt5
-                  && _livEnt5.hasEffect(DwurdySharksModMobEffects.SEALING)
+                  && _livEnt5.hasEffect(DwurdySharksModMobEffects.SEALING.get())
             )) {
             if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.PARASITE, 200, 0, true, false));
+               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.PARASITE.get(), 200, 0, true, false));
             }
 
             if (!sourceentity.level().isClientSide()) {

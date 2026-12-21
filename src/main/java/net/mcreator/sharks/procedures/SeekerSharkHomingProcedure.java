@@ -51,7 +51,7 @@ public class SeekerSharkHomingProcedure {
                   _level.playSound(
                      null,
                      BlockPos.containing(immediatesourceentity.getX(), immediatesourceentity.getY(), immediatesourceentity.getZ()),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.deactivate")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.conduit.deactivate")),
                      SoundSource.NEUTRAL,
                      0.025F,
                      2.0F
@@ -61,7 +61,7 @@ public class SeekerSharkHomingProcedure {
                      immediatesourceentity.getX(),
                      immediatesourceentity.getY(),
                      immediatesourceentity.getZ(),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.deactivate")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.conduit.deactivate")),
                      SoundSource.NEUTRAL,
                      0.025F,
                      2.0F,

@@ -15,12 +15,12 @@ public class ParasiteMobEffect extends MobEffect {
       ParasiteEffectStartedappliedProcedure.execute(entity.level(), entity);
    }
 
-   public boolean shouldApplyEffectTickThisTick(int duration, int amplifier) {
+   public boolean isDurationEffectTick(int duration, int amplifier) {
       return true;
    }
 
-   public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+   public void applyEffectTick(LivingEntity entity, int amplifier) {
       ParasiteOnEffectActiveTickProcedure.execute(entity.level(), entity);
-      return super.applyEffectTick(entity, amplifier);
+      super.applyEffectTick(entity, amplifier);
    }
 }

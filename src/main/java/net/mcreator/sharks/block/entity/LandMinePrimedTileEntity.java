@@ -7,7 +7,6 @@ import net.mcreator.sharks.init.DwurdySharksModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
-import net.minecraft.core.HolderLookup.Provider;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -21,15 +20,15 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.neoforged.neoforge.items.wrapper.SidedInvWrapper;
+import net.minecraftforge.items.wrapper.SidedInvWrapper;
 import software.bernie.geckolib.animatable.GeoBlockEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar;
+import software.bernie.geckolib.core.animation.AnimationController.State;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class LandMinePrimedTileEntity extends RandomizableContainerBlockEntity implements GeoBlockEntity, WorldlyContainer {
@@ -81,19 +80,19 @@ public class LandMinePrimedTileEntity extends RandomizableContainerBlockEntity i
       return this.cache;
    }
 
-   public void loadAdditional(CompoundTag compound, Provider lookupProvider) {
-      super.loadAdditional(compound, lookupProvider);
+   public void load(CompoundTag compound) {
+      super.load(compound);
       if (!this.tryLoadLootTable(compound)) {
          this.stacks = NonNullList.withSize(this.getContainerSize(), ItemStack.EMPTY);
       }
 
-      ContainerHelper.loadAllItems(compound, this.stacks, lookupProvider);
+      ContainerHelper.loadAllItems(compound, this.stacks);
    }
 
-   public void saveAdditional(CompoundTag compound, Provider lookupProvider) {
-      super.saveAdditional(compound, lookupProvider);
+   public void saveAdditional(CompoundTag compound) {
+      super.saveAdditional(compound);
       if (!this.trySaveLootTable(compound)) {
-         ContainerHelper.saveAllItems(compound, this.stacks, lookupProvider);
+         ContainerHelper.saveAllItems(compound, this.stacks);
       }
    }
 
@@ -101,8 +100,8 @@ public class LandMinePrimedTileEntity extends RandomizableContainerBlockEntity i
       return ClientboundBlockEntityDataPacket.create(this);
    }
 
-   public CompoundTag getUpdateTag(Provider lookupProvider) {
-      return this.saveWithFullMetadata(lookupProvider);
+   public CompoundTag getUpdateTag() {
+      return this.saveWithFullMetadata();
    }
 
    public int getContainerSize() {

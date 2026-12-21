@@ -10,9 +10,9 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.living.FinalizeSpawnEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.MobSpawnEvent;
 
 @EventBusSubscriber
 public final class SharkSpawnCapProcedure {
@@ -20,7 +20,7 @@ public final class SharkSpawnCapProcedure {
    }
 
    @SubscribeEvent
-   public static void onFinalizeSpawn(FinalizeSpawnEvent event) {
+   public static void onFinalizeSpawn(MobSpawnEvent.FinalizeSpawn event) {
       Mob mob = event.getEntity();
       EntityType<?> type = mob.getType();
       MobSpawnType spawnType = event.getSpawnType();

@@ -50,13 +50,16 @@ public class SpetumItemRenderer extends GeoItemRenderer<SpetumItem> {
       float partialTicks,
       int packedLightIn,
       int packedOverlayIn,
-      int color
+      float red,
+      float green,
+      float blue,
+      float alpha
    ) {
       this.currentBuffer = renderTypeBuffer;
       this.renderType = type;
       this.animatable = animatable;
       super.actuallyRender(
-         matrixStackIn, animatable, model, type, renderTypeBuffer, vertexBuilder, isRenderer, partialTicks, packedLightIn, packedOverlayIn, color
+         matrixStackIn, animatable, model, type, renderTypeBuffer, vertexBuilder, isRenderer, partialTicks, packedLightIn, packedOverlayIn, red, green, blue, alpha
       );
       if (this.renderArms) {
          this.renderArms = false;

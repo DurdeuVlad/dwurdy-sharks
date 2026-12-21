@@ -20,7 +20,7 @@ import net.minecraft.world.level.LevelAccessor;
 public class ParasiteEffectExpiresProcedure {
    public static void execute(LevelAccessor world, double x, double y, double z, Entity entity) {
       if (entity != null) {
-         if (!(entity instanceof CookiecutterSharkEntity) && !(entity instanceof LivingEntity _livEnt1 && _livEnt1.hasEffect(DwurdySharksModMobEffects.DETACHED))
+         if (!(entity instanceof CookiecutterSharkEntity) && !(entity instanceof LivingEntity _livEnt1 && _livEnt1.hasEffect(DwurdySharksModMobEffects.DETACHED.get()))
             )
           {
             if (world instanceof Level _level) {
@@ -28,7 +28,7 @@ public class ParasiteEffectExpiresProcedure {
                   _level.playSound(
                      null,
                      BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.exit")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.beehive.exit")),
                      SoundSource.NEUTRAL,
                      1.0F,
                      1.0F
@@ -38,7 +38,7 @@ public class ParasiteEffectExpiresProcedure {
                      entity.getX(),
                      entity.getY(),
                      entity.getZ(),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.exit")),
+                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.beehive.exit")),
                      SoundSource.NEUTRAL,
                      1.0F,
                      1.0F,
@@ -56,15 +56,15 @@ public class ParasiteEffectExpiresProcedure {
             }
 
             if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING, 60, 0, true, false));
+               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING.get(), 60, 0, true, false));
             }
 
             if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.SEALING, 20, 0, true, false));
+               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.SEALING.get(), 20, 0, true, false));
             }
 
             if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.DETACHED, 60, 0, true, false));
+               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.DETACHED.get(), 60, 0, true, false));
             }
          }
       }

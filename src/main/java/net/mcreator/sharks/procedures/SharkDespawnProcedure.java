@@ -3,9 +3,9 @@ package net.mcreator.sharks.procedures;
 import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.event.entity.living.LivingEvent.LivingTickEvent;
 
 @EventBusSubscriber
 public final class SharkDespawnProcedure {
@@ -15,7 +15,7 @@ public final class SharkDespawnProcedure {
    }
 
    @SubscribeEvent
-   public static void onEntityTick(EntityTickEvent.Pre event) {
+   public static void onEntityTick(LivingTickEvent event) {
       if (event.getEntity().level().isClientSide()
          || !(event.getEntity() instanceof Mob mob)
          || (mob.tickCount + mob.getId()) % CHECK_INTERVAL_TICKS != 0

@@ -4,7 +4,11 @@ import java.util.function.Consumer;
 import net.mcreator.sharks.item.renderer.SpetumItemRenderer;
 import net.mcreator.sharks.procedures.SpetumLivingEntityIsHitWithItemProcedure;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
-import net.minecraft.world.entity.EquipmentSlotGroup;
+import com.google.common.collect.ImmutableMultimap;
+import com.google.common.collect.ImmutableMultimap.Builder;
+import com.google.common.collect.Multimap;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -14,16 +18,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.Item.Properties;
-import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.client.GeoRenderProvider;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
+
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimationController;
+import software.bernie.geckolib.core.animation.AnimationState;
+import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.animation.AnimatableManager.ControllerRegistrar;
+import software.bernie.geckolib.core.animation.AnimationController.State;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class SpetumItem extends Item implements GeoItem {
@@ -36,24 +40,30 @@ public class SpetumItem extends Item implements GeoItem {
          new Properties()
             .durability(750)
             .rarity(Rarity.UNCOMMON)
-            .attributes(
-               ItemAttributeModifiers.builder()
-                  .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 8.0, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                  .add(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_ID, -2.4, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
-                  .build()
-            )
       );
+   }
+
+   public Multimap<Attribute, AttributeModifier> getDefaultAttributeModifiers(EquipmentSlot equipmentSlot) {
+      if (equipmentSlot == EquipmentSlot.MAINHAND) {
+         Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
+         builder.putAll(super.getDefaultAttributeModifiers(equipmentSlot));
+         builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_UUID, "Item modifier", 8.0, Operation.ADDITION));
+         builder.put(Attributes.ATTACK_SPEED, new AttributeModifier(BASE_ATTACK_SPEED_UUID, "Item modifier", -2.4, Operation.ADDITION));
+         return builder.build();
+      }
+
+      return super.getDefaultAttributeModifiers(equipmentSlot);
    }
 
    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
       return false;
    }
 
-   public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
-      consumer.accept(new GeoRenderProvider() {
+   public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+      consumer.accept(new IClientItemExtensions() {
          private SpetumItemRenderer renderer;
 
-         public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
+         public BlockEntityWithoutLevelRenderer getCustomRenderer() {
             if (this.renderer == null) {
                this.renderer = new SpetumItemRenderer();
             }
@@ -113,7 +123,7 @@ public class SpetumItem extends Item implements GeoItem {
    }
 
    public boolean hurtEnemy(ItemStack itemstack, LivingEntity entity, LivingEntity sourceentity) {
-      itemstack.hurtAndBreak(1, entity, LivingEntity.getSlotForHand(entity.getUsedItemHand()));
+      itemstack.hurtAndBreak(1, entity, _brokenEntity -> _brokenEntity.broadcastBreakEvent(entity.getUsedItemHand()));
       SpetumLivingEntityIsHitWithItemProcedure.execute(entity.level(), entity, sourceentity);
       return true;
    }

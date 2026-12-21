@@ -21,7 +21,7 @@ public class WhitetipSharkThisEntityKillsAnotherOneProcedure {
       if (entity != null && sourceentity != null) {
          if (sourceentity instanceof WhitetipSharkEntity) {
             if (entity instanceof Turtle && world instanceof ServerLevel _level) {
-               ItemEntity entityToSpawn = new ItemEntity(_level, x, y, z, new ItemStack(Items.TURTLE_SCUTE));
+               ItemEntity entityToSpawn = new ItemEntity(_level, x, y, z, new ItemStack(Items.SCUTE));
                entityToSpawn.setPickUpDelay(10);
                _level.addFreshEntity(entityToSpawn);
             }

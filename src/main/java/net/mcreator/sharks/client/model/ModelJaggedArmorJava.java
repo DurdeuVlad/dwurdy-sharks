@@ -16,7 +16,7 @@ import net.minecraft.world.entity.Entity;
 
 public class ModelJaggedArmorJava<T extends Entity> extends EntityModel<T> {
    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
-      ResourceLocation.fromNamespaceAndPath("dwurdysharks", "model_jagged_armor_java"), "main"
+      new ResourceLocation("dwurdysharks", "model_jagged_armor_java"), "main"
    );
    public final ModelPart bipedHead;
    public final ModelPart bipedBody;
@@ -109,13 +109,13 @@ public class ModelJaggedArmorJava<T extends Entity> extends EntityModel<T> {
    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
    }
 
-   public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int rgb) {
-      this.bipedHead.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-      this.bipedBody.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-      this.bipedLeftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-      this.bipedRightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-      this.bipedLeftLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-      this.bipedRightLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-      this.bb_main.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
+   public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+      this.bipedHead.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+      this.bipedBody.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+      this.bipedLeftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+      this.bipedRightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+      this.bipedLeftLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+      this.bipedRightLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+      this.bb_main.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
    }
 }

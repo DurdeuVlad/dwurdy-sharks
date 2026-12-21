@@ -16,7 +16,7 @@ import net.minecraft.world.entity.Entity;
 
 public class ModelSeekingArrow<T extends Entity> extends EntityModel<T> {
    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
-      ResourceLocation.fromNamespaceAndPath("dwurdysharks", "model_seeking_arrow"), "main"
+      new ResourceLocation("dwurdysharks", "model_seeking_arrow"), "main"
    );
    public final ModelPart SeekingArrow;
    public final ModelPart Arrow;
@@ -102,8 +102,8 @@ public class ModelSeekingArrow<T extends Entity> extends EntityModel<T> {
       return LayerDefinition.create(meshdefinition, 32, 32);
    }
 
-   public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int rgb) {
-      this.SeekingArrow.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
+   public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
+      this.SeekingArrow.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
    }
 
    public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {

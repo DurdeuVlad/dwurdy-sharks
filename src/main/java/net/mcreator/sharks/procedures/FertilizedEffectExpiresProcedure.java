@@ -27,14 +27,14 @@ public class FertilizedEffectExpiresProcedure {
             _levelx.playSound(
                null,
                BlockPos.containing(x, y, z),
-               (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.exit")),
+               (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.beehive.exit")),
                SoundSource.NEUTRAL,
                1.0F,
                1.0F
             );
          } else {
             _levelx.playLocalSound(
-               x, y, z, (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.exit")), SoundSource.NEUTRAL, 1.0F, 1.0F, false
+               x, y, z, (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation("block.beehive.exit")), SoundSource.NEUTRAL, 1.0F, 1.0F, false
             );
          }
       }

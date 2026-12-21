@@ -12,7 +12,7 @@ import net.minecraft.world.level.Level;
 
 public class CookedBarracudaItem extends Item {
    public CookedBarracudaItem() {
-      super(new Properties().stacksTo(64).rarity(Rarity.COMMON).food(new Builder().nutrition(6).saturationModifier(1.5F).build()));
+      super(new Properties().stacksTo(64).rarity(Rarity.COMMON).food(new Builder().nutrition(6).saturationMod(1.5F).build()));
    }
 
    public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {
