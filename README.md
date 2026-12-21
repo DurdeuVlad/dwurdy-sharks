@@ -59,7 +59,7 @@ Dwurdy Sharks keeps the original content and compatibility surface while restori
 - **Friendlier to modpacks**: pillager outposts and woodland mansions keep their own loot, sharks spawn in modded oceans, and parasites, buckets and hatchlings work even with natural spawns off.
 - **Frenzy fixed**: it no longer permanently changes a player's or shark's swim speed, and worlds damaged by older versions repair themselves.
 - **Buckets behave like vanilla fish buckets**, including in dispensers, and remember health and name tags.
-- **Clearer in game**: item tooltips say what to do with each odd item, recipes unlock in the recipe book, and every setting has an in-game screen.
+- **Clearer in game**: item tooltips say what to do with each odd item, recipes unlock in the recipe book, and singleplayer worlds get an in-game settings screen.
 - Full list: [release notes](docs/releases/v1.5.0-mc1.21.1.md).
 
 ### 🎣 Feed the sharks

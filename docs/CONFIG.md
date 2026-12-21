@@ -4,8 +4,8 @@ File: `<world>/serverconfig/dwurdysharks-server.toml` (NeoForge SERVER config,
 per-world, generated on first world load). On dedicated servers the file lives
 under the world directory; in singleplayer it is inside the save folder.
 
-The same settings can be changed in game: open a world, then Mods, Dwurdy Sharks,
-Config, World settings.
+In singleplayer the same settings can be changed in game: open a world, then Mods,
+Dwurdy Sharks, Config, World settings. On a server, edit the file.
 
 Edits apply on `/reload` or restart for spawn checks and damage. Attribute
 changes (speed, health, follow range) apply to entities **when they join**;

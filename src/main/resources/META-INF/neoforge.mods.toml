@@ -4,6 +4,7 @@ license="GNU Lesser General Public License version 3 (LGPLv3)"
 
 [[mods]]
 modId="dwurdysharks"
+version="${file.jarVersion}"
 displayName="Dwurdy Sharks"
 displayURL="https://github.com/DurdeuVlad/dwurdy-sharks"
 logoFile="logo.png"
