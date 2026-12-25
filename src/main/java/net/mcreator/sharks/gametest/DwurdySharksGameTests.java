@@ -718,7 +718,8 @@ public class DwurdySharksGameTests {
          helper.assertTrue(shark.isAlive(), "beached shark died before the dryout observation window");
          helper.assertTrue(instance != null, "beached shark never received the dryout effect (600-tick delay elapsed): dry for "
             + shark.getPersistentData().getIntOr("dwurdysharks_dry_ticks", 0) + " ticks at " + helper.relativePos(shark.blockPosition())
-            + ", in water or rain " + shark.isInWaterOrRain());
+            + ", in water or rain " + shark.isInWaterOrRain() + ", age " + shark.tickCount + ", in the level " + (level.getEntity(shark.getUUID()) == shark)
+            + ", chunk ticks " + level.isPositionEntityTicking(shark.blockPosition()) + ", delay " + DwurdySharksConfig.DRYOUT_DELAY_TICKS.get());
          firstDuration[0] = instance.getDuration();
          helper.assertTrue(firstDuration[0] < 600,
             "dryout effect duration " + firstDuration[0] + " should already be counting down at tick 700");
@@ -1216,12 +1217,16 @@ public class DwurdySharksGameTests {
       shark.setPersistenceRequired();
       shark.setInvulnerable(true);
       level.addFreshEntity(shark);
-      helper.runAtTickTime(base + 130L, () -> {
+      Runnable restore = () -> {
          DwurdySharksConfig.DRYOUT_DELAY_TICKS.set(prevDelay);
          DwurdySharksConfig.DRYOUT_DURATION_TICKS.set(prevDuration);
-      });
+      };
       helper.runAtTickTime(base + 60L, guarded(() -> {
-         helper.assertTrue(shark.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT),
+         boolean dried = shark.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT);
+         if (!dried) {
+            restore.run();
+         }
+         helper.assertTrue(dried,
             "beached shark lacked dryout effect 40 ticks after configured 20-tick delay");
          shark.discard();
          DwurdySharksConfig.DRYOUT_DELAY_TICKS.set(0);
@@ -1231,6 +1236,8 @@ public class DwurdySharksGameTests {
          disabled.setInvulnerable(true);
          level.addFreshEntity(disabled);
          helper.runAtTickTime(base + 120L, guardedEnd(() -> {
+            // Nothing scheduled runs after succeed(), so put the values back first.
+            restore.run();
             helper.assertTrue(!disabled.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT),
                "dryoutDelayTicks=0 still applied the dryout effect");
             helper.succeed();
