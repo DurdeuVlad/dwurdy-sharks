@@ -33,7 +33,7 @@ Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github
 
 ## Download
 
-The latest release is **Dwurdy Sharks 1.5.0**, for Minecraft 26.1.2 (NeoForge), Minecraft 1.21.1 (NeoForge) and Minecraft 1.20.1 (Forge). Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
+The latest release is **Dwurdy Sharks 1.5.1**, for Minecraft 26.1.2 (NeoForge), Minecraft 1.21.1 (NeoForge) and Minecraft 1.20.1 (Forge). Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
 
 | Target | Status |
 | --- | --- |
@@ -60,7 +60,7 @@ Dwurdy Sharks keeps the original content and compatibility surface while restori
 - **Frenzy fixed**: it no longer permanently changes a player's or shark's swim speed, and worlds damaged by older versions repair themselves.
 - **Buckets behave like vanilla fish buckets**, including in dispensers, and remember health and name tags.
 - **Clearer in game**: item tooltips say what to do with each odd item, recipes unlock in the recipe book, and singleplayer worlds get an in-game settings screen.
-- Full list: [release notes](docs/releases/v1.5.0-mc1.21.1.md). For Minecraft 26.1.2, also read [what is different there](docs/releases/v1.5.0-mc26.1.2.md).
+- Full list: [release notes](docs/releases/v1.5.0-mc1.21.1.md). For Minecraft 26.1.2, also read [what is different there](docs/releases/v1.5.1-mc26.1.2.md).
 
 ### 🎣 Feed the sharks
 
@@ -87,7 +87,7 @@ The fork fixes the persistent-shark despawn regression without changing the inte
 
 ### From Minecraft 1.21.1 or 1.20.1 to 26.1.2
 
-Back up the world, update to Dwurdy Sharks 1.5.0 on the old Minecraft version, then open the world on 26.1.2 with the 26.1.2 jar. Sharks, items, names, stored items and game rules come along.
+Back up the world, update to Dwurdy Sharks 1.5.0 or newer on the old Minecraft version, then open the world on 26.1.2 with the 26.1.2 jar. Sharks, items, names, stored items and game rules come along.
 
 ### From Ben's Sharks
 
