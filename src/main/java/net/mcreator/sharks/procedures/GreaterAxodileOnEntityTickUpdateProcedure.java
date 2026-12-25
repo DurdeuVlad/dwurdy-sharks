@@ -12,7 +12,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.LevelAccessor;
 
 public class GreaterAxodileOnEntityTickUpdateProcedure {
@@ -26,10 +26,10 @@ public class GreaterAxodileOnEntityTickUpdateProcedure {
          double dis = 0.0;
          if (entity.onGround()) {
             if ((entity instanceof Mob _mobEnt ? _mobEnt.getTarget() : null) != null) {
-               entity.getPersistentData().putDouble("IA", entity.getPersistentData().getDouble("IA") + 1.0);
+               entity.getPersistentData().putDouble("IA", entity.getPersistentData().getDoubleOr("IA", 0.0) + 1.0);
             }
 
-            if (entity.getPersistentData().getDouble("IA") == 20.0) {
+            if (entity.getPersistentData().getDoubleOr("IA", 0.0) == 20.0) {
                Chain = 5.0;
 
                for (int index0 = 0; index0 < (int)Chain; index0++) {
@@ -42,12 +42,12 @@ public class GreaterAxodileOnEntityTickUpdateProcedure {
                }
             }
 
-            if (entity.getPersistentData().getDouble("IA") == 60.0 && entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
+            if (entity.getPersistentData().getDoubleOr("IA", 0.0) == 60.0 && entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
                _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.SEALING, 20, 0, true, false));
             }
 
-            if (entity.getPersistentData().getDouble("IA") == 180.0) {
-               if (entity.isInWaterOrBubble() && !entity.onGround()) {
+            if (entity.getPersistentData().getDoubleOr("IA", 0.0) == 180.0) {
+               if (entity.isInWater() && !entity.onGround()) {
                   entity.stopRiding();
                   if (entity instanceof GreaterAxodileEntity) {
                      ((GreaterAxodileEntity)entity).setAnimation("empty");
@@ -60,7 +60,7 @@ public class GreaterAxodileOnEntityTickUpdateProcedure {
                   if (entity.onGround()) {
                      if (world instanceof ServerLevel _level) {
                         RollParticleEntity ball = DwurdySharksModEntities.ROLL_PARTICLE.get()
-                           .spawn(_level, entity.blockPosition(), MobSpawnType.MOB_SUMMONED);
+                           .spawn(_level, entity.blockPosition(), EntitySpawnReason.MOB_SUMMONED);
                         // Another mod may refuse the spawn; then there is simply no roll this time.
                         if (ball != null && entity.startRiding(ball)) {
                            ball.setDeltaMovement(0.0, 0.0, 0.0);
@@ -75,8 +75,8 @@ public class GreaterAxodileOnEntityTickUpdateProcedure {
                }
             }
 
-            if (entity.getPersistentData().getDouble("IA") == 230.0) {
-               if ((entity.isInWaterOrBubble() || entity.onGround()) && entity.isPassenger() && entity.getVehicle() instanceof RollParticleEntity) {
+            if (entity.getPersistentData().getDoubleOr("IA", 0.0) == 230.0) {
+               if ((entity.isInWater() || entity.onGround()) && entity.isPassenger() && entity.getVehicle() instanceof RollParticleEntity) {
                   entity.stopRiding();
                }
 
@@ -89,16 +89,16 @@ public class GreaterAxodileOnEntityTickUpdateProcedure {
                }
             }
 
-            if (entity.getPersistentData().getDouble("IA") == 300.0 && entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
+            if (entity.getPersistentData().getDoubleOr("IA", 0.0) == 300.0 && entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
                _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.SEALING, 20, 0, true, false));
             }
 
-            if (entity.getPersistentData().getDouble("IA") == 360.0) {
+            if (entity.getPersistentData().getDoubleOr("IA", 0.0) == 360.0) {
                entity.getPersistentData().putDouble("IA", 0.0);
             }
          }
 
-         if (entity.isInWaterOrBubble() && entity instanceof GreaterAxodileEntity) {
+         if (entity.isInWater() && entity instanceof GreaterAxodileEntity) {
             ((GreaterAxodileEntity)entity).setAnimation("empty");
          }
 

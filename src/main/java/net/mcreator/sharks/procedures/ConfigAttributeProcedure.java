@@ -1,7 +1,7 @@
 package net.mcreator.sharks.procedures;
 
 import net.mcreator.sharks.init.DwurdySharksConfig;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -12,12 +12,12 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 
 @EventBusSubscriber
 public final class ConfigAttributeProcedure {
-   private static final ResourceLocation SPEED_MODIFIER_ID =
-      ResourceLocation.fromNamespaceAndPath("dwurdysharks", "config_speed");
-   private static final ResourceLocation HEALTH_MODIFIER_ID =
-      ResourceLocation.fromNamespaceAndPath("dwurdysharks", "config_health");
-   private static final ResourceLocation AGGRO_RANGE_MODIFIER_ID =
-      ResourceLocation.fromNamespaceAndPath("dwurdysharks", "config_aggro_range");
+   private static final Identifier SPEED_MODIFIER_ID =
+      Identifier.fromNamespaceAndPath("dwurdysharks", "config_speed");
+   private static final Identifier HEALTH_MODIFIER_ID =
+      Identifier.fromNamespaceAndPath("dwurdysharks", "config_health");
+   private static final Identifier AGGRO_RANGE_MODIFIER_ID =
+      Identifier.fromNamespaceAndPath("dwurdysharks", "config_aggro_range");
 
    private ConfigAttributeProcedure() {
    }

@@ -10,9 +10,9 @@ import net.minecraft.world.level.LevelAccessor;
 public class DryoutEffectOnEffectActiveTickProcedure {
    public static void execute(LevelAccessor world, Entity entity) {
       if (entity != null) {
-         if (!entity.isInWaterRainOrBubble()) {
+         if (!entity.isInWaterOrRain()) {
             entity.hurt(new DamageSource(world.holderOrThrow(DamageTypes.DRY_OUT)), 1.0F);
-         } else if (entity.isInWaterRainOrBubble() && entity instanceof LivingEntity _entity) {
+         } else if (entity.isInWaterOrRain() && entity instanceof LivingEntity _entity) {
             _entity.removeEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT);
          }
       }

@@ -1,0 +1,12 @@
+{
+  "gives": {
+    "id": "dwurdysharks:shark_plush_block"
+  },
+  "max_uses": 10.0,
+  "reputation_discount": 0.05,
+  "wants": {
+    "count": 29.0,
+    "id": "minecraft:emerald"
+  },
+  "xp": 10.0
+}

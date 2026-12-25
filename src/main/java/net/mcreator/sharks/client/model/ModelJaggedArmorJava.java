@@ -1,121 +1,71 @@
 package net.mcreator.sharks.client.model;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.model.EntityModel;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
-import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.resources.Identifier;
 
-public class ModelJaggedArmorJava<T extends Entity> extends EntityModel<T> {
-   public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
-      ResourceLocation.fromNamespaceAndPath("dwurdysharks", "model_jagged_armor_java"), "main"
-   );
-   public final ModelPart bipedHead;
-   public final ModelPart bipedBody;
-   public final ModelPart bipedLeftArm;
-   public final ModelPart bipedRightArm;
-   public final ModelPart bipedLeftLeg;
-   public final ModelPart bipedRightLeg;
-   public final ModelPart bb_main;
+/** Humanoid armour layers with the shark fins on the head and the back. */
+public final class ModelJaggedArmorJava {
+   public static final ModelLayerLocation HELMET = layer("helmet");
+   public static final ModelLayerLocation CHESTPLATE = layer("chestplate");
 
-   public ModelJaggedArmorJava(ModelPart root) {
-      this.bipedHead = root.getChild("bipedHead");
-      this.bipedBody = root.getChild("bipedBody");
-      this.bipedLeftArm = root.getChild("bipedLeftArm");
-      this.bipedRightArm = root.getChild("bipedRightArm");
-      this.bipedLeftLeg = root.getChild("bipedLeftLeg");
-      this.bipedRightLeg = root.getChild("bipedRightLeg");
-      this.bb_main = root.getChild("bb_main");
+   private ModelJaggedArmorJava() {
    }
 
-   public static LayerDefinition createBodyLayer() {
-      MeshDefinition meshdefinition = new MeshDefinition();
-      PartDefinition partdefinition = meshdefinition.getRoot();
-      PartDefinition bipedHead = partdefinition.addOrReplaceChild("bipedHead", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
-      PartDefinition armorHead = bipedHead.addOrReplaceChild("armorHead", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
-      PartDefinition Head = armorHead.addOrReplaceChild(
-         "Head",
+   private static ModelLayerLocation layer(String name) {
+      return new ModelLayerLocation(Identifier.fromNamespaceAndPath("dwurdysharks", "model_jagged_armor_java"), name);
+   }
+
+   public static LayerDefinition createHelmet() {
+      MeshDefinition mesh = emptyHumanoid();
+      mesh.getRoot().getChild("head").addOrReplaceChild(
+         "helmet",
          CubeListBuilder.create()
             .texOffs(0, 0)
             .addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, new CubeDeformation(1.0F))
             .texOffs(24, -13)
-            .addBox(0.0F, -12.0F, -5.0F, 0.0F, 8.0F, 13.0F, new CubeDeformation(0.0F)),
-         PartPose.offset(0.0F, 0.0F, 0.0F)
+            .addBox(0.0F, -12.0F, -5.0F, 0.0F, 8.0F, 13.0F, CubeDeformation.NONE),
+         PartPose.ZERO
       );
-      PartDefinition bipedBody = partdefinition.addOrReplaceChild("bipedBody", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
-      PartDefinition armorBody = bipedBody.addOrReplaceChild("armorBody", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
-      PartDefinition Body = armorBody.addOrReplaceChild(
-         "Body",
+      return LayerDefinition.create(mesh, 64, 32);
+   }
+
+   public static LayerDefinition createChestplate() {
+      MeshDefinition mesh = emptyHumanoid();
+      PartDefinition root = mesh.getRoot();
+      PartDefinition chest = root.getChild("body").addOrReplaceChild(
+         "chest",
          CubeListBuilder.create().texOffs(16, 16).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 12.0F, 4.0F, new CubeDeformation(1.01F)),
-         PartPose.offset(0.0F, 0.0F, 0.0F)
+         PartPose.ZERO
       );
-      PartDefinition Mohawk_r1 = Body.addOrReplaceChild(
-         "Mohawk_r1",
-         CubeListBuilder.create().texOffs(24, -13).addBox(0.0F, -6.0F, -25.0F, 0.0F, 3.0F, 13.0F, new CubeDeformation(0.0F)),
+      chest.addOrReplaceChild(
+         "back_fin",
+         CubeListBuilder.create().texOffs(24, -13).addBox(0.0F, -6.0F, -25.0F, 0.0F, 3.0F, 13.0F, CubeDeformation.NONE),
          PartPose.offsetAndRotation(0.0F, 24.0F, 0.0F, -1.5708F, 0.0F, 0.0F)
       );
-      PartDefinition bipedLeftArm = partdefinition.addOrReplaceChild("bipedLeftArm", CubeListBuilder.create(), PartPose.offset(4.0F, 2.0F, 0.0F));
-      PartDefinition armorLeftArm = bipedLeftArm.addOrReplaceChild("armorLeftArm", CubeListBuilder.create(), PartPose.offset(1.0F, 0.0F, 0.0F));
-      PartDefinition LeftArm = armorLeftArm.addOrReplaceChild(
-         "LeftArm",
-         CubeListBuilder.create().texOffs(40, 16).mirror().addBox(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(1.0F)).mirror(false),
-         PartPose.offset(0.0F, 0.0F, 0.0F)
+      root.getChild("left_arm").addOrReplaceChild(
+         "left_sleeve",
+         CubeListBuilder.create().texOffs(40, 16).mirror().addBox(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(1.0F)),
+         PartPose.offset(1.0F, 0.0F, 0.0F)
       );
-      PartDefinition bipedRightArm = partdefinition.addOrReplaceChild("bipedRightArm", CubeListBuilder.create(), PartPose.offset(-4.0F, 2.0F, 0.0F));
-      PartDefinition armorRightArm = bipedRightArm.addOrReplaceChild("armorRightArm", CubeListBuilder.create(), PartPose.offset(-1.0F, 0.0F, 0.0F));
-      PartDefinition RightArm = armorRightArm.addOrReplaceChild(
-         "RightArm",
+      root.getChild("right_arm").addOrReplaceChild(
+         "right_sleeve",
          CubeListBuilder.create().texOffs(40, 16).addBox(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(1.0F)),
-         PartPose.offset(0.0F, 0.0F, 0.0F)
+         PartPose.offset(-1.0F, 0.0F, 0.0F)
       );
-      PartDefinition bipedLeftLeg = partdefinition.addOrReplaceChild("bipedLeftLeg", CubeListBuilder.create(), PartPose.offset(2.0F, 12.0F, 0.0F));
-      PartDefinition armorLeftLeg = bipedLeftLeg.addOrReplaceChild("armorLeftLeg", CubeListBuilder.create(), PartPose.offset(-4.0F, 0.0F, 0.0F));
-      PartDefinition LeftLeg = armorLeftLeg.addOrReplaceChild(
-         "LeftLeg",
-         CubeListBuilder.create().texOffs(0, 16).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.6F)).mirror(false),
-         PartPose.offset(3.9F, -1.0F, 0.0F)
-      );
-      PartDefinition armorLeftBoot = bipedLeftLeg.addOrReplaceChild("armorLeftBoot", CubeListBuilder.create(), PartPose.offset(-4.0F, 0.0F, 0.0F));
-      PartDefinition LeftBoot = armorLeftBoot.addOrReplaceChild(
-         "LeftBoot",
-         CubeListBuilder.create().texOffs(48, 0).mirror().addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(1.0F)).mirror(false),
-         PartPose.offset(3.9F, 0.0F, 0.0F)
-      );
-      PartDefinition bipedRightLeg = partdefinition.addOrReplaceChild("bipedRightLeg", CubeListBuilder.create(), PartPose.offset(-2.0F, 12.0F, 0.0F));
-      PartDefinition armorRightLeg = bipedRightLeg.addOrReplaceChild("armorRightLeg", CubeListBuilder.create(), PartPose.offset(4.0F, 0.0F, 0.0F));
-      PartDefinition RightLeg = armorRightLeg.addOrReplaceChild(
-         "RightLeg",
-         CubeListBuilder.create().texOffs(0, 16).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(0.6F)),
-         PartPose.offset(-3.9F, -1.0F, 0.0F)
-      );
-      PartDefinition armorRightBoot = bipedRightLeg.addOrReplaceChild("armorRightBoot", CubeListBuilder.create(), PartPose.offset(4.0F, 0.0F, 0.0F));
-      PartDefinition RightBoot = armorRightBoot.addOrReplaceChild(
-         "RightBoot",
-         CubeListBuilder.create().texOffs(48, 0).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, new CubeDeformation(1.0F)),
-         PartPose.offset(-3.9F, 0.0F, 0.0F)
-      );
-      PartDefinition bb_main = partdefinition.addOrReplaceChild("bb_main", CubeListBuilder.create(), PartPose.offset(0.0F, 24.0F, 0.0F));
-      return LayerDefinition.create(meshdefinition, 64, 32);
+      return LayerDefinition.create(mesh, 64, 32);
    }
 
-   public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-   }
-
-   public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int rgb) {
-      this.bipedHead.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-      this.bipedBody.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-      this.bipedLeftArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-      this.bipedRightArm.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-      this.bipedLeftLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-      this.bipedRightLeg.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-      this.bb_main.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
+   /** The joints of the vanilla model without its boxes, so the armour follows every pose. */
+   private static MeshDefinition emptyHumanoid() {
+      MeshDefinition mesh = HumanoidModel.createMesh(CubeDeformation.NONE, 0.0F);
+      mesh.getRoot().clearRecursively();
+      return mesh;
    }
 }

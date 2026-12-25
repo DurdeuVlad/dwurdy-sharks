@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "dwurdysharks:item/spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -10915167
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -6840401
+      }
+    ]
+  }
+}

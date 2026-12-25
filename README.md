@@ -8,10 +8,10 @@
 
 <p align="center">
   <a href="https://github.com/DurdeuVlad/dwurdy-sharks/releases"><img src="https://img.shields.io/github/v/release/DurdeuVlad/dwurdy-sharks?display_name=tag&label=release&color=0f8a8a" alt="Latest release"></a>
-  <a href="https://github.com/DurdeuVlad/dwurdy-sharks/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DurdeuVlad/dwurdy-sharks/ci.yml?branch=master&label=build&color=2ea44f" alt="Build status"></a>
+  <a href="https://github.com/DurdeuVlad/dwurdy-sharks/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/DurdeuVlad/dwurdy-sharks/ci.yml?branch=ver%2F26.1.2&label=build&color=2ea44f" alt="Build status"></a>
   <a href="https://github.com/DurdeuVlad/dwurdy-sharks/blob/master/LICENSE"><img src="https://img.shields.io/badge/license-LGPL--3.0-2f81f7" alt="LGPL-3.0"></a>
-  <img src="https://img.shields.io/badge/Minecraft-1.21.1-5B8731" alt="Minecraft 1.21.1">
-  <img src="https://img.shields.io/badge/NeoForge-21.1.x-e16b2f" alt="NeoForge 21.1.x">
+  <img src="https://img.shields.io/badge/Minecraft-26.1.2-5B8731" alt="Minecraft 26.1.2">
+  <img src="https://img.shields.io/badge/NeoForge-26.1.2-e16b2f" alt="NeoForge 26.1.2">
 </p>
 
 <p align="center">
@@ -23,7 +23,7 @@
   <a href="#contributing">Contributing</a>
 </p>
 
-Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github.com/PaoloBen/BensSharks)** by **benndevs / PaoloBen** for Minecraft 1.21.1 and NeoForge. It keeps the original ocean adventure alive while fixing a serious entity-persistence bug that could leave every large shark permanently loaded and leak server memory.
+Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github.com/PaoloBen/BensSharks)** by **benndevs / PaoloBen** for NeoForge on Minecraft 26.1.2 and 1.21.1, and for Forge on Minecraft 1.20.1. This branch, `ver/26.1.2`, is the Minecraft 26.1.2 version. It keeps the original ocean adventure alive while fixing a serious entity-persistence bug that could leave every large shark permanently loaded and leak server memory.
 
 > **Respect the source.** Dwurdy Sharks is an independent fork and is not endorsed or sponsored by benndevs / PaoloBen. The original project and its creative work remain credited to the original author.
 
@@ -33,13 +33,13 @@ Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github
 
 ## Download
 
-The latest release is **Dwurdy Sharks 1.5.0**, for Minecraft 1.21.1 (NeoForge) and Minecraft 1.20.1 (Forge). Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
+The latest release is **Dwurdy Sharks 1.5.1**, for Minecraft 26.1.2 (NeoForge), Minecraft 1.21.1 (NeoForge) and Minecraft 1.20.1 (Forge). Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
 
 | Target | Status |
 | --- | --- |
-| Minecraft 1.21.1 + NeoForge 21.1.x | ✅ Verified |
-| Minecraft 1.20.1 + Forge 47.x | ✅ Verified (branch [`1.20.1`](https://github.com/DurdeuVlad/dwurdy-sharks/tree/1.20.1)) |
-| GeckoLib 4.x | ✅ Required |
+| Minecraft 26.1.2 + NeoForge 26.1.2.71 or newer + GeckoLib 5.5.1 or newer | ✅ Verified (this branch) |
+| Minecraft 1.21.1 + NeoForge 21.1.x + GeckoLib 4.x | ✅ Verified (branch [`master`](https://github.com/DurdeuVlad/dwurdy-sharks/tree/master)) |
+| Minecraft 1.20.1 + Forge 47.x + GeckoLib 4.x | ✅ Verified (branch [`1.20.1`](https://github.com/DurdeuVlad/dwurdy-sharks/tree/1.20.1)) |
 
 ## Why the fork?
 
@@ -60,7 +60,7 @@ Dwurdy Sharks keeps the original content and compatibility surface while restori
 - **Frenzy fixed**: it no longer permanently changes a player's or shark's swim speed, and worlds damaged by older versions repair themselves.
 - **Buckets behave like vanilla fish buckets**, including in dispensers, and remember health and name tags.
 - **Clearer in game**: item tooltips say what to do with each odd item, recipes unlock in the recipe book, and singleplayer worlds get an in-game settings screen.
-- Full list: [release notes](docs/releases/v1.5.0-mc1.21.1.md).
+- Full list: [release notes](docs/releases/v1.5.0-mc1.21.1.md). For Minecraft 26.1.2, also read [what is different there](docs/releases/v1.5.1-mc26.1.2.md).
 
 ### 🎣 Feed the sharks
 
@@ -85,6 +85,12 @@ The fork fixes the persistent-shark despawn regression without changing the inte
 
 ## Migration
 
+### From Minecraft 1.21.1 or 1.20.1 to 26.1.2
+
+Back up the world, update to Dwurdy Sharks 1.5.0 or newer on the old Minecraft version, then open the world on 26.1.2 with the 26.1.2 jar. Sharks, items, names, stored items and game rules come along.
+
+### From Ben's Sharks
+
 Dwurdy Sharks replaces **Ben's Sharks** on Minecraft 1.21.1.
 
 1. Stop the game or server and make a world backup.
@@ -96,8 +102,9 @@ Dwurdy Sharks replaces **Ben's Sharks** on Minecraft 1.21.1.
 
 ## Requirements
 
-- Minecraft **1.21.1** with **NeoForge 21.1.x**, or Minecraft **1.20.1** with **Forge 47.x**
-- **GeckoLib 4.x**
+- Minecraft **26.1.2** with **NeoForge 26.1.2.71 or newer**, **GeckoLib 5.5.1 or newer** and **Java 25**
+- or Minecraft **1.21.1** with **NeoForge 21.1.x** and **GeckoLib 4.x**
+- or Minecraft **1.20.1** with **Forge 47.x** and **GeckoLib 4.x**
 
 See [docs/VERSIONS.md](docs/VERSIONS.md) for the version-branch and support policy. Future launcher listings should only advertise a Minecraft 1.12.x-or-newer target after that target has been built and tested.
 

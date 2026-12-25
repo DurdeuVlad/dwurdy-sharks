@@ -7,7 +7,7 @@ import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -49,7 +49,7 @@ public final class SharkFeedingProcedure {
       }
       shark.getPersistentData().remove(LEGACY_FLAG);
       if (!EntityCooldown.tryStart(shark, FED_UNTIL_TAG, cooldownTicks)) {
-         player.displayClientMessage(Component.translatable("message.dwurdysharks.feeding_cooldown"), true);
+         player.sendOverlayMessage(Component.translatable("message.dwurdysharks.feeding_cooldown"));
          return false;
       }
       living.swing(InteractionHand.MAIN_HAND, true);
@@ -68,7 +68,7 @@ public final class SharkFeedingProcedure {
          }
       }
       for (String sound : sounds) {
-         level.playSound(null, shark.blockPosition(), (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse(sound)),
+         level.playSound(null, shark.blockPosition(), BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse(sound)),
             SoundSource.NEUTRAL, 1.0F, 1.0F);
       }
       reward.accept(living, player);
@@ -86,7 +86,7 @@ public final class SharkFeedingProcedure {
    }
 
    public static void award(ServerPlayer player, String id) {
-      AdvancementHolder advancement = player.server.getAdvancements().get(ResourceLocation.parse(id));
+      AdvancementHolder advancement = player.level().getServer().getAdvancements().get(Identifier.parse(id));
       if (advancement == null) {
          return;
       }

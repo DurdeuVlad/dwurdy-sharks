@@ -60,8 +60,8 @@ public final class HomingProjectileImpactProcedure {
       InteractionHand hand = living.getMainHandItem().is(Items.SHIELD) ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
       ItemStack shield = living.getItemInHand(hand);
       if (shield.is(Items.SHIELD)) {
-         shield.hurtAndBreak(SHIELD_WEAR, living, LivingEntity.getSlotForHand(hand));
-         level.playSound(null, living.blockPosition(), SoundEvents.SHIELD_BLOCK, SoundSource.HOSTILE, 0.5F, 1.0F);
+         shield.hurtAndBreak(SHIELD_WEAR, living, hand);
+         level.playSound(null, living.blockPosition(), SoundEvents.SHIELD_BLOCK.value(), SoundSource.HOSTILE, 0.5F, 1.0F);
       }
    }
 }

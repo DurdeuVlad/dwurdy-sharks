@@ -7,9 +7,7 @@
     "aaa"
   ],
   "key": {
-    "a": {
-      "item": "dwurdysharks:axoscute"
-    }
+    "a": "dwurdysharks:axoscute"
   },
   "result": {
     "id": "dwurdysharks:jagged_chestplate",

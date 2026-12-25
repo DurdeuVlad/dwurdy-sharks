@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "dwurdysharks:item/land_mine_primed",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

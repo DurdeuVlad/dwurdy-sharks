@@ -5,9 +5,7 @@
     "a"
   ],
   "key": {
-    "a": {
-      "item": "minecraft:potato"
-    }
+    "a": "minecraft:potato"
   },
   "result": {
     "id": "dwurdysharks:starch",

@@ -1,5 +1,8 @@
 package net.mcreator.sharks.entity;
 
+import net.mcreator.sharks.utils.SharkAnimations;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksEntityTypeTags;
@@ -13,12 +16,11 @@ import net.mcreator.sharks.procedures.CookiecutterSharkOnInitialEntitySpawnProce
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.item.SharkBucketItem;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
@@ -30,7 +32,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -46,9 +48,9 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
-import net.minecraft.world.entity.animal.Dolphin;
-import net.minecraft.world.entity.animal.Turtle;
-import net.minecraft.world.entity.animal.WaterAnimal;
+import net.minecraft.world.entity.animal.dolphin.Dolphin;
+import net.minecraft.world.entity.animal.turtle.Turtle;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -60,15 +62,14 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.fluids.FluidType;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar;
+import com.geckolib.util.GeckoLibUtil;
 
 public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity {
    public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(CookiecutterSharkEntity.class, EntityDataSerializers.BOOLEAN);
@@ -153,7 +154,7 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
       this.goalSelector.addGoal(1, new PanicGoal(this, 1.2));
       this.targetSelector.addGoal(2, new HurtByTargetGoal(this, new Class[0]));
       this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, true,
-         e -> e.getType().is(DwurdySharksEntityTypeTags.COOKIECUTTER_SHARK_PREY)));
+         (e, level) -> e.is(DwurdySharksEntityTypeTags.COOKIECUTTER_SHARK_PREY)));
       this.targetSelector.addGoal(25, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
             return super.canUse() && AggressiveSharksProcedureProcedure.execute(CookiecutterSharkEntity.this.level());
@@ -188,24 +189,24 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
    }
 
    public SoundEvent getAmbientSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.ambient"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.tropical_fish.ambient"));
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.hurt"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.tropical_fish.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.death"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.tropical_fish.death"));
    }
 
-   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata) {
+   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData livingdata) {
       SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata);
       CookiecutterSharkOnInitialEntitySpawnProcedure.execute(world, this.getX(), this.getY(), this.getZ(), this);
       return retval;
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
+   public void addAdditionalSaveData(ValueOutput compound) {
       super.addAdditionalSaveData(compound);
       compound.putString("Texture", this.getTexture());
       compound.putInt("Datahealth", (Integer)this.entityData.get(DATA_health));
@@ -214,32 +215,22 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
       compound.putString("Datauuid", (String)this.entityData.get(DATA_uuid));
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
+   public void readAdditionalSaveData(ValueInput compound) {
       super.readAdditionalSaveData(compound);
-      if (compound.contains("Texture")) {
-         this.setTexture(compound.getString("Texture"));
-      }
+      compound.getString("Texture").ifPresent(this::setTexture);
 
-      if (compound.contains("Datahealth")) {
-         this.entityData.set(DATA_health, compound.getInt("Datahealth"));
-      }
+      this.entityData.set(DATA_health, compound.getIntOr("Datahealth", this.entityData.get(DATA_health)));
 
-      if (compound.contains("Datanametag")) {
-         this.entityData.set(DATA_nametag, compound.getString("Datanametag"));
-      }
+      compound.getString("Datanametag").ifPresent(value -> this.entityData.set(DATA_nametag, value));
 
-      if (compound.contains("Dataoxygen")) {
-         this.entityData.set(DATA_oxygen, compound.getInt("Dataoxygen"));
-      }
+      this.entityData.set(DATA_oxygen, compound.getIntOr("Dataoxygen", this.entityData.get(DATA_oxygen)));
 
-      if (compound.contains("Datauuid")) {
-         this.entityData.set(DATA_uuid, compound.getString("Datauuid"));
-      }
+      compound.getString("Datauuid").ifPresent(value -> this.entityData.set(DATA_uuid, value));
    }
 
    public InteractionResult mobInteract(Player sourceentity, InteractionHand hand) {
       ItemStack itemstack = sourceentity.getItemInHand(hand);
-      InteractionResult retval = InteractionResult.sidedSuccess(this.level().isClientSide());
+      InteractionResult retval = InteractionResult.SUCCESS;
       super.mobInteract(sourceentity, hand);
       double x = this.getX();
       double y = this.getY();
@@ -302,9 +293,9 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
       return builder.add(NeoForgeMod.SWIM_SPEED, 1.05);
    }
 
-   private PlayState movementPredicate(AnimationState event) {
+   private PlayState movementPredicate(AnimationTest<?> event) {
       if (this.animationprocedure.equals("empty")) {
-         if (this.isInWaterOrBubble()) {
+         if (this.isInWater()) {
             return event.setAndContinue(RawAnimation.begin().thenLoop("idle"));
          } else if (this.isSprinting()) {
             return event.setAndContinue(RawAnimation.begin().thenLoop("swim"));
@@ -320,17 +311,17 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
       }
    }
 
-   private PlayState procedurePredicate(AnimationState event) {
-      if (!this.animationprocedure.equals("empty") && event.getController().getAnimationState() == State.STOPPED
+   private PlayState procedurePredicate(AnimationTest<?> event) {
+      if (!this.animationprocedure.equals("empty") && SharkAnimations.isStopped(event.controller())
          || !this.animationprocedure.equals(this.prevAnim) && !this.animationprocedure.equals("empty")) {
          if (!this.animationprocedure.equals(this.prevAnim)) {
-            event.getController().forceAnimationReset();
+            event.controller().reset();
          }
 
-         event.getController().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
-         if (event.getController().getAnimationState() == State.STOPPED) {
+         event.controller().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
+         if (SharkAnimations.isStopped(event.controller())) {
             this.animationprocedure = "empty";
-            event.getController().forceAnimationReset();
+            event.controller().reset();
          }
       } else if (this.animationprocedure.equals("empty")) {
          this.prevAnim = "empty";
@@ -355,8 +346,8 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
    }
 
    public void registerControllers(ControllerRegistrar data) {
-      data.add(new AnimationController(this, "movement", 4, this::movementPredicate));
-      data.add(new AnimationController(this, "procedure", 4, this::procedurePredicate));
+      data.add(new AnimationController<>("movement", 4, this::movementPredicate));
+      data.add(new AnimationController<>("procedure", 4, this::procedurePredicate));
    }
 
    public AnimatableInstanceCache getAnimatableInstanceCache() {

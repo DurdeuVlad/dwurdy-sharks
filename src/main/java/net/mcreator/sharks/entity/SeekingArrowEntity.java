@@ -6,7 +6,7 @@ import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.procedures.HomingProjectileImpactProcedure;
 import net.mcreator.sharks.procedures.HomingProjectileProcedure;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -14,7 +14,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
@@ -22,15 +22,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(
-   value = Dist.CLIENT,
-   _interface = ItemSupplier.class
-)
 public class SeekingArrowEntity extends AbstractArrow implements ItemSupplier {
-   public static final ItemStack PROJECTILE_ITEM = new ItemStack((ItemLike)DwurdySharksModItems.MAELSTROM_BOW.get());
    private int knockback = 0;
 
    public SeekingArrowEntity(EntityType<? extends SeekingArrowEntity> type, Level world) {
@@ -38,16 +31,15 @@ public class SeekingArrowEntity extends AbstractArrow implements ItemSupplier {
    }
 
    public SeekingArrowEntity(EntityType<? extends SeekingArrowEntity> type, double x, double y, double z, Level world, @Nullable ItemStack firedFromWeapon) {
-      super(type, x, y, z, world, PROJECTILE_ITEM, firedFromWeapon);
+      super(type, x, y, z, world, new ItemStack((ItemLike)DwurdySharksModItems.MAELSTROM_BOW.get()), firedFromWeapon);
    }
 
    public SeekingArrowEntity(EntityType<? extends SeekingArrowEntity> type, LivingEntity entity, Level world, @Nullable ItemStack firedFromWeapon) {
-      super(type, entity, world, PROJECTILE_ITEM, firedFromWeapon);
+      super(type, entity, world, new ItemStack((ItemLike)DwurdySharksModItems.MAELSTROM_BOW.get()), firedFromWeapon);
    }
 
-   @OnlyIn(Dist.CLIENT)
    public ItemStack getItem() {
-      return PROJECTILE_ITEM;
+      return new ItemStack((ItemLike)DwurdySharksModItems.MAELSTROM_BOW.get());
    }
 
    protected ItemStack getDefaultPickupItem() {
@@ -86,7 +78,7 @@ public class SeekingArrowEntity extends AbstractArrow implements ItemSupplier {
    public void tick() {
       super.tick();
       HomingProjectileProcedure.execute(this, candidate -> true);
-      if (this.inGround) {
+      if (this.isInGround()) {
          this.discard();
       }
    }
@@ -114,7 +106,7 @@ public class SeekingArrowEntity extends AbstractArrow implements ItemSupplier {
          entity.getX(),
          entity.getY(),
          entity.getZ(),
-         (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.deactivate")),
+         BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.conduit.deactivate")),
          SoundSource.PLAYERS,
          1.0F,
          1.0F / (random.nextFloat() * 0.5F + 1.0F) + power / 2.0F
@@ -141,7 +133,7 @@ public class SeekingArrowEntity extends AbstractArrow implements ItemSupplier {
             entity.getX(),
             entity.getY(),
             entity.getZ(),
-            (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.deactivate")),
+            BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.conduit.deactivate")),
             SoundSource.PLAYERS,
             1.0F,
             1.0F / (RandomSource.create().nextFloat() * 0.5F + 1.0F)

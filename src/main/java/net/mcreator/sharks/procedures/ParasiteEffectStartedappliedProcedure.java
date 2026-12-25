@@ -2,7 +2,7 @@ package net.mcreator.sharks.procedures;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -17,7 +17,7 @@ public class ParasiteEffectStartedappliedProcedure {
                _level.playSound(
                   null,
                   BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.enter")),
+                  BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.beehive.enter")),
                   SoundSource.NEUTRAL,
                   1.0F,
                   1.0F
@@ -27,7 +27,7 @@ public class ParasiteEffectStartedappliedProcedure {
                   entity.getX(),
                   entity.getY(),
                   entity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.enter")),
+                  BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.beehive.enter")),
                   SoundSource.NEUTRAL,
                   1.0F,
                   1.0F,

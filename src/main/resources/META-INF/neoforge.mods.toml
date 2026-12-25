@@ -7,26 +7,26 @@ modId="dwurdysharks"
 version="${file.jarVersion}"
 displayName="Dwurdy Sharks"
 displayURL="https://github.com/DurdeuVlad/dwurdy-sharks"
-logoFile="logo.png"
+iconFile="logo.png"
 credits="Community maintenance fork of Ben's Sharks, originally a solo project by benndevs (1st Year Computer Science student)."
 authors="benndevs, Dwurdy"
 description="A simplistic approach towards one of the ocean's most complex creatures. Maintained fork of Ben's Sharks: wild sharks despawn normally, everything is configurable, and it is tested on dedicated servers beside other mods."
 enumExtensions="META-INF/enumextensions.json"
 
-# Start of user code block mod configuration
-# End of user code block mod configuration
+[[mixins]]
+config="dwurdysharks.mixins.json"
 
 [[dependencies.dwurdysharks]]
 modId="neoforge"
 type="required"
-versionRange="[21.1,21.2)"
+versionRange="[26.1.2.71,26.1.3)"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.dwurdysharks]]
 modId="minecraft"
 type="required"
-versionRange="[1.21.1]"
+versionRange="[26.1.2]"
 ordering="AFTER"
 side="BOTH"
 
@@ -34,7 +34,7 @@ side="BOTH"
 [[dependencies.dwurdysharks]]
 modId="geckolib"
 type="required"
-versionRange="[4,5)"
+versionRange="[5.5.1,6)"
 ordering="NONE"
 side="BOTH"
 

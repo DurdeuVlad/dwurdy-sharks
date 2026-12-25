@@ -2,8 +2,8 @@
 
 ## Build gate
 
-The current maintained target is Minecraft 1.21.1 on NeoForge 21.1.x with
-Java 21. Run:
+The current maintained target is Minecraft 26.1.2 on NeoForge 26.1.2.71 or newer with
+Java 25. Run:
 
 ```powershell
 .\gradlew.bat clean build
@@ -38,20 +38,20 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 48 required tests passed` with no `(optional) ... failed` warnings.
+`All 52 required tests passed` with no `(optional) ... failed` warnings.
 
 Required tests:
 
 | Batch | Covers |
 |---|---|
-| `aggressive_off` / `aggressive_on` / `aggressive_whaleshark` / `aggressive_tamed` | `dwurdySharksAggressiveSharks` gamerule gating; filter feeders never target; tamed sharks never target owner |
+| `aggressive_off` / `aggressive_on` / `aggressive_whaleshark` / `aggressive_tamed` | `dwurdysharks:aggressive_sharks` gamerule gating; filter feeders never target; tamed sharks never target owner |
 | `tamed_follow` | tamed sharks do not path to an owner standing on land |
 | `spawn_biomes` | `SpawnPlacements.checkSpawnRules` rejects river/swamp/plains, accepts ocean biomes; every biome carrying mod spawn data is in `dwurdysharks:shark_spawning_oceans` |
 | `dryout_once` | dryout effect applies exactly once after the 600-tick delay and counts down; `workQueue` stays flat while beached |
-| `cap` | natural spawns plateau at exactly `dwurdySharksLargeSharkLocalCap=8` out of 40 attempts; cancelled spawns never join the world |
+| `cap` | natural spawns plateau at exactly `dwurdysharks:large_shark_local_cap=8` out of 40 attempts; cancelled spawns never join the world |
 | `cap_exemptions` | tamed, named, and persistence-required sharks bypass the cap; a 9th wild shark is rejected |
 | `cap_abuse` | 2,000-attempt spawn storm plateaus at 8, post-storm P95 < 50 ms, no workQueue growth |
-| `cap_disabled` | `dwurdySharksLargeSharkLocalCap=0` disables enforcement, 150/150 spawn, heap is reclaimed after despawn+GC |
+| `cap_disabled` | `dwurdysharks:large_shark_local_cap=0` disables enforcement, 150/150 spawn, heap is reclaimed after despawn+GC |
 | `despawn` | wild shark despawns past 128 blocks; tamed shark persists |
 
 Optional (timed) stress profiles — each runs at least
@@ -60,7 +60,7 @@ Optional (timed) stress profiles — each runs at least
 | Batch | Profile |
 |---|---|
 | `stress_baseline` | empty-world reference; asserts zero mod entities after purge and P95 < 50 ms |
-| `stress_population_100` | 100 mixed sharks (prey species included) with per-sample top-up, survival player present, `dwurdySharksAggressiveSharks=true` |
+| `stress_population_100` | 100 mixed sharks (prey species included) with per-sample top-up, survival player present, `dwurdysharks:aggressive_sharks=true` |
 | `stress_population_500` | same at target 500; asserts the sustained trough stays >= target/4 |
 | `stress_dryout_beached` | 60 beached sharks per 1,200 ticks; asserts queue growth stays linear in live beached count (`start + 128 + 8 per beached shark`) |
 | `stress_item_eat` | 70 filter feeders + 30 item drops per 600 ticks, top-up maintained |
@@ -90,7 +90,7 @@ external profiler. This is a **documented deviation** from the original
 request to profile with Spark: Spark is not a test-runtime dependency, so the
 GameTest server cannot load it. To collect Spark evidence on a real server:
 
-1. Build the jar (`.\gradlew.bat build`) and install it plus GeckoLib 4.7.x and
+1. Build the jar (`.\gradlew.bat build`) and install it plus GeckoLib 5.5.x and
    [spark](https://spark.lucko.me/) on a dedicated test server.
 2. Run `/spark tps` and `/spark profiler start --timeout 300` under each load
    profile above, then compare spark's MSPT/P95 with the GameTest numbers.
@@ -103,9 +103,25 @@ For a dedicated-server smoke boot, run `./gradlew runServer --no-daemon` (or
 `Done`, then stop the test server. This confirms that NeoForge can discover the
 mod and its required GeckoLib dependency on the target version.
 
+## Real server checks
+
+These two run on every change in `ci.yml`, with the oldest and the newest supported NeoForge and
+GeckoLib. They need bash, Python 3, `unzip` and Java 25.
+
+```bash
+./gradlew build
+tools/ci-production-boot.sh 26.1.2.130 5.5.3 /tmp/sharks-server
+tools/ci-world-upgrade.sh /tmp/sharks-server
+```
+
+The first starts a real NeoForge server with the release jar, summons all 23 creatures and fails on
+any error in the log. The second opens a world saved on 1.21.1 and one saved on 1.20.1
+(`tools/fixtures`) and checks that items, stored items, names, owners, gear and game rules are
+still there.
+
 ## Persistent-shark regression check
 
-Run a dedicated test world with the built jar and GeckoLib 4.x installed.
+Run a dedicated test world with the built jar and GeckoLib 5.5.x installed.
 
 1. Spawn a wild large shark with its spawn egg in a safe ocean test area.
 2. Travel far enough away for the normal mob-despawn distance and wait for

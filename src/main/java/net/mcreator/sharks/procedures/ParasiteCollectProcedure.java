@@ -5,7 +5,7 @@ import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -45,7 +45,7 @@ public class ParasiteCollectProcedure {
                      _level.playSound(
                         null,
                         BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.exit")),
+                        BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.beehive.exit")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -55,7 +55,7 @@ public class ParasiteCollectProcedure {
                         entity.getX(),
                         entity.getY(),
                         entity.getZ(),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.exit")),
+                        BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.beehive.exit")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -92,7 +92,7 @@ public class ParasiteCollectProcedure {
                      _levelx.playSound(
                         null,
                         BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.exit")),
+                        BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.beehive.exit")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -102,7 +102,7 @@ public class ParasiteCollectProcedure {
                         entity.getX(),
                         entity.getY(),
                         entity.getZ(),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.beehive.exit")),
+                        BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.beehive.exit")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,

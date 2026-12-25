@@ -20,11 +20,11 @@ if ($persistenceCalls) {
 
 $metadata = Get-Content (Join-Path $root 'src/main/resources/META-INF/neoforge.mods.toml') -Raw
 if ($metadata -notmatch 'modId="dwurdysharks"') { throw 'The mod id must remain dwurdysharks.' }
-if ($metadata -notmatch 'modId="neoforge"\s+type="required"\s+versionRange="\[21\.1,21\.2\)"') {
-    throw 'NeoForge 21.1.x must remain the declared target range.'
+if ($metadata -notmatch 'modId="neoforge"\s+type="required"\s+versionRange="\[26\.1\.2\.71,26\.1\.3\)"') {
+    throw 'NeoForge 26.1.2 must remain the declared target range.'
 }
-if ($metadata -notmatch 'modId="geckolib"\s+type="required"\s+versionRange="\[4,5\)"') {
-    throw 'GeckoLib 4.x must remain a required dependency.'
+if ($metadata -notmatch 'modId="geckolib"\s+type="required"\s+versionRange="\[5\.5\.1,6\)"') {
+    throw 'GeckoLib 5.5 must remain a required dependency.'
 }
 
 Write-Output 'Persistence regression guard passed.'

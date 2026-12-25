@@ -5,7 +5,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.Item.Properties;
 
 public class AxoleatherItem extends Item {
-   public AxoleatherItem() {
-      super(new Properties().stacksTo(64).rarity(Rarity.COMMON));
+   public AxoleatherItem(Properties properties) {
+      super(properties.stacksTo(64).rarity(Rarity.COMMON));
    }
 }

@@ -7,15 +7,9 @@
     "aaa"
   ],
   "key": {
-    "a": {
-      "item": "dwurdysharks:axoscute"
-    },
-    "b": {
-      "item": "dwurdysharks:axoleather"
-    },
-    "c": {
-      "item": "dwurdysharks:mutated_egg"
-    }
+    "a": "dwurdysharks:axoscute",
+    "b": "dwurdysharks:axoleather",
+    "c": "dwurdysharks:mutated_egg"
   },
   "result": {
     "id": "dwurdysharks:egg_capsule",

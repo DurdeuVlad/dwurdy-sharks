@@ -34,7 +34,7 @@ public class SealingRecipeBrewingRecipe implements IBrewingRecipe {
    }
 
    public boolean isIngredient(ItemStack ingredient) {
-      return Ingredient.of(new ItemStack[]{new ItemStack((ItemLike)DwurdySharksModItems.SUCKER.get())}).test(ingredient);
+      return ingredient.is(DwurdySharksModItems.SUCKER.get());
    }
 
    public ItemStack getOutput(ItemStack input, ItemStack ingredient) {

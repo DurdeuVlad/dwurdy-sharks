@@ -244,5 +244,19 @@
   "dwurdysharks.configuration.whale_shark": "Whale Shark",
   "dwurdysharks.configuration.whale_sharkEnabled": "Whale Shark spawns",
   "dwurdysharks.configuration.whitetip_shark": "Oceanic Whitetip Shark",
-  "dwurdysharks.configuration.whitetip_sharkEnabled": "Oceanic Whitetip Shark spawns"
+  "dwurdysharks.configuration.whitetip_sharkEnabled": "Oceanic Whitetip Shark spawns",
+  "gamerule.dwurdysharks.aggressive_sharks": "Sharks hunt players",
+  "gamerule.dwurdysharks.aggressive_sharks.description": "Large sharks and barracudas attack players on their own. When off, they only fight back.",
+  "gamerule.dwurdysharks.large_shark_local_cap": "Most large sharks in one area",
+  "gamerule.dwurdysharks.large_shark_local_cap.description": "How many wild large sharks may live within the spawn cap radius. 0 removes the limit.",
+  "gamerule.dwurdysharks.ambient_fish_local_cap": "Most small fish in one area",
+  "gamerule.dwurdysharks.ambient_fish_local_cap.description": "How many wild krill, remoras and pilot fish may live within the spawn cap radius. 0 removes the limit.",
+  "gamerule.dwurdysharks.spawn_cap_radius": "Shark spawn cap radius",
+  "gamerule.dwurdysharks.spawn_cap_radius.description": "Distance in blocks within which the area limits count sharks and fish.",
+  "gamerule.dwurdysharks.enforce_cap_for_manual_spawns": "Shark limits apply to commands and spawn eggs",
+  "gamerule.dwurdysharks.enforce_cap_for_manual_spawns.description": "When on, /summon, spawn eggs and dispensers stop at the limits too.",
+  "gamerule.dwurdysharks.large_shark_global_cap": "Most large sharks per dimension",
+  "gamerule.dwurdysharks.large_shark_global_cap.description": "-1 uses the value in dwurdysharks-server.toml, 0 removes the limit.",
+  "gamerule.dwurdysharks.ambient_fish_global_cap": "Most small fish per dimension",
+  "gamerule.dwurdysharks.ambient_fish_global_cap.description": "-1 uses the value in dwurdysharks-server.toml, 0 removes the limit."
 }

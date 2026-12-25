@@ -7,9 +7,12 @@ import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModBlockEntities;
 import net.mcreator.sharks.procedures.SharkPlushieOnBlockRightClickedProcedure;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -33,7 +36,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.FluidState;
@@ -46,27 +49,27 @@ import net.neoforged.neoforge.common.util.DeferredSoundType;
 
 public class SharkPlushieBlock extends BaseEntityBlock implements SimpleWaterloggedBlock, EntityBlock {
    public static final IntegerProperty ANIMATION = IntegerProperty.create("animation", 0, 1);
-   public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+   public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-   public static final MapCodec<SharkPlushieBlock> CODEC = simpleCodec(properties -> new SharkPlushieBlock());
+   public static final MapCodec<SharkPlushieBlock> CODEC = simpleCodec(SharkPlushieBlock::new);
 
    public MapCodec<SharkPlushieBlock> codec() {
       return CODEC;
    }
 
-   public SharkPlushieBlock() {
+   public SharkPlushieBlock(Properties properties) {
       super(
-         Properties.of()
+         properties
             .ignitedByLava()
             .sound(
                new DeferredSoundType(
                   1.0F,
                   1.0F,
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.wool.break")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.wool.step")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.wool.place")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.wool.hit")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:squeak"))
+                  () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.wool.break")),
+                  () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.wool.step")),
+                  () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.wool.place")),
+                  () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.wool.hit")),
+                  () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("dwurdysharks:squeak"))
                )
             )
             .strength(1.0F)
@@ -80,7 +83,7 @@ public class SharkPlushieBlock extends BaseEntityBlock implements SimpleWaterlog
    }
 
    public RenderShape getRenderShape(BlockState state) {
-      return RenderShape.ENTITYBLOCK_ANIMATED;
+      return RenderShape.INVISIBLE;
    }
 
    @Nullable
@@ -88,11 +91,11 @@ public class SharkPlushieBlock extends BaseEntityBlock implements SimpleWaterlog
       return ((BlockEntityType)DwurdySharksModBlockEntities.SHARK_PLUSH_BLOCK.get()).create(blockPos, blockState);
    }
 
-   public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+   public boolean propagatesSkylightDown(BlockState state) {
       return state.getFluidState().isEmpty();
    }
 
-   public int getLightBlock(BlockState state, BlockGetter worldIn, BlockPos pos) {
+   public int getLightDampening(BlockState state) {
       return 0;
    }
 
@@ -126,12 +129,14 @@ public class SharkPlushieBlock extends BaseEntityBlock implements SimpleWaterlog
       return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
    }
 
-   public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor world, BlockPos currentPos, BlockPos facingPos) {
+   public BlockState updateShape(
+      BlockState state, LevelReader world, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random
+   ) {
       if ((Boolean)state.getValue(WATERLOGGED)) {
-         world.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
+         ticks.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
       }
 
-      return super.updateShape(state, facing, facingState, world, currentPos, facingPos);
+      return super.updateShape(state, world, ticks, currentPos, facing, facingPos, facingState, random);
    }
 
    public List<ItemStack> getDrops(BlockState state, net.minecraft.world.level.storage.loot.LootParams.Builder builder) {

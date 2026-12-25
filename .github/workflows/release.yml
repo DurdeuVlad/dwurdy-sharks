@@ -1,12 +1,14 @@
 name: Release
 
 # Publishes the built jar to CurseForge. Runs only on version tags (v*) or a
-# manual dispatch — never on ordinary branch pushes.
+# manual dispatch, never on ordinary branch pushes. This copy lives on the ver/26.1.2
+# branch: tag a 26.1.2 commit as v<mod_version>-mc26.1.2 (for example
+# v1.4.1-mc26.1.2) so it never collides with the 1.21.1 tag v<mod_version>.
 #
 # Required repository configuration before triggering:
-#   Variable: CURSEFORGE_PROJECT_ID — the Dwurdy Sharks CurseForge project ID
+#   Variable: CURSEFORGE_PROJECT_ID: the Dwurdy Sharks CurseForge project ID
 #             (do NOT reuse upstream Ben's Sharks project 987388)
-#   Secret:   CURSEFORGE_TOKEN      — CurseForge API token with upload rights
+#   Secret:   CURSEFORGE_TOKEN: CurseForge API token with upload rights
 # The "Require release configuration" step fails fast if either is missing.
 
 on:
@@ -25,11 +27,11 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
 
-      - name: Set up Java 21
+      - name: Set up Java 25
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: '21'
+          java-version: '25'
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -37,15 +39,27 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Verify persistence regression guard
+      - name: Static regression guards
         shell: pwsh
-        run: ./tools/verify-persistence.ps1
+        run: |
+          Get-ChildItem tools -Filter 'verify-*.ps1' | Sort-Object Name | ForEach-Object {
+            & $_.FullName
+            if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "$($_.Name) failed" }
+          }
 
       - name: Run GameTest suite
-        run: ./gradlew runGameTestServer --no-daemon
+        run: |
+          ./gradlew runGameTestServer --no-daemon -PsharksStressSeconds=15 -PsharksTickBudgetScale=3 2>&1 | tee gametest.log
+          grep -q 'All [0-9]* required tests passed' gametest.log
 
       - name: Build mod
         run: ./gradlew build --no-daemon
+
+      - name: Boot the release jar on the NeoForge 26.1.2 server
+        run: |
+          chmod +x tools/ci-production-boot.sh tools/ci-world-upgrade.sh
+          tools/ci-production-boot.sh 26.1.2.130 5.5.3 "$RUNNER_TEMP/server"
+          tools/ci-world-upgrade.sh "$RUNNER_TEMP/server"
 
       - name: Read mod version
         id: props
@@ -74,18 +88,18 @@ jobs:
         with:
           curseforge-id: ${{ vars.CURSEFORGE_PROJECT_ID }}
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-          files: build/libs/!(*-@(dev|sources|javadoc)).jar
-          name: Dwurdy Sharks ${{ steps.props.outputs.mod_version }} for Minecraft 1.21.1
+          files: build/libs/dwurdysharks-*+mc26.1.2-neoforge.jar
+          name: Dwurdy Sharks ${{ steps.props.outputs.mod_version }} for Minecraft 26.1.2 NeoForge
           version: ${{ steps.props.outputs.mod_version }}
           version-type: release
-          changelog-file: docs/releases/v${{ steps.props.outputs.mod_version }}-mc1.21.1.md
+          changelog-file: docs/releases/v${{ steps.props.outputs.mod_version }}-mc26.1.2.md
           loaders: |
             neoforge
           environment: client | server
           game-versions: |
-            1.21.1
+            26.1.2
           java: |
-            Java 21
+            Java 25
           dependencies: |
             geckolib(required){curseforge:388172}
           retry-attempts: 3

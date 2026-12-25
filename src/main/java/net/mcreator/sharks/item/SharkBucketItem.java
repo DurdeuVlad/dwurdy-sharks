@@ -16,11 +16,11 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BucketItem;
@@ -31,7 +31,10 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ClipContext;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
@@ -49,8 +52,8 @@ public class SharkBucketItem extends Item {
    private static final String DATA_KEY = "SharkData";
    private final Supplier<? extends EntityType<? extends Mob>> type;
 
-   public SharkBucketItem(Supplier<? extends EntityType<? extends Mob>> type) {
-      super(new Properties().stacksTo(1).rarity(Rarity.COMMON).craftRemainder(Items.WATER_BUCKET));
+   public SharkBucketItem(Supplier<? extends EntityType<? extends Mob>> type, Properties properties) {
+      super(properties.stacksTo(1).rarity(Rarity.COMMON).craftRemainder(Items.WATER_BUCKET));
       this.type = type;
    }
 
@@ -80,8 +83,7 @@ public class SharkBucketItem extends Item {
       if (mob.hasCustomName()) {
          stack.set(DataComponents.CUSTOM_NAME, mob.getCustomName());
       }
-      CompoundTag saved = new CompoundTag();
-      mob.addAdditionalSaveData(saved);
+      CompoundTag saved = saveWithoutId(mob);
       CompoundTag kept = new CompoundTag();
       kept.putFloat("Health", mob.getHealth());
       for (String key : new String[]{"Texture", "Owner", "Sitting", "Age"}) {
@@ -94,15 +96,14 @@ public class SharkBucketItem extends Item {
 
    private void loadFrom(ItemStack stack, Mob mob) {
       CompoundTag data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-      CompoundTag kept = data.getCompound(DATA_KEY);
+      CompoundTag kept = data.getCompoundOrEmpty(DATA_KEY);
       if (!kept.isEmpty()) {
-         CompoundTag full = new CompoundTag();
-         mob.addAdditionalSaveData(full);
+         CompoundTag full = saveWithoutId(mob);
          full.merge(kept);
-         mob.readAdditionalSaveData(full);
-      } else if (data.contains("health")) {
+         mob.load(TagValueInput.create(ProblemReporter.DISCARDING, mob.registryAccess(), full));
+      } else {
          // Buckets filled by 1.4.1 and older.
-         float health = (float)data.getDouble("health");
+         float health = (float)data.getDoubleOr("health", 0.0);
          if (health > 0.0F) {
             mob.setHealth(health);
          }
@@ -115,8 +116,14 @@ public class SharkBucketItem extends Item {
       mob.setPersistenceRequired();
    }
 
+   private static CompoundTag saveWithoutId(Mob mob) {
+      TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, mob.registryAccess());
+      mob.saveWithoutId(output);
+      return output.buildResult();
+   }
+
    private void release(ServerLevel level, ItemStack stack, BlockPos pos, @Nullable Player player) {
-      Mob mob = this.type.get().create(level, null, pos, MobSpawnType.BUCKET, true, false);
+      Mob mob = this.type.get().create(level, null, pos, EntitySpawnReason.BUCKET, true, false);
       if (mob == null) {
          return;
       }
@@ -126,29 +133,29 @@ public class SharkBucketItem extends Item {
    }
 
    @Override
-   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+   public InteractionResult use(Level level, Player player, InteractionHand hand) {
       ItemStack stack = player.getItemInHand(hand);
       BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
       if (hit.getType() != HitResult.Type.BLOCK) {
-         return InteractionResultHolder.pass(stack);
+         return InteractionResult.PASS;
       }
       BlockPos clicked = hit.getBlockPos();
       Direction face = hit.getDirection();
       BlockPos beside = clicked.relative(face);
       if (!level.mayInteract(player, clicked) || !player.mayUseItemAt(beside, face, stack)) {
-         return InteractionResultHolder.fail(stack);
+         return InteractionResult.FAIL;
       }
       BlockState state = level.getBlockState(clicked);
       BlockPos target = state.getBlock() instanceof LiquidBlockContainer container
          && container.canPlaceLiquid(player, level, clicked, state, Fluids.WATER) ? clicked : beside;
       if (!((BucketItem)Items.WATER_BUCKET).emptyContents(player, level, target, hit, stack)) {
-         return InteractionResultHolder.fail(stack);
+         return InteractionResult.FAIL;
       }
       if (level instanceof ServerLevel serverLevel) {
          this.release(serverLevel, stack, target, player);
       }
       player.awardStat(Stats.ITEM_USED.get(this));
-      return InteractionResultHolder.sidedSuccess(BucketItem.getEmptySuccessItem(stack, player), level.isClientSide());
+      return InteractionResult.SUCCESS.heldItemTransformedTo(BucketItem.getEmptySuccessItem(stack, player));
    }
 
    /** Lets dispensers empty the bucket, as they do for vanilla fish buckets. */

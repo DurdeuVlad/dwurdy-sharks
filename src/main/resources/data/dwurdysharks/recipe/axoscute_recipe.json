@@ -1,12 +1,7 @@
 {
   "type": "minecraft:smithing_transform",
-  "template": [],
-  "base": {
-    "item": "dwurdysharks:axoleather"
-  },
-  "addition": {
-    "item": "minecraft:turtle_scute"
-  },
+  "base": "dwurdysharks:axoleather",
+  "addition": "minecraft:turtle_scute",
   "result": {
     "id": "dwurdysharks:axoscute"
   }

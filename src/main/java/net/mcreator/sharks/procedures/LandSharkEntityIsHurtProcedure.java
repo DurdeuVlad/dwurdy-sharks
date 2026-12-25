@@ -23,7 +23,7 @@ public class LandSharkEntityIsHurtProcedure {
 
    private static void execute(@Nullable Event event, Entity entity) {
       if (entity != null) {
-         if (entity instanceof LandSharkEntity && !entity.isInWaterOrBubble() && entity instanceof LandSharkEntity) {
+         if (entity instanceof LandSharkEntity && !entity.isInWater() && entity instanceof LandSharkEntity) {
             ((LandSharkEntity)entity).setAnimation("hurt");
          }
       }

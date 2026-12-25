@@ -1,7 +1,5 @@
 package net.mcreator.sharks.client.model;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -11,12 +9,12 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 
-public class ModelSeekingArrow<T extends Entity> extends EntityModel<T> {
+public class ModelSeekingArrow extends EntityModel<ArrowRenderState> {
    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(
-      ResourceLocation.fromNamespaceAndPath("dwurdysharks", "model_seeking_arrow"), "main"
+      Identifier.fromNamespaceAndPath("dwurdysharks", "model_seeking_arrow"), "main"
    );
    public final ModelPart SeekingArrow;
    public final ModelPart Arrow;
@@ -32,6 +30,7 @@ public class ModelSeekingArrow<T extends Entity> extends EntityModel<T> {
    public final ModelPart body;
 
    public ModelSeekingArrow(ModelPart root) {
+      super(root);
       this.SeekingArrow = root.getChild("SeekingArrow");
       this.Arrow = this.SeekingArrow.getChild("Arrow");
       this.left_spike = this.Arrow.getChild("left_spike");
@@ -100,12 +99,5 @@ public class ModelSeekingArrow<T extends Entity> extends EntityModel<T> {
          PartPose.offset(0.0F, -27.0F, 0.0F)
       );
       return LayerDefinition.create(meshdefinition, 32, 32);
-   }
-
-   public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int rgb) {
-      this.SeekingArrow.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-   }
-
-   public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
    }
 }

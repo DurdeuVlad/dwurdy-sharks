@@ -1,25 +1,85 @@
 plugins {
     id 'java-library'
-    id 'net.neoforged.gradle.userdev' version '7.0.185'
+    id 'net.neoforged.moddev' version '2.0.151'
 }
 
 group = 'com.dwurdy'
-version = mod_version
+version = "${mod_version}+mc${minecraft_version}-neoforge"
+
+base {
+    archivesName = 'dwurdysharks'
+}
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
 }
 
 repositories {
-    maven { url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+    maven {
+        name = 'MavenCentralMirror'
+        url = 'https://maven-central.storage-download.googleapis.com/maven2/'
+    }
+    maven {
+        name = 'GeckoLib'
+        url = 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/'
+        content {
+            includeGroupByRegex 'software\\.bernie.*'
+            includeGroup 'com.eliotlash.mclib'
+            includeGroup 'com.geckolib'
+        }
+    }
+}
+
+neoForge {
+    version = neo_version
+
+    // GeckoLib adds this interface to the vanilla render states at run time; the compiler has to know it too.
+    interfaceInjectionData.from(file("gradle/geckolib-interfaces.json"))
+
+    runs {
+        client {
+            client()
+            // Smoke tests pass e.g. -PclientArgs="--quickPlayMultiplayer 127.0.0.1:25565 --username Tester".
+            if (project.hasProperty('clientArgs')) {
+                programArguments.addAll(project.property('clientArgs').toString().split(' ').toList())
+            }
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        gameTestServer {
+            type = 'gameTestServer'
+            systemProperty 'neoforge.enabledGameTestNamespaces', mod_id
+            // Wall-clock seconds per optional stress profile (docs/TESTING.md); -PsharksStressSeconds=N to shorten.
+            systemProperty 'sharks.stress.seconds', (project.findProperty('sharksStressSeconds') ?: '300').toString()
+        }
+        configureEach {
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+            logLevel = org.slf4j.event.Level.INFO
+        }
+    }
+
+    mods {
+        dwurdysharks {
+            sourceSet sourceSets.main
+        }
+    }
 }
 
 dependencies {
-    implementation "net.neoforged:neoforge:${neo_version}"
-    implementation 'software.bernie.geckolib:geckolib-neoforge-1.21.1:4.7.3'
+    implementation "com.geckolib:geckolib-neoforge-26.1.2:${geckolib_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
 }
 
 jar {
+    from('LICENSE') {
+        into 'META-INF'
+    }
     manifest {
         attributes([
             'Specification-Title'   : mod_name,

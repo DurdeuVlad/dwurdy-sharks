@@ -2,18 +2,10 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:tropical_fish"
-    },
-    {
-      "item": "dwurdysharks:raw_barracuda"
-    },
-    {
-      "item": "minecraft:bone_meal"
-    },
-    {
-      "item": "minecraft:bucket"
-    }
+    "minecraft:tropical_fish",
+    "dwurdysharks:raw_barracuda",
+    "minecraft:bone_meal",
+    "minecraft:bucket"
   ],
   "result": {
     "id": "dwurdysharks:fish_bucket",

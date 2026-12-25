@@ -4,7 +4,7 @@ import net.mcreator.sharks.DwurdySharksMod;
 import net.mcreator.sharks.entity.AxodileEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
@@ -22,11 +22,11 @@ public class AxodileOnEntityTickUpdateProcedure {
          double velocityZ = 0.0;
          if (entity instanceof AxodileEntity) {
             velocityY = entity.getDeltaMovement().y();
-            if (velocityY > 0.0 && !entity.isInWaterOrBubble()) {
+            if (velocityY > 0.0 && !entity.isInWater()) {
                if (entity instanceof AxodileEntity) {
                   ((AxodileEntity)entity).setAnimation("landjump");
                }
-            } else if (velocityY == 0.0 && !entity.isInWaterOrBubble() && entity instanceof AxodileEntity) {
+            } else if (velocityY == 0.0 && !entity.isInWater() && entity instanceof AxodileEntity) {
                ((AxodileEntity)entity).setAnimation("idle");
             }
          }
@@ -36,8 +36,8 @@ public class AxodileOnEntityTickUpdateProcedure {
             && world.isEmptyBlock(BlockPos.containing(x, y + 1.0, z))
             && (
                !world.getBlockState(BlockPos.containing(x, y - 2.0, z)).canOcclude()
-                  || !world.getBlockState(BlockPos.containing(x, y - 2.0, z)).is(BlockTags.create(ResourceLocation.parse("minecraft:ice")))
-                  || !world.getBlockState(BlockPos.containing(x, y - 2.0, z)).is(BlockTags.create(ResourceLocation.parse("minecraft:glass")))
+                  || !world.getBlockState(BlockPos.containing(x, y - 2.0, z)).is(BlockTags.create(Identifier.parse("minecraft:ice")))
+                  || !world.getBlockState(BlockPos.containing(x, y - 2.0, z)).is(BlockTags.create(Identifier.parse("minecraft:glass")))
             )) {
             entity.setDeltaMovement(new Vec3(entity.getDeltaMovement().x(), 1.0, entity.getDeltaMovement().z()));
             if (entity instanceof AxodileEntity) {
@@ -49,7 +49,7 @@ public class AxodileOnEntityTickUpdateProcedure {
                   _level.playSound(
                      null,
                      BlockPos.containing(x, y, z),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.dolphin.jump")),
+                     BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.dolphin.jump")),
                      SoundSource.BLOCKS,
                      0.25F,
                      1.0F
@@ -59,7 +59,7 @@ public class AxodileOnEntityTickUpdateProcedure {
                      x,
                      y,
                      z,
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.dolphin.jump")),
+                     BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.dolphin.jump")),
                      SoundSource.BLOCKS,
                      0.25F,
                      1.0F,

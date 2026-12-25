@@ -17,8 +17,8 @@ public final class LandSharkOnEntityTickUpdateProcedure {
          return;
       }
       // "Sitting" is stored inverted: it is true while the shark is free to move. The pose flag is not saved, so restore it here.
-      shark.setShiftKeyDown(shark.isTame() && !shark.getPersistentData().getBoolean("Sitting"));
-      if (shark.isInWaterOrBubble()) {
+      shark.setShiftKeyDown(shark.isTame() && !shark.getPersistentData().getBooleanOr("Sitting", false));
+      if (shark.isInWater()) {
          shark.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY, 20, 3, true, false));
          shark.setAnimation("swim");
       } else {

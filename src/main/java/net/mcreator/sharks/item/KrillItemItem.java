@@ -5,7 +5,7 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.Item.Properties;
 
 public class KrillItemItem extends Item {
-   public KrillItemItem() {
-      super(new Properties().stacksTo(64).rarity(Rarity.COMMON));
+   public KrillItemItem(Properties properties) {
+      super(properties.stacksTo(64).rarity(Rarity.COMMON));
    }
 }

@@ -27,7 +27,7 @@ public class MakoSharkEntityIsHurtProcedure {
 
    private static void execute(@Nullable Event event, LevelAccessor world, Entity entity) {
       if (entity != null) {
-         if (entity instanceof MakoSharkEntity && entity.isInWaterOrBubble()) {
+         if (entity instanceof MakoSharkEntity && entity.isInWater()) {
             if (entity instanceof MakoSharkEntity) {
                ((MakoSharkEntity)entity).setAnimation("sprint");
             }

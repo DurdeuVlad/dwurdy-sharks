@@ -3,7 +3,7 @@ package net.mcreator.sharks.procedures;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
@@ -23,7 +23,7 @@ public class MaelstromBowRightclickedProcedure {
                _level.playSound(
                   null,
                   BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.ambient.short")),
+                  BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.conduit.ambient.short")),
                   SoundSource.NEUTRAL,
                   2.0F,
                   1.0F
@@ -33,7 +33,7 @@ public class MaelstromBowRightclickedProcedure {
                   entity.getX(),
                   entity.getY(),
                   entity.getZ(),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.conduit.ambient.short")),
+                  BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.conduit.ambient.short")),
                   SoundSource.NEUTRAL,
                   2.0F,
                   1.0F,

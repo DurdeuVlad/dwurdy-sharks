@@ -6,3 +6,4 @@ run/
 .gradle/
 *.orig
 *.bak
+__pycache__/

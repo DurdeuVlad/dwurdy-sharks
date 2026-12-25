@@ -1,5 +1,8 @@
 package net.mcreator.sharks.entity;
 
+import net.mcreator.sharks.utils.SharkAnimations;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksEntityTypeTags;
@@ -16,12 +19,11 @@ import net.mcreator.sharks.procedures.BarracudaOnEntityTickUpdateProcedure;
 import net.mcreator.sharks.procedures.BarracudaOnInitialEntitySpawnProcedure;
 import net.mcreator.sharks.item.SharkBucketItem;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -34,7 +36,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -60,15 +62,14 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.fluids.FluidType;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar;
+import com.geckolib.util.GeckoLibUtil;
 
 public class BarracudaEntity extends PathfinderMob implements GeoEntity {
    public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(BarracudaEntity.class, EntityDataSerializers.BOOLEAN);
@@ -156,7 +157,7 @@ public class BarracudaEntity extends PathfinderMob implements GeoEntity {
             }
          );
       this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, true,
-         e -> e.getType().is(DwurdySharksEntityTypeTags.BARRACUDA_PREY)));
+         (e, level) -> e.is(DwurdySharksEntityTypeTags.BARRACUDA_PREY)));
       this.targetSelector.addGoal(16, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
             return super.canUse() && AggressiveSharksProcedureProcedure.execute(BarracudaEntity.this.level());
@@ -187,48 +188,45 @@ public class BarracudaEntity extends PathfinderMob implements GeoEntity {
 
    protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource source, boolean recentlyHitIn) {
       super.dropCustomDeathLoot(serverLevel, source, recentlyHitIn);
-      this.spawnAtLocation(new ItemStack((ItemLike)DwurdySharksModItems.RAW_BARRACUDA.get()));
+      this.spawnAtLocation(serverLevel, new ItemStack((ItemLike)DwurdySharksModItems.RAW_BARRACUDA.get()));
    }
 
    public SoundEvent getAmbientSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.ambient"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.tropical_fish.ambient"));
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.hurt"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.tropical_fish.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.death"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.tropical_fish.death"));
    }
 
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
       BarracudaEntityIsHurtProcedure.execute();
-      Entity immediatesourceentity = source.getDirectEntity();
-      return super.hurt(source, amount);
+      return super.hurtServer(level, source, amount);
    }
 
-   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata) {
+   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData livingdata) {
       SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata);
       BarracudaOnInitialEntitySpawnProcedure.execute(world, this.getX(), this.getY(), this.getZ(), this);
       return retval;
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
+   public void addAdditionalSaveData(ValueOutput compound) {
       super.addAdditionalSaveData(compound);
       compound.putString("Texture", this.getTexture());
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
+   public void readAdditionalSaveData(ValueInput compound) {
       super.readAdditionalSaveData(compound);
-      if (compound.contains("Texture")) {
-         this.setTexture(compound.getString("Texture"));
-      }
+      compound.getString("Texture").ifPresent(this::setTexture);
    }
 
    public InteractionResult mobInteract(Player sourceentity, InteractionHand hand) {
       ItemStack itemstack = sourceentity.getItemInHand(hand);
-      InteractionResult retval = InteractionResult.sidedSuccess(this.level().isClientSide());
+      InteractionResult retval = InteractionResult.SUCCESS;
       super.mobInteract(sourceentity, hand);
       double x = this.getX();
       double y = this.getY();
@@ -290,12 +288,12 @@ public class BarracudaEntity extends PathfinderMob implements GeoEntity {
       return builder.add(NeoForgeMod.SWIM_SPEED, 1.25);
    }
 
-   private PlayState movementPredicate(AnimationState event) {
+   private PlayState movementPredicate(AnimationTest<?> event) {
       if (!this.animationprocedure.equals("empty")) {
          return PlayState.STOP;
-      } else if ((event.isMoving() || !(event.getLimbSwingAmount() > -0.15F) || !(event.getLimbSwingAmount() < 0.15F)) && !this.isSprinting()) {
+      } else if (event.isMoving() && !this.isSprinting()) {
          return event.setAndContinue(RawAnimation.begin().thenLoop("swim"));
-      } else if (this.isInWaterOrBubble()) {
+      } else if (this.isInWater()) {
          return event.setAndContinue(RawAnimation.begin().thenLoop("idle"));
       } else {
          return this.isSprinting()
@@ -304,11 +302,11 @@ public class BarracudaEntity extends PathfinderMob implements GeoEntity {
       }
    }
 
-   private PlayState attackingPredicate(AnimationState event) {
+   private PlayState attackingPredicate(AnimationTest<?> event) {
       double d1 = this.getX() - this.xOld;
       double d0 = this.getZ() - this.zOld;
       float velocity = (float)Math.sqrt(d1 * d1 + d0 * d0);
-      if (this.getAttackAnim(event.getPartialTick()) > 0.0F && !this.swinging) {
+      if (this.getAttackAnim(event.renderState().getPartialTick()) > 0.0F && !this.swinging) {
          this.swinging = true;
          this.lastSwing = this.level().getGameTime();
       }
@@ -317,25 +315,25 @@ public class BarracudaEntity extends PathfinderMob implements GeoEntity {
          this.swinging = false;
       }
 
-      if (this.swinging && event.getController().getAnimationState() == State.STOPPED) {
-         event.getController().forceAnimationReset();
+      if (this.swinging && SharkAnimations.isStopped(event.controller())) {
+         event.controller().reset();
          return event.setAndContinue(RawAnimation.begin().thenPlay("bite"));
       } else {
          return PlayState.CONTINUE;
       }
    }
 
-   private PlayState procedurePredicate(AnimationState event) {
-      if (!this.animationprocedure.equals("empty") && event.getController().getAnimationState() == State.STOPPED
+   private PlayState procedurePredicate(AnimationTest<?> event) {
+      if (!this.animationprocedure.equals("empty") && SharkAnimations.isStopped(event.controller())
          || !this.animationprocedure.equals(this.prevAnim) && !this.animationprocedure.equals("empty")) {
          if (!this.animationprocedure.equals(this.prevAnim)) {
-            event.getController().forceAnimationReset();
+            event.controller().reset();
          }
 
-         event.getController().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
-         if (event.getController().getAnimationState() == State.STOPPED) {
+         event.controller().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
+         if (SharkAnimations.isStopped(event.controller())) {
             this.animationprocedure = "empty";
-            event.getController().forceAnimationReset();
+            event.controller().reset();
          }
       } else if (this.animationprocedure.equals("empty")) {
          this.prevAnim = "empty";
@@ -360,9 +358,9 @@ public class BarracudaEntity extends PathfinderMob implements GeoEntity {
    }
 
    public void registerControllers(ControllerRegistrar data) {
-      data.add(new AnimationController(this, "movement", 4, this::movementPredicate));
-      data.add(new AnimationController(this, "attacking", 4, this::attackingPredicate));
-      data.add(new AnimationController(this, "procedure", 4, this::procedurePredicate));
+      data.add(new AnimationController<>("movement", 4, this::movementPredicate));
+      data.add(new AnimationController<>("attacking", 4, this::attackingPredicate));
+      data.add(new AnimationController<>("procedure", 4, this::procedurePredicate));
    }
 
    public AnimatableInstanceCache getAnimatableInstanceCache() {

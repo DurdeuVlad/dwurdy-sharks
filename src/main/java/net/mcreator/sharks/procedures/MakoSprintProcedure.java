@@ -16,7 +16,7 @@ public class MakoSprintProcedure {
       if (entity == null || (entity.tickCount + entity.getId()) % 10 != 0) {
          return;
       }
-      if (!(entity instanceof MakoSharkEntity) || !entity.isInWaterOrBubble()) {
+      if (!(entity instanceof MakoSharkEntity) || !entity.isInWater()) {
          return;
       }
       if (entity instanceof Mob mob && mob.getTarget() instanceof BarracudaEntity target && target.isAlive()) {

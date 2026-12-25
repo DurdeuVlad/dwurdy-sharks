@@ -1,6 +1,6 @@
 ![Dwurdy Sharks](https://media.forgecdn.net/attachments/2448/276/banner-png.png)
 
-**All the sharks, maintained.** Dwurdy Sharks fills your oceans with 23 creatures, from the Megalodon and the Great White down to krill, plus shark-tooth gear, Jagged armor and food. It is a community-maintained fork of Ben's Sharks for NeoForge 1.21.1, rebuilt to run on busy servers and big modpacks.
+**All the sharks, maintained.** Dwurdy Sharks fills your oceans with 23 creatures, from the Megalodon and the Great White down to krill, plus shark-tooth gear, Jagged armor and food. It is a community-maintained fork of Ben's Sharks for Minecraft 26.1.2, 1.21.1 and 1.20.1, rebuilt to run on busy servers and big modpacks.
 
 > **Credit where it's due:** Dwurdy Sharks is an independent maintenance fork of [Ben's Sharks](https://github.com/PaoloBen/BensSharks) by benndevs / PaoloBen. It is not the original project and is not endorsed by its author. Please support the original on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/bens-sharks) and [Modrinth](https://modrinth.com/mod/bens-sharks).
 
@@ -34,12 +34,15 @@
 | <code>dwurdySharksEnforceCapForManualSpawns</code> | true | Caps also apply to /summon, eggs and dispensers |
 | <code>dwurdySharksLargeSharkGlobalCap</code> / <code>AmbientFishGlobalCap</code> | -1 | Whole-dimension cap; -1 uses the config value |
 
+On Minecraft 26.1.2 the same rules are named <code>dwurdysharks:aggressive_sharks</code>, <code>dwurdysharks:large_shark_local_cap</code> and so on. Worlds from 1.21.1 and 1.20.1 keep their sharks, items and game rules when you move them to 26.1.2.
+
 Full reference: [game rules](https://github.com/DurdeuVlad/dwurdy-sharks/blob/master/docs/GAMERULES.md) and [config](https://github.com/DurdeuVlad/dwurdy-sharks/blob/master/docs/CONFIG.md).
 
 ## Requirements
 
-*   Minecraft 1.21.1 with NeoForge 21.1.x
-*   [GeckoLib 4.x](https://www.curseforge.com/minecraft/mc-mods/geckolib)
+*   Minecraft 26.1.2 with NeoForge 26.1.2.71 or newer and [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) 5.5.1 or newer
+*   Minecraft 1.21.1 with NeoForge 21.1.x and GeckoLib 4.x
+*   Minecraft 1.20.1 with Forge 47.x and GeckoLib 4.x
 *   Install on both the client and the server.
 
 ## Coming from Ben's Sharks?

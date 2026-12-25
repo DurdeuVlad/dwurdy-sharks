@@ -22,7 +22,7 @@ foreach ($mod in @('large_shark_spawn_costs', 'ambient_fish_spawn_costs')) {
 }
 
 $rules = Get-Content (Join-Path $root 'src/main/java/net/mcreator/sharks/init/DwurdySharksModGameRules.java') -Raw
-foreach ($rule in @('dwurdySharksLargeSharkLocalCap', 'dwurdySharksAmbientFishLocalCap', 'dwurdySharksSpawnCapRadius', 'dwurdySharksEnforceCapForManualSpawns')) {
+foreach ($rule in @('large_shark_local_cap', 'ambient_fish_local_cap', 'spawn_cap_radius', 'enforce_cap_for_manual_spawns')) {
     if ($rules -notmatch "`"$rule`"") { throw "Missing gamerule: $rule" }
 }
 

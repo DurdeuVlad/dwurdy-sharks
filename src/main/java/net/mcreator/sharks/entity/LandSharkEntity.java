@@ -1,5 +1,8 @@
 package net.mcreator.sharks.entity;
 
+import net.mcreator.sharks.utils.SharkAnimations;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
@@ -12,12 +15,11 @@ import net.mcreator.sharks.procedures.LandSharkOnInitialEntitySpawnProcedure;
 import net.mcreator.sharks.procedures.LandSharkRightClickedOnEntityProcedure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.DifficultyInstance;
@@ -31,7 +33,7 @@ import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
@@ -49,9 +51,10 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
-import net.minecraft.world.entity.animal.Dolphin;
-import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.animal.dolphin.Dolphin;
+import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -62,15 +65,14 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar;
+import com.geckolib.util.GeckoLibUtil;
 
 public class LandSharkEntity extends TamableAnimal implements GeoEntity {
    public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(LandSharkEntity.class, EntityDataSerializers.BOOLEAN);
@@ -473,30 +475,29 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
    }
 
    public void playStepSound(BlockPos pos, BlockState blockIn) {
-      this.playSound((SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.wolf.step")), 0.15F, 1.0F);
+      this.playSound(BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.wolf.step")), 0.15F, 1.0F);
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.armadillo.hurt"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.armadillo.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.armadillo.death"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.armadillo.death"));
    }
 
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
       LandSharkEntityIsHurtProcedure.execute(this);
-      Entity immediatesourceentity = source.getDirectEntity();
-      return source.is(DamageTypes.DROWN) ? false : super.hurt(source, amount);
+      return source.is(DamageTypes.DROWN) ? false : super.hurtServer(level, source, amount);
    }
 
-   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata) {
+   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData livingdata) {
       SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata);
       LandSharkOnInitialEntitySpawnProcedure.execute();
       return retval;
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
+   public void addAdditionalSaveData(ValueOutput compound) {
       super.addAdditionalSaveData(compound);
       compound.putString("Texture", this.getTexture());
       compound.putBoolean("DataSitting", (Boolean)this.entityData.get(DATA_Sitting));
@@ -504,47 +505,39 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
       compound.putBoolean("DataInWater", (Boolean)this.entityData.get(DATA_InWater));
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
+   public void readAdditionalSaveData(ValueInput compound) {
       super.readAdditionalSaveData(compound);
-      if (compound.contains("Texture")) {
-         this.setTexture(compound.getString("Texture"));
-      }
+      compound.getString("Texture").ifPresent(this::setTexture);
 
-      if (compound.contains("DataSitting")) {
-         this.entityData.set(DATA_Sitting, compound.getBoolean("DataSitting"));
-      }
+      this.entityData.set(DATA_Sitting, compound.getBooleanOr("DataSitting", this.entityData.get(DATA_Sitting)));
 
-      if (compound.contains("DataTamed")) {
-         this.entityData.set(DATA_Tamed, compound.getBoolean("DataTamed"));
-      }
+      this.entityData.set(DATA_Tamed, compound.getBooleanOr("DataTamed", this.entityData.get(DATA_Tamed)));
 
-      if (compound.contains("DataInWater")) {
-         this.entityData.set(DATA_InWater, compound.getBoolean("DataInWater"));
-      }
+      this.entityData.set(DATA_InWater, compound.getBooleanOr("DataInWater", this.entityData.get(DATA_InWater)));
    }
 
    public InteractionResult mobInteract(Player sourceentity, InteractionHand hand) {
       ItemStack itemstack = sourceentity.getItemInHand(hand);
-      InteractionResult retval = InteractionResult.sidedSuccess(this.level().isClientSide());
+      InteractionResult retval = InteractionResult.SUCCESS;
       Item item = itemstack.getItem();
       if (itemstack.getItem() instanceof SpawnEggItem) {
          retval = super.mobInteract(sourceentity, hand);
       } else if (this.level().isClientSide()) {
          retval = (!this.isTame() || !this.isOwnedBy(sourceentity)) && !this.isFood(itemstack)
             ? InteractionResult.PASS
-            : InteractionResult.sidedSuccess(this.level().isClientSide());
+            : InteractionResult.SUCCESS;
       } else if (this.isTame()) {
          if (this.isOwnedBy(sourceentity)) {
             if (this.isFood(itemstack) && this.getHealth() < this.getMaxHealth()) {
                this.usePlayerItem(sourceentity, hand, itemstack);
-               FoodProperties foodproperties = itemstack.getFoodProperties(this);
+               FoodProperties foodproperties = itemstack.get(DataComponents.FOOD);
                float nutrition = foodproperties != null ? foodproperties.nutrition() : 1.0F;
                this.heal(nutrition);
-               return InteractionResult.sidedSuccess(this.level().isClientSide());
+               return InteractionResult.SUCCESS;
             } else if (this.isFood(itemstack) && this.getHealth() < this.getMaxHealth()) {
                this.usePlayerItem(sourceentity, hand, itemstack);
                this.heal(4.0F);
-               retval = InteractionResult.sidedSuccess(this.level().isClientSide());
+               retval = InteractionResult.SUCCESS;
             } else {
                retval = super.mobInteract(sourceentity, hand);
             }
@@ -558,7 +551,7 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
             this.level().broadcastEntityEvent(this, (byte)6);
          }
 
-         retval = InteractionResult.sidedSuccess(this.level().isClientSide());
+         retval = InteractionResult.SUCCESS;
       } else {
          retval = super.mobInteract(sourceentity, hand);
       }
@@ -581,8 +574,8 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
    }
 
    public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageable) {
-      LandSharkEntity retval = (LandSharkEntity)((EntityType)DwurdySharksModEntities.LAND_SHARK.get()).create(serverWorld);
-      retval.finalizeSpawn(serverWorld, serverWorld.getCurrentDifficultyAt(retval.blockPosition()), MobSpawnType.BREEDING, null);
+      LandSharkEntity retval = (LandSharkEntity)((EntityType)DwurdySharksModEntities.LAND_SHARK.get()).create(serverWorld, EntitySpawnReason.BREEDING);
+      retval.finalizeSpawn(serverWorld, serverWorld.getCurrentDifficultyAt(retval.blockPosition()), EntitySpawnReason.BREEDING, null);
       return retval;
    }
 
@@ -608,12 +601,12 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
       return builder.add(Attributes.STEP_HEIGHT, 0.6);
    }
 
-   private PlayState movementPredicate(AnimationState event) {
+   private PlayState movementPredicate(AnimationTest<?> event) {
       if (!this.animationprocedure.equals("empty")) {
          return PlayState.STOP;
-      } else if ((event.isMoving() || !(event.getLimbSwingAmount() > -0.15F) || !(event.getLimbSwingAmount() < 0.15F)) && !this.isVehicle()) {
+      } else if (event.isMoving() && !this.isVehicle()) {
          return event.setAndContinue(RawAnimation.begin().thenLoop("walk"));
-      } else if (this.isInWaterOrBubble()) {
+      } else if (this.isInWater()) {
          return event.setAndContinue(RawAnimation.begin().thenLoop("swim"));
       } else if (this.isShiftKeyDown()) {
          return event.setAndContinue(RawAnimation.begin().thenLoop("sit"));
@@ -624,11 +617,11 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
       }
    }
 
-   private PlayState attackingPredicate(AnimationState event) {
+   private PlayState attackingPredicate(AnimationTest<?> event) {
       double d1 = this.getX() - this.xOld;
       double d0 = this.getZ() - this.zOld;
       float velocity = (float)Math.sqrt(d1 * d1 + d0 * d0);
-      if (this.getAttackAnim(event.getPartialTick()) > 0.0F && !this.swinging) {
+      if (this.getAttackAnim(event.renderState().getPartialTick()) > 0.0F && !this.swinging) {
          this.swinging = true;
          this.lastSwing = this.level().getGameTime();
       }
@@ -637,25 +630,25 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
          this.swinging = false;
       }
 
-      if (this.swinging && event.getController().getAnimationState() == State.STOPPED) {
-         event.getController().forceAnimationReset();
+      if (this.swinging && SharkAnimations.isStopped(event.controller())) {
+         event.controller().reset();
          return event.setAndContinue(RawAnimation.begin().thenPlay("bite"));
       } else {
          return PlayState.CONTINUE;
       }
    }
 
-   private PlayState procedurePredicate(AnimationState event) {
-      if (!this.animationprocedure.equals("empty") && event.getController().getAnimationState() == State.STOPPED
+   private PlayState procedurePredicate(AnimationTest<?> event) {
+      if (!this.animationprocedure.equals("empty") && SharkAnimations.isStopped(event.controller())
          || !this.animationprocedure.equals(this.prevAnim) && !this.animationprocedure.equals("empty")) {
          if (!this.animationprocedure.equals(this.prevAnim)) {
-            event.getController().forceAnimationReset();
+            event.controller().reset();
          }
 
-         event.getController().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
-         if (event.getController().getAnimationState() == State.STOPPED) {
+         event.controller().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
+         if (SharkAnimations.isStopped(event.controller())) {
             this.animationprocedure = "empty";
-            event.getController().forceAnimationReset();
+            event.controller().reset();
          }
       } else if (this.animationprocedure.equals("empty")) {
          this.prevAnim = "empty";
@@ -680,9 +673,9 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
    }
 
    public void registerControllers(ControllerRegistrar data) {
-      data.add(new AnimationController(this, "movement", 4, this::movementPredicate));
-      data.add(new AnimationController(this, "attacking", 4, this::attackingPredicate));
-      data.add(new AnimationController(this, "procedure", 4, this::procedurePredicate));
+      data.add(new AnimationController<>("movement", 4, this::movementPredicate));
+      data.add(new AnimationController<>("attacking", 4, this::attackingPredicate));
+      data.add(new AnimationController<>("procedure", 4, this::procedurePredicate));
    }
 
    public AnimatableInstanceCache getAnimatableInstanceCache() {

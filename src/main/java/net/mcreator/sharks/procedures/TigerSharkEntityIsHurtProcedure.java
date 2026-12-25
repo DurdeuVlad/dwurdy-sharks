@@ -28,7 +28,7 @@ public class TigerSharkEntityIsHurtProcedure {
 
    private static void execute(@Nullable Event event, LevelAccessor world, Entity entity) {
       if (entity != null) {
-         if (entity instanceof TigerSharkEntity && entity.isInWaterOrBubble()) {
+         if (entity instanceof TigerSharkEntity && entity.isInWater()) {
             if (entity instanceof TigerSharkEntity) {
                ((TigerSharkEntity)entity).setAnimation("sprint");
             }

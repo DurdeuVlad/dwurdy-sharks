@@ -16,7 +16,7 @@ public class StopFloatingProcedure {
                   || world.getBlockState(BlockPos.containing(x, entity.getY() + 1.0, z)).getBlock() == Blocks.AIR
                   || world.getBlockState(BlockPos.containing(x, entity.getY() + 2.0, z)).getBlock() == Blocks.AIR
             )
-            && entity.isInWaterOrBubble()) {
+            && entity.isInWater()) {
             entity.setDeltaMovement(new Vec3(entity.getDeltaMovement().x(), entity.getDeltaMovement().y() - 0.5, entity.getDeltaMovement().z()));
          }
       }

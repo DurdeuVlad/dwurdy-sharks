@@ -34,7 +34,7 @@ public class JawsPotionRecipeBrewingRecipe implements IBrewingRecipe {
    }
 
    public boolean isIngredient(ItemStack ingredient) {
-      return Ingredient.of(new ItemStack[]{new ItemStack((ItemLike)DwurdySharksModItems.SHARK_TOOTH.get())}).test(ingredient);
+      return ingredient.is(DwurdySharksModItems.SHARK_TOOTH.get());
    }
 
    public ItemStack getOutput(ItemStack input, ItemStack ingredient) {

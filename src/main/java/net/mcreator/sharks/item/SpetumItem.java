@@ -1,41 +1,39 @@
 package net.mcreator.sharks.item;
 
+import com.geckolib.animatable.GeoItem;
+import com.geckolib.animatable.client.GeoRenderProvider;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.util.GeckoLibUtil;
 import java.util.function.Consumer;
-import net.mcreator.sharks.item.renderer.SpetumItemRenderer;
+import net.mcreator.sharks.client.renderer.SharkItemRenderer;
 import net.mcreator.sharks.procedures.SpetumLivingEntityIsHitWithItemProcedure;
-import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Rarity;
-import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
-import software.bernie.geckolib.animatable.GeoItem;
-import software.bernie.geckolib.animatable.client.GeoRenderProvider;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import net.minecraft.world.item.component.Weapon;
 
 public class SpetumItem extends Item implements GeoItem {
+   private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("1");
    private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-   public String animationprocedure = "empty";
-   String prevAnim = "empty";
 
-   public SpetumItem() {
+   public SpetumItem(Properties properties) {
       super(
-         new Properties()
+         properties
             .durability(750)
             .rarity(Rarity.UNCOMMON)
+            .enchantable(15)
+            .component(DataComponents.WEAPON, new Weapon(1))
             .attributes(
                ItemAttributeModifiers.builder()
                   .add(Attributes.ATTACK_DAMAGE, new AttributeModifier(BASE_ATTACK_DAMAGE_ID, 8.0, Operation.ADD_VALUE), EquipmentSlotGroup.MAINHAND)
@@ -45,76 +43,33 @@ public class SpetumItem extends Item implements GeoItem {
       );
    }
 
+   @Override
    public boolean shouldCauseReequipAnimation(ItemStack oldStack, ItemStack newStack, boolean slotChanged) {
       return false;
    }
 
+   @Override
    public void createGeoRenderer(Consumer<GeoRenderProvider> consumer) {
-      consumer.accept(new GeoRenderProvider() {
-         private SpetumItemRenderer renderer;
-
-         public BlockEntityWithoutLevelRenderer getGeoItemRenderer() {
-            if (this.renderer == null) {
-               this.renderer = new SpetumItemRenderer();
-            }
-
-            return this.renderer;
-         }
-      });
+      consumer.accept(SharkItemRenderer.provider("spetum", "item/spetum"));
    }
 
-   private PlayState idlePredicate(AnimationState event) {
-      if (this.animationprocedure.equals("empty")) {
-         event.getController().setAnimation(RawAnimation.begin().thenLoop("1"));
-         return PlayState.CONTINUE;
-      } else {
-         return PlayState.STOP;
-      }
-   }
-
-   private PlayState procedurePredicate(AnimationState event) {
-      if (!this.animationprocedure.equals("empty") && event.getController().getAnimationState() == State.STOPPED
-         || !this.animationprocedure.equals(this.prevAnim) && !this.animationprocedure.equals("empty")) {
-         if (!this.animationprocedure.equals(this.prevAnim)) {
-            event.getController().forceAnimationReset();
-         }
-
-         event.getController().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
-         if (event.getController().getAnimationState() == State.STOPPED) {
-            this.animationprocedure = "empty";
-            event.getController().forceAnimationReset();
-         }
-      } else if (this.animationprocedure.equals("empty")) {
-         this.prevAnim = "empty";
-         return PlayState.STOP;
-      }
-
-      this.prevAnim = this.animationprocedure;
-      return PlayState.CONTINUE;
-   }
-
+   @Override
    public void registerControllers(ControllerRegistrar data) {
-      AnimationController procedureController = new AnimationController(this, "procedureController", 0, this::procedurePredicate);
-      data.add(procedureController);
-      AnimationController idleController = new AnimationController(this, "idleController", 0, this::idlePredicate);
-      data.add(idleController);
+      data.add(new AnimationController<>("idleController", 0, event -> event.setAndContinue(IDLE)));
    }
 
+   @Override
    public AnimatableInstanceCache getAnimatableInstanceCache() {
       return this.cache;
    }
 
-   public UseAnim getUseAnimation(ItemStack itemstack) {
-      return UseAnim.SPEAR;
+   @Override
+   public ItemUseAnimation getUseAnimation(ItemStack itemstack) {
+      return ItemUseAnimation.TRIDENT;
    }
 
-   public int getEnchantmentValue() {
-      return 15;
-   }
-
-   public boolean hurtEnemy(ItemStack itemstack, LivingEntity entity, LivingEntity sourceentity) {
-      itemstack.hurtAndBreak(1, entity, LivingEntity.getSlotForHand(entity.getUsedItemHand()));
+   @Override
+   public void hurtEnemy(ItemStack itemstack, LivingEntity entity, LivingEntity sourceentity) {
       SpetumLivingEntityIsHitWithItemProcedure.execute(entity.level(), entity, sourceentity);
-      return true;
    }
 }

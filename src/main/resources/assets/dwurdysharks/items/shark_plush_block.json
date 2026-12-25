@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "dwurdysharks:item/shark_plush_block",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

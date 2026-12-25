@@ -1,5 +1,6 @@
 package net.mcreator.sharks.potion;
 
+import net.minecraft.server.level.ServerLevel;
 import net.mcreator.sharks.procedures.SealingPotionOnEffectActiveTickProcedure;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
@@ -14,8 +15,8 @@ public class SealingPotionMobEffect extends MobEffect {
       return true;
    }
 
-   public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+   public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
       SealingPotionOnEffectActiveTickProcedure.execute(entity);
-      return super.applyEffectTick(entity, amplifier);
+      return super.applyEffectTick(level, entity, amplifier);
    }
 }

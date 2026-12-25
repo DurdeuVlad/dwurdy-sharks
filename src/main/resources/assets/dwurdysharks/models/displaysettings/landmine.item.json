@@ -1,6 +1,5 @@
 {
   "credit": "Made with Blockbench",
-  "parent": "builtin/entity",
   "display": {
     "thirdperson_righthand": {
       "translation": [
@@ -9,5 +8,8 @@
         0
       ]
     }
+  },
+  "textures": {
+    "particle": "dwurdysharks:block/landminedefault"
   }
 }

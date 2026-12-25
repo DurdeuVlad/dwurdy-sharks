@@ -1,0 +1,19 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "dwurdysharks:jagged"
+      }
+    ],
+    "humanoid_baby": [
+      {
+        "texture": "dwurdysharks:jagged"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "dwurdysharks:jagged"
+      }
+    ]
+  }
+}

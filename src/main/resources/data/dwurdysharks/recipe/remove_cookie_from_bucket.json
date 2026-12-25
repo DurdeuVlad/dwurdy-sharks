@@ -2,9 +2,7 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "dwurdysharks:cookiecutter_shark_bucket"
-    }
+    "dwurdysharks:cookiecutter_shark_bucket"
   ],
   "result": {
     "id": "dwurdysharks:cookiecutter_shark_live",

@@ -1,13 +1,16 @@
 package net.mcreator.sharks.entity;
 
+import net.mcreator.sharks.utils.SharkAnimations;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -20,22 +23,21 @@ import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow;
-import net.minecraft.world.entity.projectile.ThrownPotion;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.AbstractThrownPotion;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar;
+import com.geckolib.util.GeckoLibUtil;
 
 public class RollParticleEntity extends PathfinderMob implements GeoEntity {
    public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(RollParticleEntity.class, EntityDataSerializers.BOOLEAN);
@@ -75,25 +77,25 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
    }
 
    public void playStepSound(BlockPos pos, BlockState blockIn) {
-      this.playSound((SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.minecart.riding")), 0.15F, 1.0F);
+      this.playSound(BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.minecart.riding")), 0.15F, 1.0F);
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.minecart.riding"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.minecart.riding"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.minecart.riding"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.minecart.riding"));
    }
 
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
       if (source.is(DamageTypes.IN_FIRE)) {
          return false;
       } else if (source.getDirectEntity() instanceof AbstractArrow) {
          return false;
       } else if (source.getDirectEntity() instanceof Player) {
          return false;
-      } else if (source.getDirectEntity() instanceof ThrownPotion
+      } else if (source.getDirectEntity() instanceof AbstractThrownPotion
          || source.getDirectEntity() instanceof AreaEffectCloud
          || source.typeHolder().is(NeoForgeMod.POISON_DAMAGE)) {
          return false;
@@ -114,7 +116,7 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
       } else if (source.is(DamageTypes.DRAGON_BREATH)) {
          return false;
       } else {
-         return !source.is(DamageTypes.WITHER) && !source.is(DamageTypes.WITHER_SKULL) ? super.hurt(source, amount) : false;
+         return !source.is(DamageTypes.WITHER) && !source.is(DamageTypes.WITHER_SKULL) ? super.hurtServer(level, source, amount) : false;
       }
    }
 
@@ -126,23 +128,21 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
       return true;
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
+   public void addAdditionalSaveData(ValueOutput compound) {
       super.addAdditionalSaveData(compound);
       compound.putString("Texture", this.getTexture());
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
+   public void readAdditionalSaveData(ValueInput compound) {
       super.readAdditionalSaveData(compound);
-      if (compound.contains("Texture")) {
-         this.setTexture(compound.getString("Texture"));
-      }
+      compound.getString("Texture").ifPresent(this::setTexture);
    }
 
    public void baseTick() {
       super.baseTick();
       if (!this.isVehicle() && !this.level().isClientSide()) {
          this.discard();
-      } else if (!this.level().isClientSide() && (this.waterTicks > 0 || this.isInWaterOrBubble()) && ++this.waterTicks >= 60) {
+      } else if (!this.level().isClientSide() && (this.waterTicks > 0 || this.isInWater()) && ++this.waterTicks >= 60) {
          this.discard();
       }
    }
@@ -181,21 +181,21 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
       return builder.add(Attributes.ATTACK_KNOCKBACK, 2.5);
    }
 
-   private PlayState movementPredicate(AnimationState event) {
+   private PlayState movementPredicate(AnimationTest<?> event) {
       return this.animationprocedure.equals("empty") ? event.setAndContinue(RawAnimation.begin().thenLoop("roll")) : PlayState.STOP;
    }
 
-   private PlayState procedurePredicate(AnimationState event) {
-      if (!this.animationprocedure.equals("empty") && event.getController().getAnimationState() == State.STOPPED
+   private PlayState procedurePredicate(AnimationTest<?> event) {
+      if (!this.animationprocedure.equals("empty") && SharkAnimations.isStopped(event.controller())
          || !this.animationprocedure.equals(this.prevAnim) && !this.animationprocedure.equals("empty")) {
          if (!this.animationprocedure.equals(this.prevAnim)) {
-            event.getController().forceAnimationReset();
+            event.controller().reset();
          }
 
-         event.getController().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
-         if (event.getController().getAnimationState() == State.STOPPED) {
+         event.controller().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
+         if (SharkAnimations.isStopped(event.controller())) {
             this.animationprocedure = "empty";
-            event.getController().forceAnimationReset();
+            event.controller().reset();
          }
       } else if (this.animationprocedure.equals("empty")) {
          this.prevAnim = "empty";
@@ -220,8 +220,8 @@ public class RollParticleEntity extends PathfinderMob implements GeoEntity {
    }
 
    public void registerControllers(ControllerRegistrar data) {
-      data.add(new AnimationController(this, "movement", 4, this::movementPredicate));
-      data.add(new AnimationController(this, "procedure", 4, this::procedurePredicate));
+      data.add(new AnimationController<>("movement", 4, this::movementPredicate));
+      data.add(new AnimationController<>("procedure", 4, this::procedurePredicate));
    }
 
    public AnimatableInstanceCache getAnimatableInstanceCache() {

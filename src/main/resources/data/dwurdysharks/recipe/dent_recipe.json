@@ -6,12 +6,8 @@
     "b"
   ],
   "key": {
-    "a": {
-      "item": "dwurdysharks:shark_tooth"
-    },
-    "b": {
-      "item": "minecraft:prismarine_shard"
-    }
+    "a": "dwurdysharks:shark_tooth",
+    "b": "minecraft:prismarine_shard"
   },
   "result": {
     "id": "dwurdysharks:dent",

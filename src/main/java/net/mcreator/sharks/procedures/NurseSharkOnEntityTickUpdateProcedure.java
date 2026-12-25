@@ -12,9 +12,9 @@ public class NurseSharkOnEntityTickUpdateProcedure {
          double velocityX = 0.0;
          double velocityZ = 0.0;
          double dis = 0.0;
-         if (entity instanceof NurseSharkEntity && !entity.isInWaterOrBubble()) {
+         if (entity instanceof NurseSharkEntity && !entity.isInWater()) {
             DryoutProcedure.dryTick(entity);
-         } else if (entity.isInWaterOrBubble() && entity instanceof LivingEntity _entity) {
+         } else if (entity.isInWater() && entity instanceof LivingEntity _entity) {
             DryoutProcedure.wetTick(_entity);
          }
       }

@@ -28,7 +28,7 @@ public class ShrakEntityIsHurtProcedure {
 
    private static void execute(@Nullable Event event, LevelAccessor world, Entity entity) {
       if (entity != null) {
-         if (entity instanceof ShrakEntity && entity.isInWaterOrBubble()) {
+         if (entity instanceof ShrakEntity && entity.isInWater()) {
             if (entity instanceof ShrakEntity) {
                ((ShrakEntity)entity).setAnimation("sprint");
             }

@@ -7,7 +7,7 @@ import net.mcreator.sharks.entity.WhaleSharkEntity;
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class EatKrillProcedure {
    public static void execute(LevelAccessor world, double x, double y, double z, Entity entity) {
-      if (entity == null || (entity.tickCount + entity.getId()) % 10 != 0) {
+      if (entity == null || !entity.isAlive() || (entity.tickCount + entity.getId()) % 10 != 0) {
          return;
       }
       if (!(entity instanceof BaskingSharkEntity || entity instanceof WhaleSharkEntity)) {
@@ -83,7 +83,7 @@ public class EatKrillProcedure {
 
    private static void playEatSound(LevelAccessor world, Entity entity) {
       if (world instanceof Level level) {
-         SoundEvent sound = (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.panda.bite"));
+         SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.panda.bite"));
          if (!level.isClientSide()) {
             level.playSound(null, BlockPos.containing(entity.getX(), entity.getY(), entity.getZ()), sound, SoundSource.NEUTRAL, 1.0F, 1.0F);
          } else {

@@ -6,7 +6,7 @@ import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.procedures.HomingProjectileImpactProcedure;
 import net.mcreator.sharks.procedures.HomingProjectileProcedure;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -14,7 +14,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.projectile.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
 import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.entity.projectile.ItemSupplier;
 import net.minecraft.world.item.ItemStack;
@@ -23,15 +23,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(
-   value = Dist.CLIENT,
-   _interface = ItemSupplier.class
-)
 public class SeekerSharkProjectileEntity extends AbstractArrow implements ItemSupplier {
-   public static final ItemStack PROJECTILE_ITEM = new ItemStack((ItemLike)DwurdySharksModItems.MAELSTROM.get());
    private int knockback = 0;
 
    public SeekerSharkProjectileEntity(EntityType<? extends SeekerSharkProjectileEntity> type, Level world) {
@@ -41,18 +34,17 @@ public class SeekerSharkProjectileEntity extends AbstractArrow implements ItemSu
    public SeekerSharkProjectileEntity(
       EntityType<? extends SeekerSharkProjectileEntity> type, double x, double y, double z, Level world, @Nullable ItemStack firedFromWeapon
    ) {
-      super(type, x, y, z, world, PROJECTILE_ITEM, firedFromWeapon);
+      super(type, x, y, z, world, new ItemStack((ItemLike)DwurdySharksModItems.MAELSTROM.get()), firedFromWeapon);
    }
 
    public SeekerSharkProjectileEntity(
       EntityType<? extends SeekerSharkProjectileEntity> type, LivingEntity entity, Level world, @Nullable ItemStack firedFromWeapon
    ) {
-      super(type, entity, world, PROJECTILE_ITEM, firedFromWeapon);
+      super(type, entity, world, new ItemStack((ItemLike)DwurdySharksModItems.MAELSTROM.get()), firedFromWeapon);
    }
 
-   @OnlyIn(Dist.CLIENT)
    public ItemStack getItem() {
-      return PROJECTILE_ITEM;
+      return new ItemStack((ItemLike)DwurdySharksModItems.MAELSTROM.get());
    }
 
    protected ItemStack getDefaultPickupItem() {
@@ -91,7 +83,7 @@ public class SeekerSharkProjectileEntity extends AbstractArrow implements ItemSu
    public void tick() {
       super.tick();
       HomingProjectileProcedure.execute(this, candidate -> !(candidate instanceof Raider));
-      if (this.inGround) {
+      if (this.isInGround()) {
          this.discard();
       }
    }
@@ -119,7 +111,7 @@ public class SeekerSharkProjectileEntity extends AbstractArrow implements ItemSu
          entity.getX(),
          entity.getY(),
          entity.getZ(),
-         (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.evoker.cast_spell")),
+         BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.evoker.cast_spell")),
          SoundSource.PLAYERS,
          1.0F,
          1.0F / (random.nextFloat() * 0.5F + 1.0F) + power / 2.0F
@@ -146,7 +138,7 @@ public class SeekerSharkProjectileEntity extends AbstractArrow implements ItemSu
             entity.getX(),
             entity.getY(),
             entity.getZ(),
-            (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.evoker.cast_spell")),
+            BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.evoker.cast_spell")),
             SoundSource.PLAYERS,
             1.0F,
             1.0F / (RandomSource.create().nextFloat() * 0.5F + 1.0F)

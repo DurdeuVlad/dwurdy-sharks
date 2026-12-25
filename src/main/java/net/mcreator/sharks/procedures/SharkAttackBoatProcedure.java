@@ -7,7 +7,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.vehicle.Boat;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
 import net.minecraft.world.level.LevelAccessor;
 import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksEntityTypeTags;
@@ -41,17 +41,17 @@ public final class SharkAttackBoatProcedure {
    }
 
    public static void checkBoatAttack(LevelAccessor world, Mob mob, boolean wideScan) {
-      if (!mob.getType().is(DwurdySharksEntityTypeTags.LARGE_SHARKS)
+      if (!mob.is(DwurdySharksEntityTypeTags.LARGE_SHARKS)
          || (mob instanceof TamableAnimal tamable && tamable.isTame())
          || !inOrOnWater(world, mob)) {
          return;
       }
       double box = wideScan ? mob.getAttributeValue(Attributes.FOLLOW_RANGE) : RAM_DISTANCE + 1.0;
-      List<Boat> boats = world.getEntitiesOfClass(Boat.class, mob.getBoundingBox().inflate(box),
+      List<AbstractBoat> boats = world.getEntitiesOfClass(AbstractBoat.class, mob.getBoundingBox().inflate(box),
          b -> !b.getPassengers().isEmpty());
-      Boat nearest = null;
+      AbstractBoat nearest = null;
       double bestDist = Double.MAX_VALUE;
-      for (Boat b : boats) {
+      for (AbstractBoat b : boats) {
          double d = b.distanceToSqr(mob);
          if (d < bestDist) {
             bestDist = d;
@@ -73,11 +73,11 @@ public final class SharkAttackBoatProcedure {
 
    /**
     * Ramming a floating boat puts the shark's bounding box on or just above the waterline, where
-    * {@code isInWaterOrBubble} (a bounding-box intersection) reads false. Treat a shark as
+    * {@code isInWater} (a bounding-box intersection) reads false. Treat a shark as
     * waterborne when its box touches water or water sits within ~1 block under the box bottom.
     */
    private static boolean inOrOnWater(LevelAccessor world, Mob mob) {
-      if (mob.isInWaterOrBubble()) {
+      if (mob.isInWater()) {
          return true;
       }
       double bottomY = mob.getBoundingBox().minY;
