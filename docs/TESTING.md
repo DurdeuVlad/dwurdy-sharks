@@ -38,7 +38,7 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 52 required tests passed` with no `(optional) ... failed` warnings.
+`All 53 required tests passed` with no `(optional) ... failed` warnings.
 
 Required tests:
 

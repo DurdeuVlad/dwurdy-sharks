@@ -1,9 +1,13 @@
 package net.mcreator.sharks.gametest;
 
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
+import com.mojang.datafixers.DSL;
+import com.mojang.serialization.Dynamic;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import net.mcreator.sharks.DwurdySharksMod;
 import net.mcreator.sharks.compat.WorldUpgradeIds;
@@ -24,6 +28,7 @@ import net.mcreator.sharks.procedures.HomingProjectileProcedure;
 import net.mcreator.sharks.procedures.LandMineProcedure;
 import net.mcreator.sharks.procedures.LegacyFrenzyRepairProcedure;
 import net.mcreator.sharks.procedures.TigerSharkRightClickedOnEntityProcedure;
+import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.Registry;
@@ -31,8 +36,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.util.datafix.DataFixers;
+import net.minecraft.util.datafix.fixes.References;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -225,6 +232,66 @@ public class StabilityGameTests {
          zombie.getCompoundOrEmpty("equipment").getCompoundOrEmpty("chest").getStringOr("id", ""), "dwurdysharks:jagged_chestplate", "armor of a zombie"
       );
       helper.succeed();
+   }
+
+   /**
+    * Data from before Minecraft 1.13 must still upgrade with our entries in the list. A structure file without a version
+    * number counts as such data. Entries in the wrong place make the upgrade throw, or wait forever on Minecraft 1.21.1,
+    * so each upgrade gets a thread and a time limit here.
+    */
+   @SharkTest(batch = "stability", timeoutTicks = 100)
+   public static void dataFromBeforeTheFlatteningStillUpgrades(GameTestHelper helper) throws CommandSyntaxException {
+      for (int version : new int[]{500, 1343, 1459, 1465, 1469, 1905}) {
+         boolean named = version > 704;
+         boolean flat = version > 1451;
+         String chestNbt = "{id:\"%s\",Items:[{id:\"minecraft:%s,Count:3b,Slot:0b}]}"
+            .formatted(named ? "minecraft:chest" : "Chest", flat ? "granite\"" : "stone\",Damage:1s");
+         String zombieNbt = "{id:\"%s\",CustomName:%s,HandItems:[{id:\"minecraft:stick\",Count:1b},{}]}"
+            .formatted(named ? "minecraft:zombie" : "Zombie", version > 1457 ? "'{\"text\":\"Zed\"}'" : "\"Zed\"");
+         CompoundTag structure = TagParser.parseCompoundFully("""
+            {size:[1,1,1],palette:[{Name:"minecraft:chest"}],blocks:[{state:0,pos:[0,0,0],nbt:%s}],
+            entities:[{pos:[0.5d,0.0d,0.5d],blockPos:[0,0,0],nbt:%s}]}""".formatted(chestNbt, zombieNbt));
+         CompoundTag upgraded = upgrade(helper, References.STRUCTURE, structure, version);
+         assertUpgraded(helper, version, "structure", upgraded.getListOrEmpty("blocks").getCompoundOrEmpty(0).getCompoundOrEmpty("nbt"),
+            upgraded.getListOrEmpty("entities").getCompoundOrEmpty(0).getCompoundOrEmpty("nbt"));
+         assertUpgraded(helper, version, "single", upgrade(helper, References.BLOCK_ENTITY, TagParser.parseCompoundFully(chestNbt), version),
+            upgrade(helper, References.ENTITY, TagParser.parseCompoundFully(zombieNbt), version));
+         for (String item : List.of("spawn_egg\",Count:1b,tag:{EntityTag:" + zombieNbt,
+            "spawn_egg\",Count:1b,tag:{EntityTag:{id:\"" + (named ? "minecraft:horse" : "EntityHorse") + "\",ArmorItem:{id:\"minecraft:stick\",Count:1b}}", "chest\",Count:1b,tag:{BlockEntityTag:" + chestNbt)) {
+            CompoundTag stack = upgrade(helper, References.ITEM_STACK, TagParser.parseCompoundFully("{id:\"minecraft:" + item + "}}"), version);
+            helper.assertTrue(stack.contains("components"), "stored data lost (item from version " + version + "): " + stack);
+         }
+      }
+      helper.succeed();
+   }
+
+   private static CompoundTag upgrade(GameTestHelper helper, DSL.TypeReference type, CompoundTag old, int version) {
+      int current = SharedConstants.getCurrentVersion().dataVersion().version();
+      CompletableFuture<CompoundTag> result = new CompletableFuture<>();
+      Thread.ofPlatform().daemon().start(() -> {
+         try {
+            result.complete((CompoundTag)DataFixers.getDataFixer().update(type, new Dynamic<>(NbtOps.INSTANCE, old), version, current).getValue());
+         } catch (Throwable t) {
+            result.completeExceptionally(t);
+         }
+      });
+      try {
+         return result.get(30, TimeUnit.SECONDS);
+      } catch (Exception e) {
+         throw helper.assertionException("upgrade of " + type.typeName() + " from version " + version + " failed: " + e);
+      }
+   }
+
+   private static void assertUpgraded(GameTestHelper helper, int version, String what, CompoundTag chest, CompoundTag zombie) {
+      String where = " (" + what + " from version " + version + ")";
+      CompoundTag stone = chest.getListOrEmpty("Items").getCompoundOrEmpty(0);
+      helper.assertValueEqual(stone.getStringOr("id", ""), "minecraft:granite", "item in the chest" + where);
+      helper.assertValueEqual(stone.getIntOr("count", 0), 3, "item count" + where);
+      helper.assertValueEqual(zombie.getStringOr("id", ""), "minecraft:zombie", "mob" + where);
+      helper.assertTrue(String.valueOf(zombie.get("CustomName")).contains("Zed"), "mob name lost" + where + ": " + zombie);
+      helper.assertValueEqual(
+         zombie.getCompoundOrEmpty("equipment").getCompoundOrEmpty("mainhand").getStringOr("id", ""), "minecraft:stick", "item in its hand" + where
+      );
    }
 
    @SharkTest(batch = "stability", timeoutTicks = 100)
