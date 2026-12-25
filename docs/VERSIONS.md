@@ -47,4 +47,4 @@ The workflow fails fast if either is unset, so a tag push cannot produce a
 misconfigured or misattributed release. The changelog is taken from
 `docs/releases/v<mod_version>-mc1.21.1.md`.
 
-On this branch the tag is `v<mod_version>`, for example `v1.5.1`.
+On this branch the tag is `v<mod_version>`, for example `v1.5.2`.

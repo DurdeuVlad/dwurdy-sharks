@@ -4,7 +4,8 @@
   "package": "net.mcreator.sharks.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
-    "WorldUpgradeSchemaMixin"
+    "WorldUpgradeContainersMixin",
+    "WorldUpgradeEntitiesMixin"
   ],
   "injectors": {
     "defaultRequire": 1
