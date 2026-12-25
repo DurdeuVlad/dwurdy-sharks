@@ -1215,12 +1215,16 @@ public class DwurdySharksGameTests {
       shark.setPersistenceRequired();
       shark.setInvulnerable(true);
       level.addFreshEntity(shark);
-      helper.runAtTickTime(base + 130L, () -> {
+      Runnable restore = () -> {
          DwurdySharksConfig.DRYOUT_DELAY_TICKS.set(prevDelay);
          DwurdySharksConfig.DRYOUT_DURATION_TICKS.set(prevDuration);
-      });
+      };
       helper.runAtTickTime(base + 60L, guarded(() -> {
-         helper.assertTrue(shark.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT),
+         boolean dried = shark.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT);
+         if (!dried) {
+            restore.run();
+         }
+         helper.assertTrue(dried,
             "beached shark lacked dryout effect 40 ticks after configured 20-tick delay");
          shark.discard();
          DwurdySharksConfig.DRYOUT_DELAY_TICKS.set(0);
@@ -1230,6 +1234,8 @@ public class DwurdySharksGameTests {
          disabled.setInvulnerable(true);
          level.addFreshEntity(disabled);
          helper.runAtTickTime(base + 120L, guardedEnd(() -> {
+            // Nothing scheduled runs after succeed(), so put the values back first.
+            restore.run();
             helper.assertTrue(!disabled.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT),
                "dryoutDelayTicks=0 still applied the dryout effect");
             helper.succeed();

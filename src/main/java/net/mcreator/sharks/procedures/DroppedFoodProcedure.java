@@ -28,6 +28,10 @@ final class DroppedFoodProcedure {
 
    static void execute(LevelAccessor world, double x, double y, double z, Entity entity,
       Predicate<ItemStack> extraItemFilter, float healAmount) {
+      // A dying shark must not heal itself with its own drops: it would live on although the game counts it as dead.
+      if (!entity.isAlive()) {
+         return;
+      }
       Vec3 center = new Vec3(x, y, z);
       List<ItemEntity> items = world.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(center, 8.0, 8.0, 8.0),
          e -> e.getItem().has(DataComponents.FOOD) && extraItemFilter.test(e.getItem()));
