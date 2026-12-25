@@ -2,8 +2,8 @@
 
 ## Build gate
 
-The current maintained target is Minecraft 1.21.1 on NeoForge 21.1.x with
-Java 21. Run:
+The current maintained target is Minecraft 26.1.2 on NeoForge 26.1.2.71 or newer with
+Java 25. Run:
 
 ```powershell
 .\gradlew.bat clean build
@@ -38,7 +38,7 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 48 required tests passed` with no `(optional) ... failed` warnings.
+`All 52 required tests passed` with no `(optional) ... failed` warnings.
 
 Required tests:
 
@@ -90,7 +90,7 @@ external profiler. This is a **documented deviation** from the original
 request to profile with Spark: Spark is not a test-runtime dependency, so the
 GameTest server cannot load it. To collect Spark evidence on a real server:
 
-1. Build the jar (`.\gradlew.bat build`) and install it plus GeckoLib 4.7.x and
+1. Build the jar (`.\gradlew.bat build`) and install it plus GeckoLib 5.5.x and
    [spark](https://spark.lucko.me/) on a dedicated test server.
 2. Run `/spark tps` and `/spark profiler start --timeout 300` under each load
    profile above, then compare spark's MSPT/P95 with the GameTest numbers.
@@ -103,9 +103,25 @@ For a dedicated-server smoke boot, run `./gradlew runServer --no-daemon` (or
 `Done`, then stop the test server. This confirms that NeoForge can discover the
 mod and its required GeckoLib dependency on the target version.
 
+## Real server checks
+
+These two run on every change in `ci.yml`, with the oldest and the newest supported NeoForge and
+GeckoLib. They need bash, Python 3, `unzip` and Java 25.
+
+```bash
+./gradlew build
+tools/ci-production-boot.sh 26.1.2.130 5.5.3 /tmp/sharks-server
+tools/ci-world-upgrade.sh /tmp/sharks-server
+```
+
+The first starts a real NeoForge server with the release jar, summons all 23 creatures and fails on
+any error in the log. The second opens a world saved on 1.21.1 and one saved on 1.20.1
+(`tools/fixtures`) and checks that items, stored items, names, owners, gear and game rules are
+still there.
+
 ## Persistent-shark regression check
 
-Run a dedicated test world with the built jar and GeckoLib 4.x installed.
+Run a dedicated test world with the built jar and GeckoLib 5.5.x installed.
 
 1. Spawn a wild large shark with its spawn egg in a safe ocean test area.
 2. Travel far enough away for the normal mob-despawn distance and wait for

@@ -1,15 +1,15 @@
 # Version support and branch policy
 
-## Current verified target
+## Verified targets
 
-The only target currently verified by this repository is:
+| Branch | Minecraft | Loader | GeckoLib | Java |
+|---|---|---|---|---|
+| `ver/26.1.2` (this one) | 26.1.2 | NeoForge 26.1.2.71 or newer | 5.5.1 or newer | 25 |
+| `master` | 1.21.1 | NeoForge 21.1.x | 4.x | 21 |
+| `1.20.1` | 1.20.1 | Forge 47.x | 4.x | 17 |
 
-- Minecraft **1.21.1**
-- **NeoForge 21.1.x**
-- **GeckoLib 4.x**
-- Mod ID: `dwurdysharks` (renamed from `benssharks` in 1.3.0 — breaking change, see release notes)
-
-This documentation does not claim that any other Minecraft version, loader, or launcher artifact has been built, tested, or published. In particular, there is no current claim of a Fabric, Forge, or older-version build.
+The mod ID is `dwurdysharks` on all of them. It was `benssharks` before 1.3.0.
+No other Minecraft version or loader has been built or tested.
 
 ## Support boundary
 
@@ -17,14 +17,11 @@ Future version listings and launcher artifacts must target **Minecraft 1.12.x or
 
 ## Branch policy
 
-The repository follows the versioned-branch shape used by the DwurdyVlad reference repositories:
-
-- `master` is the integration/default branch.
-- Each supported Minecraft target gets a version branch named with the Minecraft version, for example `1.21.1`.
-- Version-specific fixes should land on the relevant version branch and be carried to `master` when they apply generally.
-- A future target should not be represented by a branch, release, or launcher listing until it has a reproducible build and a matching verification pass.
-
-The existing `master` and `1.21.1` branches describe the current repository layout; they are not evidence of support for unbuilt versions.
+- `master` is the default branch and holds the 1.21.1 version.
+- Every other Minecraft version has its own branch: `ver/26.1.2`, and `1.20.1` from before this rule.
+- The version number of the mod means the same on every branch.
+- A bug fix goes to `master` first, then to every other branch that has the bug.
+- A new target gets a branch only with a build and a test run that pass.
 
 ## Publishing checklist for a future target
 
@@ -41,11 +38,13 @@ Before listing another 1.12.x-or-newer target on a mod launcher:
 `.github/workflows/release.yml` publishes to CurseForge when a `v*` tag is
 pushed (or via manual dispatch). It requires two repository settings:
 
-- **Variable** `CURSEFORGE_PROJECT_ID` — the Dwurdy Sharks CurseForge project
+- **Variable** `CURSEFORGE_PROJECT_ID`: the Dwurdy Sharks CurseForge project
   ID. Do not reuse the upstream Ben's Sharks project (`987388`).
-- **Secret** `CURSEFORGE_TOKEN` — a CurseForge API token with file-upload
+- **Secret** `CURSEFORGE_TOKEN`: a CurseForge API token with file-upload
   permission for that project.
 
 The workflow fails fast if either is unset, so a tag push cannot produce a
 misconfigured or misattributed release. The changelog is taken from
-`docs/releases/v<mod_version>-mc1.21.1.md`.
+`docs/releases/v<mod_version>-mc26.1.2.md`.
+
+On this branch the tag is `v<mod_version>-mc26.1.2`, for example `v1.5.0-mc26.1.2`.
