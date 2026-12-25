@@ -1,8 +1,12 @@
 package net.mcreator.sharks.gametest;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import net.mcreator.sharks.DwurdySharksMod;
+import net.mcreator.sharks.compat.WorldUpgradeIds;
 import net.mcreator.sharks.entity.AxodileEntity;
 import net.mcreator.sharks.entity.BonnetheadSharkEntity;
 import net.mcreator.sharks.entity.MakoSharkEntity;
@@ -21,16 +25,23 @@ import net.mcreator.sharks.procedures.LandMineProcedure;
 import net.mcreator.sharks.procedures.LegacyFrenzyRepairProcedure;
 import net.mcreator.sharks.procedures.TigerSharkRightClickedOnEntityProcedure;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -124,6 +135,50 @@ public class StabilityGameTests {
    private static int countItems(GameTestHelper helper, net.minecraft.world.entity.Entity around, net.minecraft.world.item.Item item) {
       return helper.getLevel().getEntitiesOfClass(ItemEntity.class, around.getBoundingBox().inflate(4.0), e -> e.getItem().is(item))
          .stream().mapToInt(e -> e.getItem().getCount()).sum();
+   }
+
+   @GameTest(template = "dwurdysharksgametests.pool", batch = "stability", timeoutTicks = 100)
+   public static void dyingSharkDoesNotEatItselfBackToLife(GameTestHelper helper) {
+      DwurdySharksGameTests.fillPool(helper);
+      TigerSharkEntity shark = helper.spawnWithNoFreeWill(DwurdySharksModEntities.TIGER_SHARK.get(), 3, 2, 3);
+      shark.kill();
+      helper.assertTrue(shark.isDeadOrDying(), "the shark survived /kill");
+      helper.getLevel().addFreshEntity(new ItemEntity(helper.getLevel(), shark.getX(), shark.getY(), shark.getZ(), new ItemStack(Items.COD, 3)));
+      helper.runAfterDelay(15L, () -> helper.assertTrue(shark.isDeadOrDying(), "a dead shark ate food and got health back"));
+      helper.runAfterDelay(40L, () -> {
+         helper.assertTrue(shark.isRemoved(), "a dead shark is still in the world");
+         helper.succeed();
+      });
+   }
+
+   @GameTest(template = "dwurdysharksgametests.pool", batch = "stability", timeoutTicks = 100)
+   public static void worldUpgradeKnowsEveryMobAndContainer(GameTestHelper helper) {
+      helper.assertValueEqual(modIds(BuiltInRegistries.ENTITY_TYPE), Set.copyOf(WorldUpgradeIds.ENTITIES), "entities known to the world upgrade");
+      helper.assertValueEqual(modIds(BuiltInRegistries.BLOCK_ENTITY_TYPE), Set.copyOf(WorldUpgradeIds.BLOCK_ENTITIES), "containers known to the world upgrade");
+      helper.succeed();
+   }
+
+   private static Set<String> modIds(Registry<?> registry) {
+      return registry.keySet().stream().filter(id -> id.getNamespace().equals(DwurdySharksMod.MODID)).map(ResourceLocation::toString).collect(Collectors.toSet());
+   }
+
+   /** A shark in a chunk used to stop the upgrade of everything else in it. Chunk as Minecraft 1.20.1 saved it. */
+   @GameTest(template = "dwurdysharksgametests.pool", batch = "stability", timeoutTicks = 100)
+   public static void entitiesOfOlderWorldsKeepTheirItems(GameTestHelper helper) throws CommandSyntaxException {
+      CompoundTag chunk = TagParser.parseTag("""
+         {DataVersion:3465,Position:[I;0,0],Entities:[
+         {id:"dwurdysharks:thalassoger",HandItems:[{id:"dwurdysharks:maelstrom",Count:1b,tag:{Damage:7}},{}]},
+         {id:"minecraft:zombie",ArmorItems:[{},{},{id:"dwurdysharks:jagged_chestplate",Count:1b,tag:{Damage:9}},{}]}]}""");
+      CompoundTag upgraded = DataFixTypes.ENTITY_CHUNK.updateToCurrentVersion(DataFixers.getDataFixer(), chunk, 3465);
+      ListTag entities = upgraded.getList("Entities", Tag.TAG_COMPOUND);
+      assertDamage(helper, entities.getCompound(0).getList("HandItems", Tag.TAG_COMPOUND).getCompound(0), 7);
+      assertDamage(helper, entities.getCompound(1).getList("ArmorItems", Tag.TAG_COMPOUND).getCompound(2), 9);
+      helper.succeed();
+   }
+
+   private static void assertDamage(GameTestHelper helper, CompoundTag item, int damage) {
+      ItemStack stack = ItemStack.parseOptional(helper.getLevel().registryAccess(), item);
+      helper.assertTrue(stack.getCount() == 1 && stack.getOrDefault(DataComponents.DAMAGE, 0) == damage, "an item of an older world came over wrong: " + item);
    }
 
    @GameTest(template = "dwurdysharksgametests.pool", batch = "stability", timeoutTicks = 100)
