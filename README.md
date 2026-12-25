@@ -33,7 +33,7 @@ Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github
 
 ## Download
 
-This branch builds **Dwurdy Sharks 1.5.0 for Minecraft 1.20.1 + Forge**. Get the jar (`dwurdysharks-1.5.0+mc1.20.1-forge.jar`) from [CurseForge](https://www.curseforge.com/projects/1693295) (pick the 1.20.1 Forge file) and place it in your instance or server's `mods/` folder together with GeckoLib.
+This branch builds **Dwurdy Sharks 1.5.1 for Minecraft 1.20.1 + Forge**. Get the jar (`dwurdysharks-1.5.1+mc1.20.1-forge.jar`) from [CurseForge](https://www.curseforge.com/projects/1693295) (pick the 1.20.1 Forge file) and place it in your instance or server's `mods/` folder together with GeckoLib.
 
 | Target | Status |
 | --- | --- |
