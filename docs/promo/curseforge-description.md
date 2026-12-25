@@ -1,4 +1,4 @@
-![Dwurdy Sharks](https://media.forgecdn.net/attachments/2448/276/banner-png.png)
+![Dwurdy Sharks](https://media.forgecdn.net/attachments/2492/105/banner-versions-png.png)
 
 **All the sharks, maintained.** Dwurdy Sharks fills your oceans with 23 creatures, from the Megalodon and the Great White down to krill, plus shark-tooth gear, Jagged armor and food. It is a community-maintained fork of Ben's Sharks for Minecraft 26.1.2, 1.21.1 and 1.20.1, rebuilt to run on busy servers and big modpacks.
 
