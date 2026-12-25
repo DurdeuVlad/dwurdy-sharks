@@ -3,7 +3,7 @@ package net.mcreator.sharks.compat;
 import java.util.List;
 
 /**
- * Entities and block entities that Minecraft's world upgrade has to know, see {@code WorldUpgradeSchemaMixin}.
+ * Entities and block entities that Minecraft's world upgrade has to know, see {@code WorldUpgradeEntitiesMixin}.
  *
  * <p>Plain text on purpose: the upgrade code is set up before any mod registers its content. A game test compares the
  * lists with the registries.

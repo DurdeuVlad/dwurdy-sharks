@@ -33,7 +33,7 @@ Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github
 
 ## Download
 
-The latest release is **Dwurdy Sharks 1.5.1**, for Minecraft 26.1.2 (NeoForge), Minecraft 1.21.1 (NeoForge) and Minecraft 1.20.1 (Forge). Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
+The latest release is **Dwurdy Sharks 1.5.2** for Minecraft 26.1.2 (NeoForge) and Minecraft 1.21.1 (NeoForge), and **1.5.1** for Minecraft 1.20.1 (Forge), which does not need the 1.5.2 fix. Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
 
 | Target | Status |
 | --- | --- |
