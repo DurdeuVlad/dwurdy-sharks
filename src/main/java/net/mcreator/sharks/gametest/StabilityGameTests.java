@@ -1,8 +1,12 @@
 package net.mcreator.sharks.gametest;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
 import net.mcreator.sharks.DwurdySharksMod;
+import net.mcreator.sharks.compat.WorldUpgradeIds;
 import net.mcreator.sharks.entity.AxodileEntity;
 import net.mcreator.sharks.entity.BonnetheadSharkEntity;
 import net.mcreator.sharks.entity.MakoSharkEntity;
@@ -22,9 +26,14 @@ import net.mcreator.sharks.procedures.LegacyFrenzyRepairProcedure;
 import net.mcreator.sharks.procedures.TigerSharkRightClickedOnEntityProcedure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.util.datafix.DataFixTypes;
+import net.minecraft.util.datafix.DataFixers;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.TagParser;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
@@ -181,6 +190,41 @@ public class StabilityGameTests {
       List<BonnetheadSharkEntity> found = level.getEntitiesOfClass(BonnetheadSharkEntity.class, player.getBoundingBox().inflate(8.0));
       helper.assertTrue(found.size() == 1, "expected one released shark, found " + found.size());
       return found.getFirst();
+   }
+
+   @SharkTest(batch = "stability", timeoutTicks = 100)
+   public static void worldUpgradeKnowsEveryMobAndContainer(GameTestHelper helper) {
+      helper.assertValueEqual(Set.copyOf(WorldUpgradeIds.ENTITIES), modIds(BuiltInRegistries.ENTITY_TYPE), "entities known to the world upgrade");
+      helper.assertValueEqual(Set.copyOf(WorldUpgradeIds.BLOCK_ENTITIES), modIds(BuiltInRegistries.BLOCK_ENTITY_TYPE), "containers known to the world upgrade");
+      helper.succeed();
+   }
+
+   private static Set<String> modIds(Registry<?> registry) {
+      return registry.keySet().stream().filter(id -> id.getNamespace().equals(DwurdySharksMod.MODID)).map(Identifier::toString).collect(Collectors.toSet());
+   }
+
+   /** A shark in a chunk used to stop the upgrade of everything else in it. Chunk as Minecraft 1.21.1 saved it. */
+   @SharkTest(batch = "stability", timeoutTicks = 100)
+   public static void entitiesOfOlderWorldsKeepNamesAndGear(GameTestHelper helper) throws CommandSyntaxException {
+      CompoundTag chunk = TagParser.parseCompoundFully("""
+         {DataVersion:3955,Position:[I;0,0],Entities:[
+         {id:"dwurdysharks:thalassoger",CustomName:'"Captain"',HandItems:[{id:"dwurdysharks:maelstrom",count:1},{}],
+         attributes:[{id:"minecraft:generic.max_health",base:55.0d}]},
+         {id:"minecraft:zombie",CustomName:'{"text":"Zed"}',ArmorItems:[{},{},{id:"dwurdysharks:jagged_chestplate",count:1},{}]}]}""");
+      CompoundTag upgraded = DataFixTypes.ENTITY_CHUNK.updateToCurrentVersion(DataFixers.getDataFixer(), chunk, 3955);
+      CompoundTag captain = upgraded.getListOrEmpty("Entities").getCompoundOrEmpty(0);
+      CompoundTag zombie = upgraded.getListOrEmpty("Entities").getCompoundOrEmpty(1);
+      helper.assertValueEqual(captain.getStringOr("CustomName", ""), "Captain", "name of the thalassoger");
+      helper.assertValueEqual(
+         captain.getCompoundOrEmpty("equipment").getCompoundOrEmpty("mainhand").getStringOr("id", ""), "dwurdysharks:maelstrom", "item in its hand"
+      );
+      helper.assertValueEqual(
+         captain.getListOrEmpty("attributes").getCompoundOrEmpty(0).getStringOr("id", ""), "minecraft:max_health", "attribute"
+      );
+      helper.assertValueEqual(
+         zombie.getCompoundOrEmpty("equipment").getCompoundOrEmpty("chest").getStringOr("id", ""), "dwurdysharks:jagged_chestplate", "armor of a zombie"
+      );
+      helper.succeed();
    }
 
    @SharkTest(batch = "stability", timeoutTicks = 100)

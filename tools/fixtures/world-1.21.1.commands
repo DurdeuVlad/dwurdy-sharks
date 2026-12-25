@@ -1,0 +1,38 @@
+gamerule dwurdySharksAggressiveSharks true
+gamerule dwurdySharksLargeSharkLocalCap 10
+gamerule dwurdySharksAmbientFishLocalCap 20
+gamerule dwurdySharksSpawnCapRadius 50
+gamerule dwurdySharksEnforceCapForManualSpawns false
+gamerule dwurdySharksLargeSharkGlobalCap 100
+gamerule dwurdySharksAmbientFishGlobalCap 200
+gamerule doMobSpawning false
+forceload add 0 0 15 15
+fill 0 -61 0 15 -54 15 minecraft:glass
+fill 1 -60 1 14 -55 14 minecraft:water
+setblock 1 -53 1 minecraft:chest
+item replace block 1 -53 1 container.0 with dwurdysharks:shark_tooth 37
+item replace block 1 -53 1 container.1 with dwurdysharks:bonnethead_shark_bucket[custom_name='"Shovel"',custom_data={SharkData:{Health:2.0f,Texture:"bonnethead2"}}]
+item replace block 1 -53 1 container.2 with dwurdysharks:cookiecutter_shark_bucket[custom_data={health:3.0d}]
+item replace block 1 -53 1 container.3 with dwurdysharks:jagged_helmet[damage=17,enchantments={levels:{"minecraft:respiration":3}},custom_name='"Finhead"']
+item replace block 1 -53 1 container.4 with dwurdysharks:jagged_chestplate[trim={material:"minecraft:gold",pattern:"minecraft:tide"}]
+item replace block 1 -53 1 container.5 with dwurdysharks:shark_tooth_club[enchantments={levels:{"dwurdysharks:serrated":1}},damage=5]
+item replace block 1 -53 1 container.6 with dwurdysharks:maelstrom_bow[damage=9]
+item replace block 1 -53 1 container.7 with dwurdysharks:spetum
+item replace block 1 -53 1 container.8 with dwurdysharks:shark_plush_block 3
+item replace block 1 -53 1 container.9 with minecraft:enchanted_book[stored_enchantments={levels:{"dwurdysharks:serrated":1}}]
+item replace block 1 -53 1 container.10 with minecraft:potion[potion_contents={potion:"dwurdysharks:frenzy_potion"}]
+item replace block 1 -53 1 container.11 with dwurdysharks:nurse_shark_spawn_egg 2
+item replace block 1 -53 1 container.12 with dwurdysharks:soup_sharkfin
+item replace block 1 -53 1 container.13 with dwurdysharks:krill_bucket
+setblock 3 -53 1 dwurdysharks:shark_plush_block[facing=east]
+item replace block 3 -53 1 container.0 with minecraft:diamond_sword[enchantments={levels:{"minecraft:sharpness":4}},custom_name='"Hidden"']
+item replace block 3 -53 1 container.1 with dwurdysharks:shark_tooth 12
+setblock 5 -54 1 minecraft:stone
+setblock 5 -53 1 dwurdysharks:land_mine
+summon dwurdysharks:nurse_shark 3 -58 3 {NoAI:1b,PersistenceRequired:1b,Owner:[I;1,2,3,4],CustomName:'"Sharky"',Health:7.0f}
+summon dwurdysharks:tiger_shark 6 -58 3 {NoAI:1b,PersistenceRequired:1b,CustomName:'{"text":"Stripes","color":"red"}',attributes:[{id:"minecraft:generic.max_health",base:55.0d}],Health:50.0f}
+summon dwurdysharks:land_shark 9 -58 6 {NoAI:1b,PersistenceRequired:1b,Owner:[I;1,2,3,4],CustomName:'"Walker"'}
+summon dwurdysharks:thalassoger 12 -53 12 {NoAI:1b,PersistenceRequired:1b,CustomName:'"Captain"',HandItems:[{id:"dwurdysharks:maelstrom",count:1},{}],ArmorItems:[{},{},{},{id:"dwurdysharks:jagged_helmet",count:1,components:{"minecraft:damage":3}}]}
+summon dwurdysharks:bull_shark 3 -58 10 {NoAI:1b,PersistenceRequired:1b,CustomName:'"Buller"',active_effects:[{id:"dwurdysharks:frenzy",duration:200000,amplifier:1b}]}
+summon minecraft:zombie 8 -53 12 {NoAI:1b,PersistenceRequired:1b,CustomName:'"Zed"',HandItems:[{id:"dwurdysharks:shark_tooth_club",count:1},{}],ArmorItems:[{},{},{id:"dwurdysharks:jagged_chestplate",count:1},{}]}
+summon minecraft:item 5 -52 8 {Item:{id:"dwurdysharks:megalodon_tooth",count:4},Age:-32768,NoGravity:1b,PickupDelay:32767}

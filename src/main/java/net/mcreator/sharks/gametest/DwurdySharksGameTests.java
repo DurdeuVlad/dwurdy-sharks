@@ -716,7 +716,9 @@ public class DwurdySharksGameTests {
       helper.runAtTickTime(base + 700L, guarded(() -> {
          MobEffectInstance instance = shark.getEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT);
          helper.assertTrue(shark.isAlive(), "beached shark died before the dryout observation window");
-         helper.assertTrue(instance != null, "beached shark never received the dryout effect (600-tick delay elapsed)");
+         helper.assertTrue(instance != null, "beached shark never received the dryout effect (600-tick delay elapsed): dry for "
+            + shark.getPersistentData().getIntOr("dwurdysharks_dry_ticks", 0) + " ticks at " + helper.relativePos(shark.blockPosition())
+            + ", in water or rain " + shark.isInWaterOrRain());
          firstDuration[0] = instance.getDuration();
          helper.assertTrue(firstDuration[0] < 600,
             "dryout effect duration " + firstDuration[0] + " should already be counting down at tick 700");
