@@ -11,7 +11,7 @@ import net.minecraft.world.level.LevelAccessor;
 public class GreenlandSharkEntityIsHurtProcedure {
    public static void execute(LevelAccessor world, Entity entity) {
       if (entity != null) {
-         if (entity instanceof GreenlandSharkEntity && entity.isInWaterOrBubble()) {
+         if (entity instanceof GreenlandSharkEntity && entity.isInWater()) {
             if (entity instanceof GreenlandSharkEntity) {
                ((GreenlandSharkEntity)entity).setAnimation("sprint");
             }

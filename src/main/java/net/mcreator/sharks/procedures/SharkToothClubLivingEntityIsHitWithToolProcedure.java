@@ -3,7 +3,7 @@ package net.mcreator.sharks.procedures;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -20,14 +20,14 @@ public class SharkToothClubLivingEntityIsHitWithToolProcedure {
                _level.playSound(
                   null,
                   BlockPos.containing(x, y, z),
-                  (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:club_hit")),
+                  BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("dwurdysharks:club_hit")),
                   SoundSource.NEUTRAL,
                   1.0F,
                   1.0F
                );
             } else {
                _level.playLocalSound(
-                  x, y, z, (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:club_hit")), SoundSource.NEUTRAL, 1.0F, 1.0F, false
+                  x, y, z, BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("dwurdysharks:club_hit")), SoundSource.NEUTRAL, 1.0F, 1.0F, false
                );
             }
          }

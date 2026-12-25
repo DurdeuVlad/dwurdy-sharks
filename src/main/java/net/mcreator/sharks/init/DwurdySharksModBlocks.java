@@ -10,7 +10,7 @@ import net.neoforged.neoforge.registries.DeferredRegister.Blocks;
 
 public class DwurdySharksModBlocks {
    public static final Blocks REGISTRY = DeferredRegister.createBlocks("dwurdysharks");
-   public static final DeferredBlock<Block> LAND_MINE = REGISTRY.register("land_mine", LandMineBlock::new);
-   public static final DeferredBlock<Block> SHARK_PLUSH_BLOCK = REGISTRY.register("shark_plush_block", SharkPlushieBlock::new);
-   public static final DeferredBlock<Block> LAND_MINE_PRIMED = REGISTRY.register("land_mine_primed", LandMinePrimedBlock::new);
+   public static final DeferredBlock<Block> LAND_MINE = REGISTRY.registerBlock("land_mine", LandMineBlock::new);
+   public static final DeferredBlock<Block> SHARK_PLUSH_BLOCK = REGISTRY.registerBlock("shark_plush_block", SharkPlushieBlock::new);
+   public static final DeferredBlock<Block> LAND_MINE_PRIMED = REGISTRY.registerBlock("land_mine_primed", LandMinePrimedBlock::new);
 }

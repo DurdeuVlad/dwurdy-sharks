@@ -4,7 +4,7 @@ import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
@@ -42,7 +42,7 @@ public class SqueakProcedure {
                      _level.playSound(
                         null,
                         BlockPos.containing(x, y, z),
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:squeak")),
+                        BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("dwurdysharks:squeak")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F
@@ -52,7 +52,7 @@ public class SqueakProcedure {
                         x,
                         y,
                         z,
-                        (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:squeak")),
+                        BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("dwurdysharks:squeak")),
                         SoundSource.NEUTRAL,
                         1.0F,
                         1.0F,
@@ -67,7 +67,7 @@ public class SqueakProcedure {
                   _levelx.playSound(
                      null,
                      BlockPos.containing(x, y, z),
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:squeak")),
+                     BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("dwurdysharks:squeak")),
                      SoundSource.NEUTRAL,
                      1.0F,
                      1.0F
@@ -77,7 +77,7 @@ public class SqueakProcedure {
                      x,
                      y,
                      z,
-                     (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("dwurdysharks:squeak")),
+                     BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("dwurdysharks:squeak")),
                      SoundSource.NEUTRAL,
                      1.0F,
                      1.0F,

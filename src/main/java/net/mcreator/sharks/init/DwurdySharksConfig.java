@@ -4,7 +4,7 @@ import java.util.HashMap;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
@@ -69,18 +69,18 @@ public final class DwurdySharksConfig {
       }
       builder.pop().pop();
       builder.comment("Whole-dimension population ceilings. These are the GLOBAL caps; the per-radius local caps",
-         "are gamerules (dwurdySharksLargeSharkLocalCap, dwurdySharksAmbientFishLocalCap,",
-         "dwurdySharksSpawnCapRadius). A gamerule value of -1",
+         "are gamerules (dwurdysharks:large_shark_local_cap, dwurdysharks:ambient_fish_local_cap,",
+         "dwurdysharks:spawn_cap_radius). A gamerule value of -1",
          "inherits the config value here. Effective cap 0 = unlimited.").push("population");
       LARGE_SHARK_GLOBAL_CAP = builder
          .comment("Maximum wild non-exempt LARGE_SHARKS-tagged entities per dimension (0 = unlimited).",
             "Counts entities across the entire dimension, not a radius. Exempt: tamed, named,",
-            "persistence-required, bucket-released, and bred entities. Gamerule dwurdySharksLargeSharkGlobalCap",
+            "persistence-required, bucket-released, and bred entities. Gamerule dwurdysharks:large_shark_global_cap",
             "overrides this per world when set >= 0.")
          .defineInRange("largeSharkGlobalCap", 0, 0, 100000);
       AMBIENT_FISH_GLOBAL_CAP = builder
          .comment("Same as largeSharkGlobalCap but for the AMBIENT_FISH tag (krill, remora, pilot fish,",
-            "roll particle). Gamerule dwurdySharksAmbientFishGlobalCap overrides per world when set >= 0.")
+            "roll particle). Gamerule dwurdysharks:ambient_fish_global_cap overrides per world when set >= 0.")
          .defineInRange("ambientFishGlobalCap", 0, 0, 100000);
       builder.pop();
       builder.comment("Damage balance. Effective damage = base damage x sharkDamageMultiplier x speciesMultiplier;",
@@ -135,7 +135,7 @@ public final class DwurdySharksConfig {
          .comment("True: large sharks (large_sharks tag) actively seek out and ram boats or chest boats",
             "carrying passengers, breaking the boat after a few hits, a border or moat deterrent.",
             "False (default): sharks ignore boats. Tamed sharks never attack boats; empty boats are",
-            "ignored. Independent of the dwurdySharksAggressiveSharks gamerule.")
+            "ignored. Independent of the dwurdysharks:aggressive_sharks gamerule.")
          .define("sharksAttackBoats", false);
       AGGRO_FOLLOW_RANGE_MULTIPLIER = builder
          .comment("Multiplier on FOLLOW_RANGE, i.e. how far aggressive sharks notice and chase targets",
@@ -157,7 +157,7 @@ public final class DwurdySharksConfig {
       if (type == null) {
          return false;
       }
-      ResourceLocation id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+      Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(type);
       return id != null && "dwurdysharks".equals(id.getNamespace());
    }
 

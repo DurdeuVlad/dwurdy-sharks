@@ -28,7 +28,7 @@ public class BlacktipReefSharkEntityIsHurtProcedure {
 
    private static void execute(@Nullable Event event, LevelAccessor world, Entity entity) {
       if (entity != null) {
-         if (entity instanceof BlacktipReefSharkEntity && entity.isInWaterOrBubble()) {
+         if (entity instanceof BlacktipReefSharkEntity && entity.isInWater()) {
             if (entity instanceof BlacktipReefSharkEntity) {
                ((BlacktipReefSharkEntity)entity).setAnimation("sprint2");
             }

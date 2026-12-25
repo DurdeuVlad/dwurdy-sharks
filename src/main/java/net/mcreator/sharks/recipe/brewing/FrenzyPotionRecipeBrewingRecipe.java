@@ -34,7 +34,7 @@ public class FrenzyPotionRecipeBrewingRecipe implements IBrewingRecipe {
    }
 
    public boolean isIngredient(ItemStack ingredient) {
-      return Ingredient.of(new ItemStack[]{new ItemStack((ItemLike)DwurdySharksModItems.SHARK_FIN.get())}).test(ingredient);
+      return ingredient.is(DwurdySharksModItems.SHARK_FIN.get());
    }
 
    public ItemStack getOutput(ItemStack input, ItemStack ingredient) {

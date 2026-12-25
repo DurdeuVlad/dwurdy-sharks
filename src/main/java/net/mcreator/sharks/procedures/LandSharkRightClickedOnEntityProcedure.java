@@ -25,9 +25,9 @@ public class LandSharkRightClickedOnEntityProcedure {
          boolean Sitting = false;
          double MovementSpeed = 0.0;
          if (entity instanceof TamableAnimal _tamIsTamedBy && sourceentity instanceof LivingEntity _livEnt && _tamIsTamedBy.isOwnedBy(_livEnt)) {
-            entity.getPersistentData().putBoolean("Sitting", !entity.getPersistentData().getBoolean("Sitting"));
+            entity.getPersistentData().putBoolean("Sitting", !entity.getPersistentData().getBooleanOr("Sitting", false));
             entity.setShiftKeyDown(true);
-            if (entity.getPersistentData().getBoolean("Sitting")) {
+            if (entity.getPersistentData().getBooleanOr("Sitting", false)) {
                entity.setShiftKeyDown(false);
             }
          }

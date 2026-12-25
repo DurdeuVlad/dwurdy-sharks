@@ -5,7 +5,7 @@ import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -28,6 +28,10 @@ final class DroppedFoodProcedure {
 
    static void execute(LevelAccessor world, double x, double y, double z, Entity entity,
       Predicate<ItemStack> extraItemFilter, float healAmount) {
+      // A dying shark must not heal itself with its own drops: it would live on although the game counts it as dead.
+      if (!entity.isAlive()) {
+         return;
+      }
       Vec3 center = new Vec3(x, y, z);
       List<ItemEntity> items = world.getEntitiesOfClass(ItemEntity.class, AABB.ofSize(center, 8.0, 8.0, 8.0),
          e -> e.getItem().has(DataComponents.FOOD) && extraItemFilter.test(e.getItem()));
@@ -47,7 +51,7 @@ final class DroppedFoodProcedure {
             living.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 1200, 3, true, true));
             living.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 400, 1, true, true));
             living.addEffect(new MobEffectInstance(MobEffects.FIRE_RESISTANCE, 6000, 0, true, true));
-            living.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 6000, 0, true, true));
+            living.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 6000, 0, true, true));
          } else if (stack.getItem() == Items.GOLDEN_APPLE) {
             living.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 1200, 0, true, true));
             living.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 100, 1, true, true));
@@ -60,7 +64,7 @@ final class DroppedFoodProcedure {
          nearest.discard();
       }
       if (world instanceof Level level) {
-         SoundEvent sound = (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.generic.eat"));
+         SoundEvent sound = BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.generic.eat"));
          if (!level.isClientSide()) {
             level.playSound(null, BlockPos.containing(x, y, z), sound, SoundSource.NEUTRAL, 1.0F, 1.0F);
          } else {

@@ -35,19 +35,19 @@ public final class LegacyFrenzyRepairProcedure {
    @SubscribeEvent
    public static void onPlayerLoggedIn(PlayerLoggedInEvent event) {
       Player player = event.getEntity();
-      DwurdySharksModVariables.MapVariables legacy = DwurdySharksModVariables.MapVariables.get(player.level());
+      DwurdySharksModVariables.MapVariables legacy = DwurdySharksModVariables.MapVariables.get(player.level().getServer());
       // Both are zero unless this world ran a version with the broken effect.
       if (legacy.SwimSpeed == 0.0 && legacy.KBRes == 0.0) {
          return;
       }
       CompoundTag data = player.getPersistentData();
-      CompoundTag persisted = data.getCompound(Player.PERSISTED_NBT_TAG);
+      CompoundTag persisted = data.getCompoundOrEmpty(Player.PERSISTED_NBT_TAG);
       repairOnce(player, persisted);
       data.put(Player.PERSISTED_NBT_TAG, persisted);
    }
 
    private static void repairOnce(LivingEntity entity, CompoundTag marker) {
-      if (!marker.getBoolean(REPAIRED_KEY)) {
+      if (!marker.getBooleanOr(REPAIRED_KEY, false)) {
          marker.putBoolean(REPAIRED_KEY, true);
          resetBase(entity, NeoForgeMod.SWIM_SPEED);
          resetBase(entity, Attributes.KNOCKBACK_RESISTANCE);

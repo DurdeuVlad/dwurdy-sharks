@@ -6,9 +6,12 @@ import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModBlockEntities;
 import net.mcreator.sharks.procedures.LandMineProcedure;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.redstone.Orientation;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
@@ -39,7 +42,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 import net.minecraft.world.level.block.state.StateDefinition.Builder;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.level.block.state.properties.Property;
 import net.minecraft.world.level.material.FluidState;
@@ -52,39 +55,39 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.common.util.DeferredSoundType;
-import net.neoforged.neoforge.common.util.TriState;
+import net.minecraft.util.TriState;
 
 public class LandMineBlock extends BaseEntityBlock implements SimpleWaterloggedBlock, EntityBlock {
    public static final IntegerProperty ANIMATION = IntegerProperty.create("animation", 0, 1);
-   public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+   public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
    public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
-   public static final MapCodec<LandMineBlock> CODEC = simpleCodec(properties -> new LandMineBlock());
+   public static final MapCodec<LandMineBlock> CODEC = simpleCodec(LandMineBlock::new);
 
    public MapCodec<LandMineBlock> codec() {
       return CODEC;
    }
 
-   public LandMineBlock() {
+   public LandMineBlock(Properties properties) {
       super(
-         Properties.of()
+         properties
             .ignitedByLava()
             .mapColor(MapColor.FIRE)
             .sound(
                new DeferredSoundType(
                   1.0F,
                   1.0F,
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.stone.break")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.anvil.step")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.coral_block.place")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.coral_block.hit")),
-                  () -> (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.mud.fall"))
+                  () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.stone.break")),
+                  () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.anvil.step")),
+                  () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.coral_block.place")),
+                  () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.coral_block.hit")),
+                  () -> BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("block.mud.fall"))
                )
             )
             .strength(3.0F, 0.0F)
             .requiresCorrectToolForDrops()
             .noOcclusion()
             .pushReaction(PushReaction.DESTROY)
-            .hasPostProcess((bs, br, bp) -> true)
+            .postProcess((bs, br, bp) -> bp)
             .emissiveRendering((bs, br, bp) -> true)
             .isRedstoneConductor((bs, br, bp) -> false)
       );
@@ -94,7 +97,7 @@ public class LandMineBlock extends BaseEntityBlock implements SimpleWaterloggedB
    }
 
    public RenderShape getRenderShape(BlockState state) {
-      return RenderShape.ENTITYBLOCK_ANIMATED;
+      return RenderShape.INVISIBLE;
    }
 
    @Nullable
@@ -102,11 +105,11 @@ public class LandMineBlock extends BaseEntityBlock implements SimpleWaterloggedB
       return ((BlockEntityType)DwurdySharksModBlockEntities.LAND_MINE.get()).create(blockPos, blockState);
    }
 
-   public boolean propagatesSkylightDown(BlockState state, BlockGetter reader, BlockPos pos) {
+   public boolean propagatesSkylightDown(BlockState state) {
       return state.getFluidState().isEmpty();
    }
 
-   public int getLightBlock(BlockState state, BlockGetter worldIn, BlockPos pos) {
+   public int getLightDampening(BlockState state) {
       return 0;
    }
 
@@ -140,16 +143,18 @@ public class LandMineBlock extends BaseEntityBlock implements SimpleWaterloggedB
       return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
    }
 
-   public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor world, BlockPos currentPos, BlockPos facingPos) {
+   public BlockState updateShape(
+      BlockState state, LevelReader world, ScheduledTickAccess ticks, BlockPos currentPos, Direction facing, BlockPos facingPos, BlockState facingState, RandomSource random
+   ) {
       if ((Boolean)state.getValue(WATERLOGGED)) {
-         world.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
+         ticks.scheduleTick(currentPos, Fluids.WATER, Fluids.WATER.getTickDelay(world));
       }
 
       if (facing == Direction.DOWN && !state.canSurvive(world, currentPos)) {
-         world.scheduleTick(currentPos, this, 1);
+         ticks.scheduleTick(currentPos, this, 1);
       }
 
-      return super.updateShape(state, facing, facingState, world, currentPos, facingPos);
+      return super.updateShape(state, world, ticks, currentPos, facing, facingPos, facingState, random);
    }
 
    public PathType getBlockPathType(BlockState state, BlockGetter world, BlockPos pos, Mob entity) {
@@ -179,8 +184,8 @@ public class LandMineBlock extends BaseEntityBlock implements SimpleWaterloggedB
       }
    }
 
-   public void neighborChanged(BlockState blockstate, Level world, BlockPos pos, Block neighborBlock, BlockPos fromPos, boolean moving) {
-      super.neighborChanged(blockstate, world, pos, neighborBlock, fromPos, moving);
+   public void neighborChanged(BlockState blockstate, Level world, BlockPos pos, Block neighborBlock, @Nullable Orientation orientation, boolean moving) {
+      super.neighborChanged(blockstate, world, pos, neighborBlock, orientation, moving);
       if (world.hasNeighborSignal(pos)) {
          LandMineProcedure.trigger(world, pos);
       }
@@ -194,8 +199,10 @@ public class LandMineBlock extends BaseEntityBlock implements SimpleWaterloggedB
       }
    }
 
-   public void entityInside(BlockState blockstate, Level world, BlockPos pos, Entity entity) {
-      super.entityInside(blockstate, world, pos, entity);
+   public void entityInside(
+      BlockState blockstate, Level world, BlockPos pos, Entity entity, InsideBlockEffectApplier effects, boolean isPrecise
+   ) {
+      super.entityInside(blockstate, world, pos, entity, effects, isPrecise);
       if (LandMineProcedure.canTrigger(entity)) {
          LandMineProcedure.trigger(world, pos);
       }

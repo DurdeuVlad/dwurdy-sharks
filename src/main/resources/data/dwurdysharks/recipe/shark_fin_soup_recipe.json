@@ -2,27 +2,13 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:brown_mushroom"
-    },
-    {
-      "item": "dwurdysharks:cellophane_noodles"
-    },
-    {
-      "item": "minecraft:red_mushroom"
-    },
-    {
-      "item": "minecraft:dried_kelp"
-    },
-    {
-      "item": "dwurdysharks:fish_broth"
-    },
-    {
-      "item": "minecraft:egg"
-    },
-    {
-      "item": "minecraft:bowl"
-    }
+    "minecraft:brown_mushroom",
+    "dwurdysharks:cellophane_noodles",
+    "minecraft:red_mushroom",
+    "minecraft:dried_kelp",
+    "dwurdysharks:fish_broth",
+    "#minecraft:eggs",
+    "minecraft:bowl"
   ],
   "result": {
     "id": "dwurdysharks:shark_fin_soup",

@@ -7,15 +7,9 @@
     "c"
   ],
   "key": {
-    "a": {
-      "item": "minecraft:observer"
-    },
-    "b": {
-      "item": "minecraft:tnt"
-    },
-    "c": {
-      "item": "dwurdysharks:sucker"
-    }
+    "a": "minecraft:observer",
+    "b": "minecraft:tnt",
+    "c": "dwurdysharks:sucker"
   },
   "result": {
     "id": "dwurdysharks:land_mine",

@@ -28,7 +28,7 @@ public class NurseSharkEntityIsHurtProcedure {
 
    private static void execute(@Nullable Event event, LevelAccessor world, Entity entity) {
       if (entity != null) {
-         if (entity instanceof NurseSharkEntity && entity.isInWaterOrBubble()) {
+         if (entity instanceof NurseSharkEntity && entity.isInWater()) {
             if (entity instanceof NurseSharkEntity) {
                ((NurseSharkEntity)entity).setAnimation("sprint");
             }

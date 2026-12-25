@@ -4,10 +4,11 @@ import java.util.Set;
 import net.mcreator.sharks.init.DwurdySharksEntityTypeTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.TamableAnimal;
@@ -17,7 +18,7 @@ import net.minecraft.world.item.Items;
 
 public final class BleedingOnEffectActiveTickProcedure {
    public static final ResourceKey<DamageType> BLEEDING_DAMAGE =
-      ResourceKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("dwurdysharks", "bleeding"));
+      ResourceKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("dwurdysharks", "bleeding"));
    private static final Set<Item> CHAINMAIL = Set.of(
       Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS);
    private static final String DAMAGE_COOLDOWN_KEY = "dwurdysharks_bleed_until";
@@ -34,7 +35,7 @@ public final class BleedingOnEffectActiveTickProcedure {
          return;
       }
       for (Mob mob : level.getEntitiesOfClass(Mob.class, entity.getBoundingBox().inflate(SCENT_RANGE),
-         e -> e.getType().is(DwurdySharksEntityTypeTags.SMELLS_BLOOD))) {
+         e -> e.is(DwurdySharksEntityTypeTags.SMELLS_BLOOD))) {
          if (!(mob instanceof TamableAnimal tamable && tamable.isTame())) {
             SharkAggroProcedure.considerTarget(mob, entity);
          }
@@ -49,8 +50,8 @@ public final class BleedingOnEffectActiveTickProcedure {
    }
 
    private static boolean isWearingChainmail(LivingEntity entity) {
-      for (var piece : entity.getArmorSlots()) {
-         if (CHAINMAIL.contains(piece.getItem())) {
+      for (EquipmentSlot slot : EquipmentSlot.VALUES) {
+         if (slot.isArmor() && CHAINMAIL.contains(entity.getItemBySlot(slot).getItem())) {
             return true;
          }
       }

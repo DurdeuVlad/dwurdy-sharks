@@ -1,6 +1,10 @@
 {
   "pack": {
-    "pack_format": 48,
-    "description": "A simplistic approach towards one of the ocean's most complex creatures."
+    "description": "A simplistic approach towards one of the ocean's most complex creatures.",
+    "min_format": 84,
+    "max_format": [
+      101,
+      1
+    ]
   }
 }

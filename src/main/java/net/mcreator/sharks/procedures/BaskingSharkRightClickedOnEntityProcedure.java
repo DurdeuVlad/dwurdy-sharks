@@ -10,7 +10,7 @@ public class BaskingSharkRightClickedOnEntityProcedure {
    public static void execute(LevelAccessor world, double x, double y, double z, Entity entity, Entity sourceentity) {
       SharkFeedingProcedure.feed(entity, sourceentity, DwurdySharksModItems.KRILL_BUCKET.get(), SharkFeedingProcedure.COOLDOWN_TICKS, null,
          (shark, player) -> {
-            player.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 6000, 2));
+            player.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 6000, 2));
             shark.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1, true, false));
          }, "entity.panda.bite");
    }

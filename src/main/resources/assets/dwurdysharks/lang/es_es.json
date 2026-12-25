@@ -168,5 +168,19 @@
   "effect.dwurdysharks.detached.description": "El parásito se ha separado de su huésped.",
   "effect.dwurdysharks.prey.description": "Marcado como presa: tiburones toro, megalodones y oceánicos atacarán.",
   "effect.dwurdysharks.frenzy.description": "Aumenta la velocidad de nado y la resistencia al empuje.",
-  "effect.dwurdysharks.fertilized.description": "Lleva un huevo. Al terminar nace un tiburón terrestre."
+  "effect.dwurdysharks.fertilized.description": "Lleva un huevo. Al terminar nace un tiburón terrestre.",
+  "gamerule.dwurdysharks.aggressive_sharks": "Los tiburones cazan jugadores",
+  "gamerule.dwurdysharks.aggressive_sharks.description": "Los tiburones grandes y las barracudas atacan a los jugadores por su cuenta. Si está desactivado, solo se defienden.",
+  "gamerule.dwurdysharks.large_shark_local_cap": "Máximo de tiburones grandes en una zona",
+  "gamerule.dwurdysharks.large_shark_local_cap.description": "Cuántos tiburones grandes salvajes puede haber dentro del radio del límite. 0 quita el límite.",
+  "gamerule.dwurdysharks.ambient_fish_local_cap": "Máximo de peces pequeños en una zona",
+  "gamerule.dwurdysharks.ambient_fish_local_cap.description": "Cuántos kril, rémoras y peces piloto salvajes puede haber dentro del radio del límite. 0 quita el límite.",
+  "gamerule.dwurdysharks.spawn_cap_radius": "Radio del límite de tiburones",
+  "gamerule.dwurdysharks.spawn_cap_radius.description": "Distancia en bloques en la que los límites de zona cuentan tiburones y peces.",
+  "gamerule.dwurdysharks.enforce_cap_for_manual_spawns": "Los límites valen para comandos y huevos",
+  "gamerule.dwurdysharks.enforce_cap_for_manual_spawns.description": "Si está activado, /summon, los huevos generadores y los dispensadores también respetan los límites.",
+  "gamerule.dwurdysharks.large_shark_global_cap": "Máximo de tiburones grandes por dimensión",
+  "gamerule.dwurdysharks.large_shark_global_cap.description": "-1 usa el valor de dwurdysharks-server.toml, 0 quita el límite.",
+  "gamerule.dwurdysharks.ambient_fish_global_cap": "Máximo de peces pequeños por dimensión",
+  "gamerule.dwurdysharks.ambient_fish_global_cap.description": "-1 usa el valor de dwurdysharks-server.toml, 0 quita el límite."
 }

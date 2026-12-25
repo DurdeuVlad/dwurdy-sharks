@@ -16,13 +16,13 @@ public class RightClickSpeedProcedure {
             && entity instanceof TamableAnimal _tamIsTamedBy
             && (entity instanceof TamableAnimal _tamEnt ? _tamEnt.getOwner() : null) instanceof LivingEntity _livEnt
             && _tamIsTamedBy.isOwnedBy(_livEnt)
-            && entity.isInWaterOrBubble()) {
+            && entity.isInWater()) {
             if (entity instanceof NurseSharkEntity) {
                ((NurseSharkEntity)entity).setAnimation("sprint");
             }
 
             if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-               _entity.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 600, 1, true, false));
+               _entity.addEffect(new MobEffectInstance(MobEffects.SPEED, 600, 1, true, false));
             }
 
             if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {

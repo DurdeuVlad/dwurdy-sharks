@@ -39,7 +39,7 @@ public final class HomingProjectileProcedure {
       // Normalizing a zero-length path would give the projectile NaN motion.
       if (path.lengthSqr() > 1.0E-4) {
          projectile.setDeltaMovement(path.normalize());
-         projectile.hasImpulse = true;
+         projectile.needsSync = true;
       }
    }
 
@@ -68,7 +68,7 @@ public final class HomingProjectileProcedure {
          || candidate.isAlliedTo(owner) || candidate.isPassengerOfSameVehicle(owner)) {
          return false;
       }
-      if (candidate instanceof OwnableEntity pet && pet.getOwnerUUID() != null && pet.getOwnerUUID().equals(owner.getUUID())) {
+      if (candidate instanceof OwnableEntity pet && pet.getOwnerReference() != null && pet.getOwnerReference().matches(owner)) {
          return false;
       }
       return !(candidate instanceof Player player)

@@ -12,7 +12,7 @@ public final class EntityCooldown {
    }
 
    public static boolean isActive(Entity entity, String key, int durationTicks) {
-      long remaining = entity.getPersistentData().getLong(key) - entity.level().getGameTime();
+      long remaining = entity.getPersistentData().getLongOr(key, 0L) - entity.level().getGameTime();
       // A remainder above the duration means the world clock was set back: treat it as expired.
       return remaining > 0L && remaining <= durationTicks;
    }

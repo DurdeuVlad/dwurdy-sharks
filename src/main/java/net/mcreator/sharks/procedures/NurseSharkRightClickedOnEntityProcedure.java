@@ -10,7 +10,7 @@ public class NurseSharkRightClickedOnEntityProcedure {
    public static void execute(LevelAccessor world, double x, double y, double z, Entity entity, Entity sourceentity) {
       SharkFeedingProcedure.feed(entity, sourceentity, DwurdySharksModItems.FISH_BUCKET.get(), 600, null,
          (shark, player) -> {
-            player.addEffect(new MobEffectInstance(MobEffects.HEAL, 5, 1, false, false));
+            player.addEffect(new MobEffectInstance(MobEffects.INSTANT_HEALTH, 5, 1, false, false));
             shark.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 0, true, false));
          }, "entity.fox.bite");
    }

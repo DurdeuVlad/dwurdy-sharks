@@ -2,27 +2,13 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    {
-      "item": "minecraft:dried_kelp"
-    },
-    {
-      "item": "dwurdysharks:cellophane_noodles"
-    },
-    {
-      "item": "minecraft:dried_kelp"
-    },
-    {
-      "item": "dwurdysharks:krill_item"
-    },
-    {
-      "item": "dwurdysharks:krill_item"
-    },
-    {
-      "item": "dwurdysharks:krill_item"
-    },
-    {
-      "item": "minecraft:bowl"
-    }
+    "minecraft:dried_kelp",
+    "dwurdysharks:cellophane_noodles",
+    "minecraft:dried_kelp",
+    "dwurdysharks:krill_item",
+    "dwurdysharks:krill_item",
+    "dwurdysharks:krill_item",
+    "minecraft:bowl"
   ],
   "result": {
     "id": "dwurdysharks:krill_noodles",

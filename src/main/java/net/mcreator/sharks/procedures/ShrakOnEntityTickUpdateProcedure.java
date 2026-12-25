@@ -10,9 +10,9 @@ public class ShrakOnEntityTickUpdateProcedure {
       if (entity != null) {
          double speed = 0.0;
          double Yaw = 0.0;
-         if (entity instanceof ShrakEntity && !entity.isInWaterOrBubble()) {
+         if (entity instanceof ShrakEntity && !entity.isInWater()) {
             DryoutProcedure.dryTick(entity);
-         } else if (entity.isInWaterOrBubble() && entity instanceof LivingEntity _entity) {
+         } else if (entity.isInWater() && entity instanceof LivingEntity _entity) {
             DryoutProcedure.wetTick(_entity);
          }
       }

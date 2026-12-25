@@ -20,7 +20,7 @@ public final class DryoutProcedure {
       }
       if (entity instanceof LivingEntity living && !entity.level().isClientSide()) {
          CompoundTag data = living.getPersistentData();
-         int dryTicks = data.getInt(DRY_TICKS_TAG) + 1;
+         int dryTicks = data.getIntOr(DRY_TICKS_TAG, 0) + 1;
          data.putInt(DRY_TICKS_TAG, dryTicks);
          if (dryTicks >= delayTicks && !living.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT)) {
             living.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.DRYOUT_EFFECT,

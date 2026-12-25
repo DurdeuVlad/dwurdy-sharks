@@ -9,18 +9,18 @@ import net.minecraft.world.level.LevelAccessor;
 public class BarracudaOnEntityTickUpdateProcedure {
    public static void execute(LevelAccessor world, Entity entity) {
       if (entity != null) {
-         if (entity instanceof BarracudaEntity && !entity.isInWaterOrBubble()) {
+         if (entity instanceof BarracudaEntity && !entity.isInWater()) {
             if (entity instanceof BarracudaEntity) {
                ((BarracudaEntity)entity).setAnimation("land");
             }
 
             DryoutProcedure.dryTick(entity);
-         } else if (entity.isInWaterRainOrBubble() && entity instanceof LivingEntity _entity) {
+         } else if (entity.isInWaterOrRain() && entity instanceof LivingEntity _entity) {
             DryoutProcedure.wetTick(_entity);
          }
 
          if (entity instanceof BarracudaEntity
-            && !entity.isInWaterRainOrBubble()
+            && !entity.isInWaterOrRain()
             && entity instanceof LivingEntity _livEnt9
             && _livEnt9.hasEffect(DwurdySharksModMobEffects.FRENZY)
             && entity instanceof BarracudaEntity) {

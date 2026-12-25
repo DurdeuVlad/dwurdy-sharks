@@ -168,5 +168,19 @@
   "item.dwurdysharks.maelstrom_bow.usage": "射出追踪箭，消耗普通箭矢。",
   "item.dwurdysharks.soup_sharkfin.usage": "用真鱼翅熬制，会让你陷入黑暗一分钟。",
   "item.dwurdysharks.shark_fin_soup.usage": "未伤害任何鲨鱼，可获得潮涌能量。",
-  "item.dwurdysharks.land_mine.usage": "踩踏、射击、右键或红石信号都会引爆。"
+  "item.dwurdysharks.land_mine.usage": "踩踏、射击、右键或红石信号都会引爆。",
+  "gamerule.dwurdysharks.aggressive_sharks": "鲨鱼主动攻击玩家",
+  "gamerule.dwurdysharks.aggressive_sharks.description": "大型鲨鱼和梭鱼会主动攻击玩家。关闭时只会还击。",
+  "gamerule.dwurdysharks.large_shark_local_cap": "区域内大型鲨鱼上限",
+  "gamerule.dwurdysharks.large_shark_local_cap.description": "生成上限半径内最多可有多少条野生大型鲨鱼。0 表示不限制。",
+  "gamerule.dwurdysharks.ambient_fish_local_cap": "区域内小型鱼类上限",
+  "gamerule.dwurdysharks.ambient_fish_local_cap.description": "生成上限半径内最多可有多少野生磷虾、䲟鱼和领航鱼。0 表示不限制。",
+  "gamerule.dwurdysharks.spawn_cap_radius": "鲨鱼生成上限半径",
+  "gamerule.dwurdysharks.spawn_cap_radius.description": "区域上限统计鲨鱼和鱼类的距离（方块）。",
+  "gamerule.dwurdysharks.enforce_cap_for_manual_spawns": "上限适用于命令和刷怪蛋",
+  "gamerule.dwurdysharks.enforce_cap_for_manual_spawns.description": "开启后，/summon、刷怪蛋和发射器也受上限限制。",
+  "gamerule.dwurdysharks.large_shark_global_cap": "每个维度的大型鲨鱼上限",
+  "gamerule.dwurdysharks.large_shark_global_cap.description": "-1 使用 dwurdysharks-server.toml 中的值，0 表示不限制。",
+  "gamerule.dwurdysharks.ambient_fish_global_cap": "每个维度的小型鱼类上限",
+  "gamerule.dwurdysharks.ambient_fish_global_cap.description": "-1 使用 dwurdysharks-server.toml 中的值，0 表示不限制。"
 }

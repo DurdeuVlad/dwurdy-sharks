@@ -1,7 +1,8 @@
 package net.mcreator.sharks.potion;
 
+import net.minecraft.server.level.ServerLevel;
 import net.mcreator.sharks.procedures.FrenzyOnEffectActiveTickProcedure;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectCategory;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,7 +15,7 @@ import net.neoforged.neoforge.common.NeoForgeMod;
  * them with the effect and never touches the base values that are written to the save.
  */
 public class FrenzyMobEffect extends MobEffect {
-   private static final ResourceLocation MODIFIER_ID = ResourceLocation.fromNamespaceAndPath("dwurdysharks", "effect.frenzy");
+   private static final Identifier MODIFIER_ID = Identifier.fromNamespaceAndPath("dwurdysharks", "effect.frenzy");
    private static final double SWIM_SPEED_PER_LEVEL = 1.25;
    private static final double KNOCKBACK_RESISTANCE_PER_LEVEL = 0.35;
    private static final int PARTICLE_INTERVAL_TICKS = 5;
@@ -29,8 +30,8 @@ public class FrenzyMobEffect extends MobEffect {
       return duration % PARTICLE_INTERVAL_TICKS == 0;
    }
 
-   public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+   public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
       FrenzyOnEffectActiveTickProcedure.execute(entity.level(), entity.getX(), entity.getY(), entity.getZ());
-      return super.applyEffectTick(entity, amplifier);
+      return super.applyEffectTick(level, entity, amplifier);
    }
 }

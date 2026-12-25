@@ -7,9 +7,7 @@
     "a"
   ],
   "key": {
-    "a": {
-      "item": "dwurdysharks:starch"
-    }
+    "a": "dwurdysharks:starch"
   },
   "result": {
     "id": "dwurdysharks:cellophane_noodles",

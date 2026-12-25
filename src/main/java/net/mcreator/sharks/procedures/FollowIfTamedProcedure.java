@@ -34,7 +34,7 @@ public class FollowIfTamedProcedure {
                   _entity.getNavigation().moveTo(_ownerX, _ownerY, _ownerZ, 1.0);
                }
 
-               if (entity.isInWaterOrBubble()) {
+               if (entity.isInWater()) {
                   if (entity instanceof ShrakEntity) {
                      ((ShrakEntity)entity).setAnimation("sprint");
                   }

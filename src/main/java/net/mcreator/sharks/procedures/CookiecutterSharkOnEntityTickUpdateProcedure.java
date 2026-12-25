@@ -8,9 +8,9 @@ import net.minecraft.world.level.LevelAccessor;
 public class CookiecutterSharkOnEntityTickUpdateProcedure {
    public static void execute(LevelAccessor world, Entity entity) {
       if (entity != null) {
-         if (entity instanceof CookiecutterSharkEntity && !entity.isInWaterOrBubble()) {
+         if (entity instanceof CookiecutterSharkEntity && !entity.isInWater()) {
             DryoutProcedure.dryTick(entity);
-         } else if (entity.isInWaterOrBubble() && entity instanceof LivingEntity _entity) {
+         } else if (entity.isInWater() && entity instanceof LivingEntity _entity) {
             DryoutProcedure.wetTick(_entity);
          }
       }

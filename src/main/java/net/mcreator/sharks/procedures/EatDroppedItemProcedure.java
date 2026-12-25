@@ -13,7 +13,7 @@ public class EatDroppedItemProcedure {
       if (entity == null || (entity.tickCount + entity.getId()) % 10 != 0) {
          return;
       }
-      if (entity == null || !entity.getType().is(DwurdySharksEntityTypeTags.DROPPED_FOOD_EATERS)) {
+      if (entity == null || !entity.is(DwurdySharksEntityTypeTags.DROPPED_FOOD_EATERS)) {
          return;
       }
       DroppedFoodProcedure.execute(world, x, y, z, entity, stack -> true, 2.0F);

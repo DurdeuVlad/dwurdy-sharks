@@ -28,7 +28,7 @@ public class BonnetheadSharkEntityIsHurtProcedure {
 
    private static void execute(@Nullable Event event, LevelAccessor world, Entity entity) {
       if (entity != null) {
-         if (entity instanceof BonnetheadSharkEntity && entity.isInWaterOrBubble()) {
+         if (entity instanceof BonnetheadSharkEntity && entity.isInWater()) {
             if (entity instanceof BonnetheadSharkEntity) {
                ((BonnetheadSharkEntity)entity).setAnimation("sprint2");
             }

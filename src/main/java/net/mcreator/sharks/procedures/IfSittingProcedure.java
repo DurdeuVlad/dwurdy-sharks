@@ -4,6 +4,6 @@ import net.minecraft.world.entity.Entity;
 
 public class IfSittingProcedure {
    public static boolean execute(Entity entity) {
-      return entity == null ? false : entity.getPersistentData().getBoolean("Sitting");
+      return entity == null ? false : entity.getPersistentData().getBooleanOr("Sitting", false);
    }
 }

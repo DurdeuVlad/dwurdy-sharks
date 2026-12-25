@@ -9,7 +9,7 @@ public class LandSharkFloatProcedure {
    public static boolean execute(LevelAccessor world, Entity entity) {
       return entity == null
          ? false
-         : !entity.isInWaterOrBubble()
+         : !entity.isInWater()
             || world.getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 1.0, entity.getZ())).getBlock() instanceof LiquidBlock
                && world.getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 1.5, entity.getZ())).getBlock() instanceof LiquidBlock
                && world.getBlockState(BlockPos.containing(entity.getX(), entity.getY() + 2.0, entity.getZ())).getBlock() instanceof LiquidBlock;

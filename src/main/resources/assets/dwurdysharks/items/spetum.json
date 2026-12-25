@@ -1,0 +1,9 @@
+{
+  "model": {
+    "type": "minecraft:special",
+    "base": "dwurdysharks:item/spetum",
+    "model": {
+      "type": "geckolib:geckolib"
+    }
+  }
+}

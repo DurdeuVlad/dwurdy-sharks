@@ -5,7 +5,7 @@ import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksEntityTypeTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.Entity;
@@ -16,7 +16,7 @@ import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 @EventBusSubscriber
 public final class SharkDamageScaleProcedure {
    private static final ResourceKey<DamageType> MEGALODON_BITE = ResourceKey.create(
-      Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("dwurdysharks", "megalodon_bite"));
+      Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("dwurdysharks", "megalodon_bite"));
 
    private SharkDamageScaleProcedure() {
    }
@@ -24,7 +24,7 @@ public final class SharkDamageScaleProcedure {
    @SubscribeEvent
    public static void onIncomingDamage(LivingIncomingDamageEvent event) {
       Entity attacker = event.getSource().getEntity();
-      if (attacker == null || !attacker.getType().is(DwurdySharksEntityTypeTags.SHARKS)) {
+      if (attacker == null || !attacker.is(DwurdySharksEntityTypeTags.SHARKS)) {
          return;
       }
       if (event.getSource().is(MEGALODON_BITE)) {

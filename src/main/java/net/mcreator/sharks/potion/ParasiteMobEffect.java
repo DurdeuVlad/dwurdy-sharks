@@ -1,5 +1,6 @@
 package net.mcreator.sharks.potion;
 
+import net.minecraft.server.level.ServerLevel;
 import net.mcreator.sharks.procedures.ParasiteEffectStartedappliedProcedure;
 import net.mcreator.sharks.procedures.ParasiteOnEffectActiveTickProcedure;
 import net.minecraft.world.effect.MobEffect;
@@ -19,8 +20,8 @@ public class ParasiteMobEffect extends MobEffect {
       return duration % 10 == 0;
    }
 
-   public boolean applyEffectTick(LivingEntity entity, int amplifier) {
+   public boolean applyEffectTick(ServerLevel level, LivingEntity entity, int amplifier) {
       ParasiteOnEffectActiveTickProcedure.execute(entity);
-      return super.applyEffectTick(entity, amplifier);
+      return super.applyEffectTick(level, entity, amplifier);
    }
 }

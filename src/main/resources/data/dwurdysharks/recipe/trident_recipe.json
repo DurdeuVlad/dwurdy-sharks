@@ -7,12 +7,8 @@
     "b  "
   ],
   "key": {
-    "a": {
-      "item": "dwurdysharks:dent"
-    },
-    "b": {
-      "item": "minecraft:prismarine_shard"
-    }
+    "a": "dwurdysharks:dent",
+    "b": "minecraft:prismarine_shard"
   },
   "result": {
     "id": "minecraft:trident",

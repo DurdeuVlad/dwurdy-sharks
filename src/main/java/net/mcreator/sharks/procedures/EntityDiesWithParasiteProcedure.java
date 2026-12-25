@@ -9,7 +9,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.level.LevelAccessor;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -38,7 +38,7 @@ public class EntityDiesWithParasiteProcedure {
 
             if (world instanceof ServerLevel _level) {
                Entity entityToSpawn = ((EntityType)DwurdySharksModEntities.COOKIECUTTER_SHARK.get())
-                  .spawn(_level, BlockPos.containing(x, y, z), MobSpawnType.MOB_SUMMONED);
+                  .spawn(_level, BlockPos.containing(x, y, z), EntitySpawnReason.MOB_SUMMONED);
                if (entityToSpawn != null) {
                   entityToSpawn.setDeltaMovement(0.0, 0.0, 0.0);
                }

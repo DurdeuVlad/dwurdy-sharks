@@ -18,7 +18,7 @@ public class BarracudaSprintProcedure {
       if (entity == null || (entity.tickCount + entity.getId()) % 10 != 0) {
          return;
       }
-      if (!(entity instanceof BarracudaEntity) || !entity.isInWaterOrBubble()) {
+      if (!(entity instanceof BarracudaEntity) || !entity.isInWater()) {
          return;
       }
       Vec3 center = new Vec3(x, y, z);
@@ -31,11 +31,11 @@ public class BarracudaSprintProcedure {
       boolean playerNearby = false;
       for (LivingEntity candidate : nearby) {
          var type = candidate.getType();
-         if (type.is(DwurdySharksEntityTypeTags.BARRACUDA_FRENZY_CLOSE)) {
+         if (type.builtInRegistryHolder().is(DwurdySharksEntityTypeTags.BARRACUDA_FRENZY_CLOSE)) {
             if (candidate.getBoundingBox().intersects(closeBox)) frenzy = true;
-         } else if (type.is(DwurdySharksEntityTypeTags.BARRACUDA_FRENZY_MID)) {
+         } else if (type.builtInRegistryHolder().is(DwurdySharksEntityTypeTags.BARRACUDA_FRENZY_MID)) {
             if (candidate.getBoundingBox().intersects(midBox)) frenzy = true;
-         } else if (type.is(DwurdySharksEntityTypeTags.BARRACUDA_FRENZY_FAR)) {
+         } else if (type.builtInRegistryHolder().is(DwurdySharksEntityTypeTags.BARRACUDA_FRENZY_FAR)) {
             frenzy = true;
          }
          if (candidate instanceof Player) {
@@ -47,7 +47,7 @@ public class BarracudaSprintProcedure {
          && mob.getTarget() instanceof Player target
          && playerNearby
          && !target.getAbilities().instabuild
-         && target.isInWaterOrBubble()) {
+         && target.isInWater()) {
          frenzy = true;
       }
 

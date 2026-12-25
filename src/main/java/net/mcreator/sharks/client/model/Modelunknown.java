@@ -1,7 +1,5 @@
 package net.mcreator.sharks.client.model;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -11,11 +9,11 @@ import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.entity.Entity;
+import net.minecraft.resources.Identifier;
+import net.minecraft.client.renderer.entity.state.ArrowRenderState;
 
-public class Modelunknown<T extends Entity> extends EntityModel<T> {
-   public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("dwurdysharks", "modelunknown"), "main");
+public class Modelunknown extends EntityModel<ArrowRenderState> {
+   public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath("dwurdysharks", "modelunknown"), "main");
    public final ModelPart Shark;
    public final ModelPart Torso;
    public final ModelPart Torso2;
@@ -38,6 +36,7 @@ public class Modelunknown<T extends Entity> extends EntityModel<T> {
    public final ModelPart jaw;
 
    public Modelunknown(ModelPart root) {
+      super(root);
       this.Shark = root.getChild("Shark");
       this.Torso = this.Shark.getChild("Torso");
       this.Torso2 = this.Torso.getChild("Torso2");
@@ -160,12 +159,5 @@ public class Modelunknown<T extends Entity> extends EntityModel<T> {
          PartPose.offset(0.0F, 2.0F, 0.0F)
       );
       return LayerDefinition.create(meshdefinition, 128, 128);
-   }
-
-   public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int rgb) {
-      this.Shark.render(poseStack, vertexConsumer, packedLight, packedOverlay, rgb);
-   }
-
-   public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
    }
 }

@@ -11,7 +11,7 @@ import net.minecraft.world.level.LevelAccessor;
 public class BullSharkEntityIsHurtProcedure {
    public static void execute(LevelAccessor world, Entity entity) {
       if (entity != null) {
-         if (entity instanceof BullSharkEntity && entity.isInWaterOrBubble()) {
+         if (entity instanceof BullSharkEntity && entity.isInWater()) {
             if (entity instanceof BullSharkEntity) {
                ((BullSharkEntity)entity).setAnimation("sprint");
             }

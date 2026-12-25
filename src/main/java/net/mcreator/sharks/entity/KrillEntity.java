@@ -1,5 +1,8 @@
 package net.mcreator.sharks.entity;
 
+import net.mcreator.sharks.utils.SharkAnimations;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksBiomeTags;
 import net.mcreator.sharks.init.DwurdySharksConfig;
@@ -7,12 +10,11 @@ import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.procedures.StopRidingBoatProcedure;
 import net.mcreator.sharks.procedures.KrillOnEntityTickUpdateProcedure;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -44,15 +46,14 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.fluids.FluidType;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar;
+import com.geckolib.util.GeckoLibUtil;
 
 public class KrillEntity extends PathfinderMob implements GeoEntity {
    public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(KrillEntity.class, EntityDataSerializers.BOOLEAN);
@@ -137,31 +138,29 @@ public class KrillEntity extends PathfinderMob implements GeoEntity {
 
    protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource source, boolean recentlyHitIn) {
       super.dropCustomDeathLoot(serverLevel, source, recentlyHitIn);
-      this.spawnAtLocation(new ItemStack((ItemLike)DwurdySharksModItems.KRILL_ITEM.get()));
+      this.spawnAtLocation(serverLevel, new ItemStack((ItemLike)DwurdySharksModItems.KRILL_ITEM.get()));
    }
 
    public SoundEvent getAmbientSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.ambient"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.tropical_fish.ambient"));
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.hurt"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.tropical_fish.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.death"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.tropical_fish.death"));
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
+   public void addAdditionalSaveData(ValueOutput compound) {
       super.addAdditionalSaveData(compound);
       compound.putString("Texture", this.getTexture());
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
+   public void readAdditionalSaveData(ValueInput compound) {
       super.readAdditionalSaveData(compound);
-      if (compound.contains("Texture")) {
-         this.setTexture(compound.getString("Texture"));
-      }
+      compound.getString("Texture").ifPresent(this::setTexture);
    }
 
    public void baseTick() {
@@ -223,12 +222,12 @@ public class KrillEntity extends PathfinderMob implements GeoEntity {
       return builder.add(NeoForgeMod.SWIM_SPEED, 0.8);
    }
 
-   private PlayState movementPredicate(AnimationState event) {
+   private PlayState movementPredicate(AnimationTest<?> event) {
       if (this.animationprocedure.equals("empty")) {
-         if (event.isMoving() || !(event.getLimbSwingAmount() > -0.15F) || !(event.getLimbSwingAmount() < 0.15F)) {
+         if (event.isMoving()) {
             return event.setAndContinue(RawAnimation.begin().thenLoop("swim"));
          } else {
-            return this.isInWaterOrBubble()
+            return this.isInWater()
                ? event.setAndContinue(RawAnimation.begin().thenLoop("idle"))
                : event.setAndContinue(RawAnimation.begin().thenLoop("land"));
          }
@@ -237,17 +236,17 @@ public class KrillEntity extends PathfinderMob implements GeoEntity {
       }
    }
 
-   private PlayState procedurePredicate(AnimationState event) {
-      if (!this.animationprocedure.equals("empty") && event.getController().getAnimationState() == State.STOPPED
+   private PlayState procedurePredicate(AnimationTest<?> event) {
+      if (!this.animationprocedure.equals("empty") && SharkAnimations.isStopped(event.controller())
          || !this.animationprocedure.equals(this.prevAnim) && !this.animationprocedure.equals("empty")) {
          if (!this.animationprocedure.equals(this.prevAnim)) {
-            event.getController().forceAnimationReset();
+            event.controller().reset();
          }
 
-         event.getController().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
-         if (event.getController().getAnimationState() == State.STOPPED) {
+         event.controller().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
+         if (SharkAnimations.isStopped(event.controller())) {
             this.animationprocedure = "empty";
-            event.getController().forceAnimationReset();
+            event.controller().reset();
          }
       } else if (this.animationprocedure.equals("empty")) {
          this.prevAnim = "empty";
@@ -272,8 +271,8 @@ public class KrillEntity extends PathfinderMob implements GeoEntity {
    }
 
    public void registerControllers(ControllerRegistrar data) {
-      data.add(new AnimationController(this, "movement", 4, this::movementPredicate));
-      data.add(new AnimationController(this, "procedure", 4, this::procedurePredicate));
+      data.add(new AnimationController<>("movement", 4, this::movementPredicate));
+      data.add(new AnimationController<>("procedure", 4, this::procedurePredicate));
    }
 
    public AnimatableInstanceCache getAnimatableInstanceCache() {

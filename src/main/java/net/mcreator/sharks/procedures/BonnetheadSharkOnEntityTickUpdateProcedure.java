@@ -11,9 +11,9 @@ public class BonnetheadSharkOnEntityTickUpdateProcedure {
    public static void execute(LevelAccessor world, double x, double y, double z, Entity entity) {
       if (entity != null) {
          double velocityY = 0.0;
-         if (entity instanceof BonnetheadSharkEntity && !entity.isInWaterOrBubble()) {
+         if (entity instanceof BonnetheadSharkEntity && !entity.isInWater()) {
             DryoutProcedure.dryTick(entity);
-         } else if (entity.isInWaterOrBubble() && entity instanceof LivingEntity _entity) {
+         } else if (entity.isInWater() && entity instanceof LivingEntity _entity) {
             DryoutProcedure.wetTick(_entity);
          }
 

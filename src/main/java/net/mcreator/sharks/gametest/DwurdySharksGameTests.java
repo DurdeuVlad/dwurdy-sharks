@@ -25,13 +25,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.network.Connection;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.commands.FillBiomeCommand;
 import net.minecraft.tags.TagKey;
 import net.minecraft.server.level.ServerLevel;
@@ -44,12 +43,13 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.animal.Pig;
+import net.minecraft.world.entity.animal.pig.Pig;
 import net.minecraft.world.entity.MobCategory;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.Level;
 import net.mcreator.sharks.procedures.SharkDespawnProcedure;
 import net.minecraft.world.level.biome.Biome;
@@ -61,9 +61,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
-import net.neoforged.neoforge.gametest.GameTestHolder;
 
-@GameTestHolder(DwurdySharksMod.MODID)
 public class DwurdySharksGameTests {
    /**
     * Tests that place fake players, mutate gamerules/config across tick boundaries, or assert
@@ -118,7 +116,7 @@ public class DwurdySharksGameTests {
       };
    }
 
-   @GameTest(template = "pool", batch = "aggressive_off", timeoutTicks = 1500)
+   @SharkTest(batch = "aggressive_off", timeoutTicks = 1500)
    public static void sharkIgnoresPlayerWhenRuleOff(GameTestHelper helper) {
       exclusive(helper, 250, base -> sharkIgnoresPlayerWhenRuleOffImpl(helper, base));
    }
@@ -126,19 +124,19 @@ public class DwurdySharksGameTests {
    private static void sharkIgnoresPlayerWhenRuleOffImpl(GameTestHelper helper, long base) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
-      boolean prevAggro = level.getGameRules().getBoolean(DwurdySharksModGameRules.AGGRESSIVE_SHARKS);
-      level.getGameRules().getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(false, level.getServer());
+      boolean prevAggro = level.getGameRules().get(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get());
+      level.getGameRules().set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), false, level.getServer());
       fillPool(helper);
       BullSharkEntity shark = helper.spawn(DwurdySharksModEntities.BULL_SHARK.get(), 3, 2, 3);
       placeSurvivalPlayer(helper, 3, 2, 4);
       helper.runAtTickTime(base + 200L, guardedEnd(() -> {
-         level.getGameRules().getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(prevAggro, level.getServer());
-         helper.assertTrue(shark.getTarget() == null, "bull shark targeted a player with dwurdySharksAggressiveSharks=false");
+         level.getGameRules().set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), prevAggro, level.getServer());
+         helper.assertTrue(shark.getTarget() == null, "bull shark targeted a player with aggressive_sharks=false");
          helper.succeed();
       }));
    }
 
-   @GameTest(template = "pool", batch = "aggressive_on", timeoutTicks = 1500)
+   @SharkTest(batch = "aggressive_on", timeoutTicks = 1500)
    public static void sharkTargetsPlayerWhenRuleOn(GameTestHelper helper) {
       exclusive(helper, 250, base -> sharkTargetsPlayerWhenRuleOnImpl(helper, base));
    }
@@ -146,19 +144,19 @@ public class DwurdySharksGameTests {
    private static void sharkTargetsPlayerWhenRuleOnImpl(GameTestHelper helper, long base) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
-      boolean prevAggro = level.getGameRules().getBoolean(DwurdySharksModGameRules.AGGRESSIVE_SHARKS);
-      level.getGameRules().getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(true, level.getServer());
+      boolean prevAggro = level.getGameRules().get(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get());
+      level.getGameRules().set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), true, level.getServer());
       fillPool(helper);
       BullSharkEntity shark = helper.spawn(DwurdySharksModEntities.BULL_SHARK.get(), 3, 2, 3);
       ServerPlayer player = placeSurvivalPlayer(helper, 3, 2, 4);
       helper.succeedWhen(() -> {
-         helper.assertTrue(shark.getTarget() == player, "bull shark did not target a player with dwurdySharksAggressiveSharks=true");
-         level.getGameRules().getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(prevAggro, level.getServer());
+         helper.assertTrue(shark.getTarget() == player, "bull shark did not target a player with aggressive_sharks=true");
+         level.getGameRules().set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), prevAggro, level.getServer());
          EXCLUSIVE.set(false);
       });
    }
 
-   @GameTest(template = "pool", batch = "aggressive_whaleshark", timeoutTicks = 1500)
+   @SharkTest(batch = "aggressive_whaleshark", timeoutTicks = 1500)
    public static void filterFeederIgnoresPlayerWhenRuleOn(GameTestHelper helper) {
       exclusive(helper, 250, base -> filterFeederIgnoresPlayerWhenRuleOnImpl(helper, base));
    }
@@ -166,19 +164,19 @@ public class DwurdySharksGameTests {
    private static void filterFeederIgnoresPlayerWhenRuleOnImpl(GameTestHelper helper, long base) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
-      boolean prevAggro = level.getGameRules().getBoolean(DwurdySharksModGameRules.AGGRESSIVE_SHARKS);
-      level.getGameRules().getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(true, level.getServer());
+      boolean prevAggro = level.getGameRules().get(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get());
+      level.getGameRules().set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), true, level.getServer());
       fillPool(helper);
       WhaleSharkEntity shark = helper.spawn(DwurdySharksModEntities.WHALE_SHARK.get(), 3, 2, 3);
       placeSurvivalPlayer(helper, 3, 2, 4);
       helper.runAtTickTime(base + 200L, guardedEnd(() -> {
-         level.getGameRules().getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(prevAggro, level.getServer());
-         helper.assertTrue(shark.getTarget() == null, "whale shark targeted a player with dwurdySharksAggressiveSharks=true");
+         level.getGameRules().set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), prevAggro, level.getServer());
+         helper.assertTrue(shark.getTarget() == null, "whale shark targeted a player with aggressive_sharks=true");
          helper.succeed();
       }));
    }
 
-   @GameTest(template = "pool", batch = "aggressive_tamed", timeoutTicks = 1500)
+   @SharkTest(batch = "aggressive_tamed", timeoutTicks = 1500)
    public static void tamedSharkDoesNotTargetOwner(GameTestHelper helper) {
       exclusive(helper, 250, base -> tamedSharkDoesNotTargetOwnerImpl(helper, base));
    }
@@ -186,20 +184,20 @@ public class DwurdySharksGameTests {
    private static void tamedSharkDoesNotTargetOwnerImpl(GameTestHelper helper, long base) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
-      boolean prevAggro = level.getGameRules().getBoolean(DwurdySharksModGameRules.AGGRESSIVE_SHARKS);
-      level.getGameRules().getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(true, level.getServer());
+      boolean prevAggro = level.getGameRules().get(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get());
+      level.getGameRules().set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), true, level.getServer());
       fillPool(helper);
       NurseSharkEntity shark = helper.spawn(DwurdySharksModEntities.NURSE_SHARK.get(), 3, 2, 3);
       ServerPlayer owner = placeSurvivalPlayer(helper, 3, 2, 4);
       shark.tame(owner);
       helper.runAtTickTime(base + 200L, guardedEnd(() -> {
-         level.getGameRules().getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(prevAggro, level.getServer());
-         helper.assertTrue(shark.getTarget() == null, "tamed nurse shark targeted its owner with dwurdySharksAggressiveSharks=true");
+         level.getGameRules().set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), prevAggro, level.getServer());
+         helper.assertTrue(shark.getTarget() == null, "tamed nurse shark targeted its owner with aggressive_sharks=true");
          helper.succeed();
       }));
    }
 
-   @GameTest(template = "pool", batch = "tamed_follow", timeoutTicks = 60)
+   @SharkTest(batch = "tamed_follow", timeoutTicks = 60)
    public static void tamedSharkDoesNotPathToOwnerOnLand(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       fillPool(helper);
@@ -212,7 +210,7 @@ public class DwurdySharksGameTests {
          helper.assertTrue(shark.getNavigation().getPath() == null, "tamed shark pathed toward owner standing on land");
 
          BlockPos waterPos = helper.absolutePos(new BlockPos(3, 2, 4));
-         owner.moveTo(waterPos.getX() + 0.5, waterPos.getY(), waterPos.getZ() + 0.5, 0.0F, 0.0F);
+         owner.snapTo(waterPos.getX() + 0.5, waterPos.getY(), waterPos.getZ() + 0.5, 0.0F, 0.0F);
          helper.assertTrue(shark.getOwner() == owner, "getOwner did not resolve the mock player");
          helper.assertTrue(shark.isOwnedBy(owner), "isOwnedBy false for mock player");
          helper.assertTrue(
@@ -222,7 +220,7 @@ public class DwurdySharksGameTests {
             !level.getEntitiesOfClass(Player.class, net.minecraft.world.phys.AABB.ofSize(shark.position(), 64.0, 64.0, 64.0), e -> true).isEmpty(),
             "no player found in the procedure's 64-block AABB"
          );
-         helper.assertTrue(shark.isInWaterOrBubble(), "shark itself is not in water after ticking");
+         helper.assertTrue(shark.isInWater(), "shark itself is not in water after ticking");
          shark.getNavigation().stop();
          FollowIfTamedProcedure.execute(level, shark.getX(), shark.getY(), shark.getZ(), shark);
          helper.assertTrue(shark.getNavigation().getPath() != null, "tamed shark did not path toward owner in water");
@@ -230,12 +228,12 @@ public class DwurdySharksGameTests {
       });
    }
 
-   @GameTest(template = "pool", batch = "stress_population_100", timeoutTicks = 20000000, required = false)
+   @SharkTest(batch = "stress_population_100", timeoutTicks = 20000000, required = false)
    public static void sharkPopulation100TickCost(GameTestHelper helper) {
       runPopulationStress(helper, Integer.getInteger("sharks.stress.population", 100), "stress_population_100");
    }
 
-   @GameTest(template = "pool", batch = "stress_population_500", timeoutTicks = 20000000, required = false)
+   @SharkTest(batch = "stress_population_500", timeoutTicks = 20000000, required = false)
    public static void sharkPopulation500TickCost(GameTestHelper helper) {
       runPopulationStress(helper, Integer.getInteger("sharks.stress.population.500", 500), "stress_population_500");
    }
@@ -244,9 +242,9 @@ public class DwurdySharksGameTests {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
-      rules.getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(true, level.getServer());
-      int prevCramming = rules.getInt(GameRules.RULE_MAX_ENTITY_CRAMMING);
-      rules.getRule(GameRules.RULE_MAX_ENTITY_CRAMMING).set(0, level.getServer());
+      rules.set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), true, level.getServer());
+      int prevCramming = rules.get(GameRules.MAX_ENTITY_CRAMMING);
+      rules.set(GameRules.MAX_ENTITY_CRAMMING, 0, level.getServer());
       fillPool(helper);
       EntityType<?>[] types = new EntityType[]{
          DwurdySharksModEntities.BULL_SHARK.get(), DwurdySharksModEntities.TIGER_SHARK.get(),
@@ -281,7 +279,7 @@ public class DwurdySharksGameTests {
          double p95 = tickP95Ms(level);
          long elapsedSec = (System.currentTimeMillis() - start) / 1000;
          DwurdySharksMod.LOGGER.info(
-            "[{}] {}s elapsed | {} spawned incl. top-up, {} alive of target {}, avg tick {} ms, p95 tick {} ms (dwurdySharksAggressiveSharks=true, survival player present)",
+            "[{}] {}s elapsed | {} spawned incl. top-up, {} alive of target {}, avg tick {} ms, p95 tick {} ms (aggressive_sharks=true, survival player present)",
             tag, elapsedSec, spawned[0], alive, target, fmt(mspt), fmt(p95));
          helper.assertTrue(alive > 0, tag + " load vanished: no mod entities remain alive");
       });
@@ -294,13 +292,13 @@ public class DwurdySharksGameTests {
                tag + " sustained load decayed to " + alive + "/" + target + " despite top-up");
             double budget = target > 200 ? 75.0 : 50.0;
             helper.assertTrue(p95 < budget, tag + " P95 tick " + fmt(p95) + " ms exceeded " + fmt(budget) + " ms budget");
-            rules.getRule(GameRules.RULE_MAX_ENTITY_CRAMMING).set(prevCramming, level.getServer());
+            rules.set(GameRules.MAX_ENTITY_CRAMMING, prevCramming, level.getServer());
             helper.succeed();
          }
       });
    }
 
-   @GameTest(template = "pool", batch = "stress_baseline", timeoutTicks = 20000000, required = false)
+   @SharkTest(batch = "stress_baseline", timeoutTicks = 20000000, required = false)
    public static void baselineIdleTickCost(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       BlockPos center = helper.absolutePos(new BlockPos(2, 1, 2));
@@ -326,13 +324,13 @@ public class DwurdySharksGameTests {
       });
    }
 
-   @GameTest(template = "pool", batch = "stress_dryout_beached", timeoutTicks = 20000000, required = false)
+   @SharkTest(batch = "stress_dryout_beached", timeoutTicks = 20000000, required = false)
    public static void dryoutBeachedSharksTickCost(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
-      int prevCramming = rules.getInt(GameRules.RULE_MAX_ENTITY_CRAMMING);
-      rules.getRule(GameRules.RULE_MAX_ENTITY_CRAMMING).set(0, level.getServer());
+      int prevCramming = rules.get(GameRules.MAX_ENTITY_CRAMMING);
+      rules.set(GameRules.MAX_ENTITY_CRAMMING, 0, level.getServer());
       sealArena(helper);
       EntityType<?>[] types = new EntityType[]{
          DwurdySharksModEntities.BULL_SHARK.get(), DwurdySharksModEntities.TIGER_SHARK.get(),
@@ -370,20 +368,20 @@ public class DwurdySharksGameTests {
                "[stress_dryout] {} beached sharks spawned, {} alive (dryout path), workQueue={}, avg tick {} ms, p95 tick {} ms",
                spawned[0], beached, queue, fmt(mspt), fmt(p95));
             helper.assertTrue(beached > 0, "dryout stress load vanished: no beached sharks alive");
-            rules.getRule(GameRules.RULE_MAX_ENTITY_CRAMMING).set(prevCramming, level.getServer());
+            rules.set(GameRules.MAX_ENTITY_CRAMMING, prevCramming, level.getServer());
             helper.succeed();
          }
       });
    }
 
-   @GameTest(template = "pool", batch = "stress_item_eat", timeoutTicks = 20000000, required = false)
+   @SharkTest(batch = "stress_item_eat", timeoutTicks = 20000000, required = false)
    public static void droppedFoodEatersTickCost(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
-      level.getGameRules().getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(false, level.getServer());
+      level.getGameRules().set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), false, level.getServer());
       GameRules rules = level.getGameRules();
-      int prevCramming = rules.getInt(GameRules.RULE_MAX_ENTITY_CRAMMING);
-      rules.getRule(GameRules.RULE_MAX_ENTITY_CRAMMING).set(0, level.getServer());
+      int prevCramming = rules.get(GameRules.MAX_ENTITY_CRAMMING);
+      rules.set(GameRules.MAX_ENTITY_CRAMMING, 0, level.getServer());
       fillPool(helper);
       EntityType<?>[] types = new EntityType[]{
          DwurdySharksModEntities.BASKING_SHARK.get(), DwurdySharksModEntities.WHALE_SHARK.get(),
@@ -428,23 +426,23 @@ public class DwurdySharksGameTests {
                spawned[0], alive, fmt(mspt), fmt(p95));
             helper.assertTrue(alive > 0, "item-eat stress load vanished: no mod entities remain alive");
             helper.assertTrue(p95 < 50.0, "item-eat P95 tick " + fmt(p95) + " ms exceeded 50 ms budget");
-            rules.getRule(GameRules.RULE_MAX_ENTITY_CRAMMING).set(prevCramming, level.getServer());
+            rules.set(GameRules.MAX_ENTITY_CRAMMING, prevCramming, level.getServer());
             helper.succeed();
          }
       });
    }
 
-   @GameTest(template = "pool", batch = "cap", timeoutTicks = 400)
+   @SharkTest(batch = "cap", timeoutTicks = 400)
    public static void localCapBoundsNaturalSpawns(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
-      int prevCap = rules.getInt(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP);
-      int prevRadius = rules.getInt(DwurdySharksModGameRules.SPAWN_CAP_RADIUS);
-      boolean prevAggro = rules.getBoolean(DwurdySharksModGameRules.AGGRESSIVE_SHARKS);
-      rules.getRule(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP).set(8, level.getServer());
-      rules.getRule(DwurdySharksModGameRules.SPAWN_CAP_RADIUS).set(8, level.getServer());
-      rules.getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(false, level.getServer());
+      int prevCap = rules.get(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP.get());
+      int prevRadius = rules.get(DwurdySharksModGameRules.SPAWN_CAP_RADIUS.get());
+      boolean prevAggro = rules.get(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get());
+      rules.set(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP.get(), 8, level.getServer());
+      rules.set(DwurdySharksModGameRules.SPAWN_CAP_RADIUS.get(), 8, level.getServer());
+      rules.set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), false, level.getServer());
       fillPool(helper);
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
       purgeModMobs(helper);
@@ -452,14 +450,14 @@ public class DwurdySharksGameTests {
       try {
          int admitted = 0;
          for (int i = 0; i < 40; i++) {
-            Entity e = DwurdySharksModEntities.BULL_SHARK.get().spawn(level, base, MobSpawnType.NATURAL);
+            Entity e = DwurdySharksModEntities.BULL_SHARK.get().spawn(level, base, EntitySpawnReason.NATURAL);
             if (e != null) {
                e.setInvulnerable(true);
                admitted++;
             }
          }
          helper.assertTrue(admitted == 8,
-            "expected spawn plateau at dwurdySharksLargeSharkLocalCap=8, but " + admitted + " of 40 natural attempts were admitted");
+            "expected spawn plateau at large_shark_local_cap=8, but " + admitted + " of 40 natural attempts were admitted");
          helper.runAtTickTime(40L, () -> {
             int inWorld = countLargeSharks(level, helper.getBounds().inflate(4.0));
             helper.assertTrue(inWorld == 8,
@@ -467,23 +465,23 @@ public class DwurdySharksGameTests {
             helper.succeed();
          });
       } finally {
-         rules.getRule(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP).set(prevCap, level.getServer());
-         rules.getRule(DwurdySharksModGameRules.SPAWN_CAP_RADIUS).set(prevRadius, level.getServer());
-         rules.getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(prevAggro, level.getServer());
+         rules.set(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP.get(), prevCap, level.getServer());
+         rules.set(DwurdySharksModGameRules.SPAWN_CAP_RADIUS.get(), prevRadius, level.getServer());
+         rules.set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), prevAggro, level.getServer());
       }
    }
 
-   @GameTest(template = "pool", batch = "cap_exemptions", timeoutTicks = 200)
+   @SharkTest(batch = "cap_exemptions", timeoutTicks = 200)
    public static void capExemptSharksDoNotConsumeWildCap(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
-      int prevCap = rules.getInt(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP);
-      int prevRadius = rules.getInt(DwurdySharksModGameRules.SPAWN_CAP_RADIUS);
-      boolean prevAggro = rules.getBoolean(DwurdySharksModGameRules.AGGRESSIVE_SHARKS);
-      rules.getRule(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP).set(8, level.getServer());
-      rules.getRule(DwurdySharksModGameRules.SPAWN_CAP_RADIUS).set(8, level.getServer());
-      rules.getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(false, level.getServer());
+      int prevCap = rules.get(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP.get());
+      int prevRadius = rules.get(DwurdySharksModGameRules.SPAWN_CAP_RADIUS.get());
+      boolean prevAggro = rules.get(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get());
+      rules.set(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP.get(), 8, level.getServer());
+      rules.set(DwurdySharksModGameRules.SPAWN_CAP_RADIUS.get(), 8, level.getServer());
+      rules.set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), false, level.getServer());
       fillPool(helper);
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
       purgeModMobs(helper);
@@ -491,7 +489,7 @@ public class DwurdySharksGameTests {
       try {
          int admitted = 0;
          for (int i = 0; i < 12; i++) {
-            Entity e = DwurdySharksModEntities.BULL_SHARK.get().spawn(level, base, MobSpawnType.NATURAL);
+            Entity e = DwurdySharksModEntities.BULL_SHARK.get().spawn(level, base, EntitySpawnReason.NATURAL);
             if (e != null) {
                e.setInvulnerable(true);
                admitted++;
@@ -499,20 +497,20 @@ public class DwurdySharksGameTests {
          }
          helper.assertTrue(admitted == 8, "cap did not plateau at 8 during fill phase (admitted " + admitted + ")");
 
-         NurseSharkEntity tamed = DwurdySharksModEntities.NURSE_SHARK.get().create(level);
-         tamed.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+         NurseSharkEntity tamed = DwurdySharksModEntities.NURSE_SHARK.get().create(level, EntitySpawnReason.EVENT);
+         tamed.snapTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
          tamed.tame(owner);
-         BullSharkEntity named = DwurdySharksModEntities.BULL_SHARK.get().create(level);
-         named.moveTo(base.getX() + 1.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+         BullSharkEntity named = DwurdySharksModEntities.BULL_SHARK.get().create(level, EntitySpawnReason.EVENT);
+         named.snapTo(base.getX() + 1.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
          named.setCustomName(Component.literal("Tagged"));
-         BullSharkEntity persistent = DwurdySharksModEntities.BULL_SHARK.get().create(level);
-         persistent.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 1.5, 0.0F, 0.0F);
+         BullSharkEntity persistent = DwurdySharksModEntities.BULL_SHARK.get().create(level, EntitySpawnReason.EVENT);
+         persistent.snapTo(base.getX() + 0.5, base.getY(), base.getZ() + 1.5, 0.0F, 0.0F);
          persistent.setPersistenceRequired();
-         BullSharkEntity control = DwurdySharksModEntities.BULL_SHARK.get().create(level);
-         control.moveTo(base.getX() + 1.5, base.getY(), base.getZ() + 1.5, 0.0F, 0.0F);
+         BullSharkEntity control = DwurdySharksModEntities.BULL_SHARK.get().create(level, EntitySpawnReason.EVENT);
+         control.snapTo(base.getX() + 1.5, base.getY(), base.getZ() + 1.5, 0.0F, 0.0F);
 
          for (Mob candidate : new Mob[]{tamed, named, persistent, control}) {
-            EventHooks.finalizeMobSpawn(candidate, level, level.getCurrentDifficultyAt(base), MobSpawnType.NATURAL, null);
+            EventHooks.finalizeMobSpawn(candidate, level, level.getCurrentDifficultyAt(base), EntitySpawnReason.NATURAL, null);
          }
          helper.assertTrue(level.addFreshEntity(tamed), "tamed shark spawn was cancelled despite tamed exemption");
          helper.assertTrue(level.addFreshEntity(named), "named shark spawn was cancelled despite custom-name exemption");
@@ -527,23 +525,23 @@ public class DwurdySharksGameTests {
             helper.succeed();
          });
       } finally {
-         rules.getRule(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP).set(prevCap, level.getServer());
-         rules.getRule(DwurdySharksModGameRules.SPAWN_CAP_RADIUS).set(prevRadius, level.getServer());
-         rules.getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(prevAggro, level.getServer());
+         rules.set(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP.get(), prevCap, level.getServer());
+         rules.set(DwurdySharksModGameRules.SPAWN_CAP_RADIUS.get(), prevRadius, level.getServer());
+         rules.set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), prevAggro, level.getServer());
       }
    }
 
-   @GameTest(template = "pool", batch = "cap_abuse", timeoutTicks = 400)
+   @SharkTest(batch = "cap_abuse", timeoutTicks = 400)
    public static void capPlateausUnderAbuseSpawnStorm(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
-      int prevCap = rules.getInt(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP);
-      int prevRadius = rules.getInt(DwurdySharksModGameRules.SPAWN_CAP_RADIUS);
-      boolean prevAggro = rules.getBoolean(DwurdySharksModGameRules.AGGRESSIVE_SHARKS);
-      rules.getRule(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP).set(8, level.getServer());
-      rules.getRule(DwurdySharksModGameRules.SPAWN_CAP_RADIUS).set(8, level.getServer());
-      rules.getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(false, level.getServer());
+      int prevCap = rules.get(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP.get());
+      int prevRadius = rules.get(DwurdySharksModGameRules.SPAWN_CAP_RADIUS.get());
+      boolean prevAggro = rules.get(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get());
+      rules.set(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP.get(), 8, level.getServer());
+      rules.set(DwurdySharksModGameRules.SPAWN_CAP_RADIUS.get(), 8, level.getServer());
+      rules.set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), false, level.getServer());
       fillPool(helper);
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
       purgeModMobs(helper);
@@ -552,7 +550,7 @@ public class DwurdySharksGameTests {
       try {
          int admitted = 0;
          for (int i = 0; i < attempts; i++) {
-            Entity e = DwurdySharksModEntities.BULL_SHARK.get().spawn(level, base, MobSpawnType.NATURAL);
+            Entity e = DwurdySharksModEntities.BULL_SHARK.get().spawn(level, base, EntitySpawnReason.NATURAL);
             if (e != null) {
                e.setInvulnerable(true);
                admitted++;
@@ -573,23 +571,23 @@ public class DwurdySharksGameTests {
             helper.succeed();
          });
       } finally {
-         rules.getRule(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP).set(prevCap, level.getServer());
-         rules.getRule(DwurdySharksModGameRules.SPAWN_CAP_RADIUS).set(prevRadius, level.getServer());
-         rules.getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(prevAggro, level.getServer());
+         rules.set(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP.get(), prevCap, level.getServer());
+         rules.set(DwurdySharksModGameRules.SPAWN_CAP_RADIUS.get(), prevRadius, level.getServer());
+         rules.set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), prevAggro, level.getServer());
       }
    }
 
-   @GameTest(template = "pool", batch = "cap_disabled", timeoutTicks = 600)
+   @SharkTest(batch = "cap_disabled", timeoutTicks = 600)
    public static void capDisabledLoadIsReclaimed(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
-      int prevCap = rules.getInt(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP);
-      int prevRadius = rules.getInt(DwurdySharksModGameRules.SPAWN_CAP_RADIUS);
-      boolean prevAggro = rules.getBoolean(DwurdySharksModGameRules.AGGRESSIVE_SHARKS);
-      rules.getRule(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP).set(0, level.getServer());
-      rules.getRule(DwurdySharksModGameRules.SPAWN_CAP_RADIUS).set(8, level.getServer());
-      rules.getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(false, level.getServer());
+      int prevCap = rules.get(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP.get());
+      int prevRadius = rules.get(DwurdySharksModGameRules.SPAWN_CAP_RADIUS.get());
+      boolean prevAggro = rules.get(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get());
+      rules.set(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP.get(), 0, level.getServer());
+      rules.set(DwurdySharksModGameRules.SPAWN_CAP_RADIUS.get(), 8, level.getServer());
+      rules.set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), false, level.getServer());
       fillPool(helper);
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
       purgeModMobs(helper);
@@ -603,7 +601,7 @@ public class DwurdySharksGameTests {
          int admitted = 0;
          for (int i = 0; i < target; i++) {
             BlockPos pos = helper.absolutePos(new BlockPos(1 + i % 4, 1 + i / 60, 1 + i / 4 % 4));
-            Entity e = DwurdySharksModEntities.BULL_SHARK.get().spawn(level, pos, MobSpawnType.NATURAL);
+            Entity e = DwurdySharksModEntities.BULL_SHARK.get().spawn(level, pos, EntitySpawnReason.NATURAL);
             if (e != null) {
                e.setInvulnerable(true);
                admitted++;
@@ -641,13 +639,13 @@ public class DwurdySharksGameTests {
             helper.succeed();
          });
       } finally {
-         rules.getRule(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP).set(prevCap, level.getServer());
-         rules.getRule(DwurdySharksModGameRules.SPAWN_CAP_RADIUS).set(prevRadius, level.getServer());
-         rules.getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(prevAggro, level.getServer());
+         rules.set(DwurdySharksModGameRules.LARGE_SHARK_LOCAL_CAP.get(), prevCap, level.getServer());
+         rules.set(DwurdySharksModGameRules.SPAWN_CAP_RADIUS.get(), prevRadius, level.getServer());
+         rules.set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), prevAggro, level.getServer());
       }
    }
 
-   @GameTest(template = "pool", batch = "spawn_biomes", timeoutTicks = 300)
+   @SharkTest(batch = "spawn_biomes", timeoutTicks = 300)
    public static void naturalSpawnsRejectedOutsideOceanBiomes(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
@@ -660,27 +658,28 @@ public class DwurdySharksGameTests {
 
       for (ResourceKey<Biome> key : new ResourceKey[]{Biomes.RIVER, Biomes.FROZEN_RIVER, Biomes.SWAMP, Biomes.MANGROVE_SWAMP, Biomes.PLAINS}) {
          fillTestBiome(helper, key);
-         helper.assertTrue(level.getBiome(waterPos).is(key), "biome " + key.location() + " not readable at spawn position after fill");
+         helper.assertTrue(level.getBiome(waterPos).is(key), "biome " + key.identifier() + " not readable at spawn position after fill");
          helper.assertFalse(
-            SpawnPlacements.checkSpawnRules(DwurdySharksModEntities.BULL_SHARK.get(), level, MobSpawnType.NATURAL, waterPos, level.random),
-            "spawn predicate accepted bull shark in non-ocean biome " + key.location());
+            SpawnPlacements.checkSpawnRules(DwurdySharksModEntities.BULL_SHARK.get(), level, EntitySpawnReason.NATURAL, waterPos, level.getRandom()),
+            "spawn predicate accepted bull shark in non-ocean biome " + key.identifier());
       }
       for (ResourceKey<Biome> key : new ResourceKey[]{Biomes.WARM_OCEAN, Biomes.DEEP_LUKEWARM_OCEAN, Biomes.OCEAN}) {
          fillTestBiome(helper, key);
-         helper.assertTrue(level.getBiome(waterPos).is(key), "biome " + key.location() + " not readable at spawn position after fill");
+         helper.assertTrue(level.getBiome(waterPos).is(key), "biome " + key.identifier() + " not readable at spawn position after fill");
          helper.assertTrue(
-            SpawnPlacements.checkSpawnRules(DwurdySharksModEntities.BULL_SHARK.get(), level, MobSpawnType.NATURAL, waterPos, level.random),
-            "spawn predicate rejected bull shark in ocean biome " + key.location());
+            SpawnPlacements.checkSpawnRules(DwurdySharksModEntities.BULL_SHARK.get(), level, EntitySpawnReason.NATURAL, waterPos, level.getRandom()),
+            "spawn predicate rejected bull shark in ocean biome " + key.identifier());
       }
 
       List<String> offenders = new ArrayList<>();
       int oceanSpawnBiomes = 0;
-      for (Holder.Reference<Biome> biome : level.registryAccess().registryOrThrow(Registries.BIOME).holders().toList()) {
-         Set<ResourceLocation> modTypes = new HashSet<>();
+      for (Holder.Reference<Biome> biome : level.registryAccess().lookupOrThrow(Registries.BIOME).listElements().toList()) {
+         Set<Identifier> modTypes = new HashSet<>();
          for (MobCategory category : MobCategory.values()) {
-            for (MobSpawnSettings.SpawnerData data : biome.value().getMobSettings().getMobs(category).unwrap()) {
-               if (DwurdySharksConfig.isModEntity(data.type)) {
-                  modTypes.add(BuiltInRegistries.ENTITY_TYPE.getKey(data.type));
+            for (var weighted : biome.value().getMobSettings().getMobs(category).unwrap()) {
+               MobSpawnSettings.SpawnerData data = weighted.value();
+               if (DwurdySharksConfig.isModEntity(data.type())) {
+                  modTypes.add(BuiltInRegistries.ENTITY_TYPE.getKey(data.type()));
                }
             }
          }
@@ -688,7 +687,7 @@ public class DwurdySharksGameTests {
             if (biome.is(DwurdySharksBiomeTags.SHARK_SPAWNING_OCEANS)) {
                oceanSpawnBiomes++;
             } else {
-               offenders.add(biome.key().location() + "=" + modTypes);
+               offenders.add(biome.key().identifier() + "=" + modTypes);
             }
          }
       }
@@ -698,7 +697,7 @@ public class DwurdySharksGameTests {
       helper.succeed();
    }
 
-   @GameTest(template = "pool", batch = "dryout_once", timeoutTicks = 2000)
+   @SharkTest(batch = "dryout_once", timeoutTicks = 2000)
    public static void dryoutAppliesOnceAndDoesNotQueueWork(GameTestHelper helper) {
       exclusive(helper, 850, base -> dryoutAppliesOnceAndDoesNotQueueWorkImpl(helper, base));
    }
@@ -708,8 +707,8 @@ public class DwurdySharksGameTests {
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       sealArena(helper);
       BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
-      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level);
-      shark.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level, EntitySpawnReason.EVENT);
+      shark.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
       shark.setPersistenceRequired();
       shark.setInvulnerable(true);
       level.addFreshEntity(shark);
@@ -732,7 +731,7 @@ public class DwurdySharksGameTests {
       }));
    }
 
-   @GameTest(template = "pool", batch = "despawn", timeoutTicks = 200)
+   @SharkTest(batch = "despawn", timeoutTicks = 200)
    public static void wildSharkDespawnsTamedDoesNot(GameTestHelper helper) {
       // Nether is unticked on GameTestServer, so the check is invoked directly — this also keeps
       // the test free of shared-overworld players placed by concurrent tests.
@@ -741,12 +740,12 @@ public class DwurdySharksGameTests {
       int prevDistance = DwurdySharksConfig.HARD_DESPAWN_DISTANCE_BLOCKS.get();
       try {
          DwurdySharksConfig.HARD_DESPAWN_DISTANCE_BLOCKS.set(64);
-         BullSharkEntity wild = DwurdySharksModEntities.BULL_SHARK.get().create(nether);
-         wild.moveTo(0.5, 70.0, 0.5, 0.0F, 0.0F);
+         BullSharkEntity wild = DwurdySharksModEntities.BULL_SHARK.get().create(nether, EntitySpawnReason.EVENT);
+         wild.snapTo(0.5, 70.0, 0.5, 0.0F, 0.0F);
          wild.setInvulnerable(true);
          nether.addFreshEntity(wild);
-         NurseSharkEntity tamed = DwurdySharksModEntities.NURSE_SHARK.get().create(nether);
-         tamed.moveTo(4.5, 70.0, 0.5, 0.0F, 0.0F);
+         NurseSharkEntity tamed = DwurdySharksModEntities.NURSE_SHARK.get().create(nether, EntitySpawnReason.EVENT);
+         tamed.snapTo(4.5, 70.0, 0.5, 0.0F, 0.0F);
          tamed.setInvulnerable(true);
          nether.addFreshEntity(tamed);
          ServerPlayer player = placePlayer(nether, 200.5, 70.0, 0.5);
@@ -769,7 +768,7 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
+   @SharkTest(batch = "config", timeoutTicks = 200)
    public static void configSpeedMultiplierApplied(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
@@ -790,7 +789,7 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
+   @SharkTest(batch = "config", timeoutTicks = 200)
    public static void configSpeciesSpeedOverrideWins(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
@@ -808,8 +807,8 @@ public class DwurdySharksGameTests {
          double halvedSpeed = halved.getAttributeValue(Attributes.MOVEMENT_SPEED);
          helper.assertTrue(Math.abs(halvedSpeed - baseSpeed * 0.5) < 1.0E-4,
             "bull_shark MOVEMENT_SPEED " + halvedSpeed + " != 0.5x base " + baseSpeed + " at speciesMultiplier=0.5");
-         NurseSharkEntity nurse = DwurdySharksModEntities.NURSE_SHARK.get().create(level);
-         nurse.moveTo(base.getX() + 2.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+         NurseSharkEntity nurse = DwurdySharksModEntities.NURSE_SHARK.get().create(level, EntitySpawnReason.EVENT);
+         nurse.snapTo(base.getX() + 2.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
          nurse.setPersistenceRequired();
          level.addFreshEntity(nurse);
          double nurseSpeed = nurse.getAttributeValue(Attributes.MOVEMENT_SPEED);
@@ -822,7 +821,7 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
+   @SharkTest(batch = "config", timeoutTicks = 200)
    public static void configSpeciesHealthOverride(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
@@ -844,7 +843,7 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
+   @SharkTest(batch = "config", timeoutTicks = 200)
    public static void configSpeciesDamageOverrideScalesHits(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
@@ -857,8 +856,8 @@ public class DwurdySharksGameTests {
          DwurdySharksConfig.SHARK_DAMAGE_MULTIPLIER.set(1.0);
          bullDamage.set(1.0);
          BullSharkEntity shark = spawnedShark(level, base);
-         Pig pigA = EntityType.PIG.create(level);
-         pigA.moveTo(base.getX() + 1.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+         Pig pigA = EntityType.PIG.create(level, EntitySpawnReason.EVENT);
+         pigA.snapTo(base.getX() + 1.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
          pigA.setPersistenceRequired();
          level.addFreshEntity(pigA);
          float healthA = pigA.getHealth();
@@ -867,8 +866,8 @@ public class DwurdySharksGameTests {
          helper.assertTrue(deltaA > 0.0F, "control pig took no damage from shark mobAttack");
 
          bullDamage.set(0.5);
-         Pig pigB = EntityType.PIG.create(level);
-         pigB.moveTo(base.getX() + 2.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+         Pig pigB = EntityType.PIG.create(level, EntitySpawnReason.EVENT);
+         pigB.snapTo(base.getX() + 2.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
          pigB.setPersistenceRequired();
          level.addFreshEntity(pigB);
          float healthB = pigB.getHealth();
@@ -883,7 +882,7 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
+   @SharkTest(batch = "config", timeoutTicks = 200)
    public static void configModifiersIdempotentOnRejoin(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
@@ -904,15 +903,15 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
+   @SharkTest(batch = "config", timeoutTicks = 200)
    public static void configItemEatingToggle(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       fillPool(helper);
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
       boolean prev = DwurdySharksConfig.ITEM_EATING_ENABLED.get();
-      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level);
-      shark.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level, EntitySpawnReason.EVENT);
+      shark.snapTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
       shark.setPersistenceRequired();
       shark.setNoAi(true);
       shark.setInvulnerable(true);
@@ -949,21 +948,21 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
+   @SharkTest(batch = "config", timeoutTicks = 200)
    public static void configBoatAttackDisabledByDefault(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       fillPool(helper);
       BlockPos base = helper.absolutePos(new BlockPos(2, 3, 2));
-      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level);
-      shark.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level, EntitySpawnReason.EVENT);
+      shark.snapTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
       shark.setPersistenceRequired();
       shark.setNoAi(true);
       shark.setInvulnerable(true);
       shark.setNoGravity(true);
       level.addFreshEntity(shark);
       shark.tick();
-      net.minecraft.world.entity.vehicle.Boat boat = helper.spawn(EntityType.BOAT, 2, 5, 2);
+      net.minecraft.world.entity.vehicle.boat.AbstractBoat boat = helper.spawn(EntityType.OAK_BOAT, 2, 5, 2);
       Pig passenger = helper.spawn(EntityType.PIG, 2, 6, 2);
       passenger.startRiding(boat);
       helper.assertTrue(passenger.isPassenger(), "passenger did not board the boat");
@@ -983,21 +982,21 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
+   @SharkTest(batch = "config", timeoutTicks = 200)
    public static void configBoatAttackRamsOccupiedBoat(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       fillPool(helper);
       BlockPos base = helper.absolutePos(new BlockPos(2, 3, 2));
-      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level);
-      shark.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level, EntitySpawnReason.EVENT);
+      shark.snapTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
       shark.setPersistenceRequired();
       shark.setNoAi(true);
       shark.setInvulnerable(true);
       shark.setNoGravity(true);
       level.addFreshEntity(shark);
       shark.tick();
-      net.minecraft.world.entity.vehicle.Boat boat = helper.spawn(EntityType.BOAT, 2, 5, 2);
+      net.minecraft.world.entity.vehicle.boat.AbstractBoat boat = helper.spawn(EntityType.OAK_BOAT, 2, 5, 2);
       Pig passenger = helper.spawn(EntityType.PIG, 2, 6, 2);
       passenger.startRiding(boat);
       helper.assertTrue(passenger.isPassenger(), "passenger did not board the boat");
@@ -1020,21 +1019,21 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
+   @SharkTest(batch = "config", timeoutTicks = 200)
    public static void configBoatAttackIgnoresEmptyBoat(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       fillPool(helper);
       BlockPos base = helper.absolutePos(new BlockPos(2, 3, 2));
-      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level);
-      shark.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level, EntitySpawnReason.EVENT);
+      shark.snapTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
       shark.setPersistenceRequired();
       shark.setNoAi(true);
       shark.setInvulnerable(true);
       shark.setNoGravity(true);
       level.addFreshEntity(shark);
       shark.tick();
-      net.minecraft.world.entity.vehicle.Boat boat = helper.spawn(EntityType.BOAT, 2, 5, 2);
+      net.minecraft.world.entity.vehicle.boat.AbstractBoat boat = helper.spawn(EntityType.OAK_BOAT, 2, 5, 2);
       boolean prev = DwurdySharksConfig.SHARKS_ATTACK_BOATS.get();
       try {
          DwurdySharksConfig.SHARKS_ATTACK_BOATS.set(true);
@@ -1049,14 +1048,14 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
+   @SharkTest(batch = "config", timeoutTicks = 200)
    public static void configBoatAttackTamedSharkExempt(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       fillPool(helper);
       BlockPos base = helper.absolutePos(new BlockPos(2, 3, 2));
-      NurseSharkEntity shark = DwurdySharksModEntities.NURSE_SHARK.get().create(level);
-      shark.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+      NurseSharkEntity shark = DwurdySharksModEntities.NURSE_SHARK.get().create(level, EntitySpawnReason.EVENT);
+      shark.snapTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
       shark.setPersistenceRequired();
       shark.setNoAi(true);
       shark.setInvulnerable(true);
@@ -1064,7 +1063,7 @@ public class DwurdySharksGameTests {
       shark.setTame(true, false);
       level.addFreshEntity(shark);
       shark.tick();
-      net.minecraft.world.entity.vehicle.Boat boat = helper.spawn(EntityType.BOAT, 2, 5, 2);
+      net.minecraft.world.entity.vehicle.boat.AbstractBoat boat = helper.spawn(EntityType.OAK_BOAT, 2, 5, 2);
       Pig passenger = helper.spawn(EntityType.PIG, 2, 6, 2);
       passenger.startRiding(boat);
       helper.assertTrue(passenger.isPassenger(), "passenger did not board the boat");
@@ -1082,21 +1081,21 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
+   @SharkTest(batch = "config", timeoutTicks = 200)
    public static void configBoatAttackChestBoat(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       fillPool(helper);
       BlockPos base = helper.absolutePos(new BlockPos(2, 3, 2));
-      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level);
-      shark.moveTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
+      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level, EntitySpawnReason.EVENT);
+      shark.snapTo(base.getX() + 0.5, base.getY(), base.getZ() + 0.5, 0.0F, 0.0F);
       shark.setPersistenceRequired();
       shark.setNoAi(true);
       shark.setInvulnerable(true);
       shark.setNoGravity(true);
       level.addFreshEntity(shark);
       shark.tick();
-      net.minecraft.world.entity.vehicle.Boat chestBoat = helper.spawn(EntityType.CHEST_BOAT, 2, 5, 2);
+      net.minecraft.world.entity.vehicle.boat.AbstractBoat chestBoat = helper.spawn(EntityType.OAK_CHEST_BOAT, 2, 5, 2);
       Pig passenger = helper.spawn(EntityType.PIG, 2, 6, 2);
       passenger.startRiding(chestBoat);
       helper.assertTrue(passenger.isPassenger(), "passenger did not board the chest boat");
@@ -1114,7 +1113,7 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 200)
+   @SharkTest(batch = "config", timeoutTicks = 200)
    public static void configAggroRangeMultiplierApplied(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
@@ -1136,51 +1135,51 @@ public class DwurdySharksGameTests {
    }
 
    private static BullSharkEntity spawnedShark(ServerLevel level, BlockPos pos) {
-      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level);
-      shark.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level, EntitySpawnReason.EVENT);
+      shark.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
       shark.setPersistenceRequired();
       level.addFreshEntity(shark);
       return shark;
    }
 
-   @GameTest(template = "pool", batch = "global_cap", timeoutTicks = 400)
+   @SharkTest(batch = "global_cap", timeoutTicks = 400)
    public static void globalCapBoundsWholeDimension(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       level.getServer().setDifficulty(Difficulty.NORMAL, true);
       GameRules rules = level.getGameRules();
-      int prevGlobal = rules.getInt(DwurdySharksModGameRules.AMBIENT_FISH_GLOBAL_CAP);
-      int prevLocal = rules.getInt(DwurdySharksModGameRules.AMBIENT_FISH_LOCAL_CAP);
-      boolean prevManual = rules.getBoolean(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS);
+      int prevGlobal = rules.get(DwurdySharksModGameRules.AMBIENT_FISH_GLOBAL_CAP.get());
+      int prevLocal = rules.get(DwurdySharksModGameRules.AMBIENT_FISH_LOCAL_CAP.get());
+      boolean prevManual = rules.get(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS.get());
       int prevConfig = DwurdySharksConfig.AMBIENT_FISH_GLOBAL_CAP.get();
-      rules.getRule(DwurdySharksModGameRules.AGGRESSIVE_SHARKS).set(false, level.getServer());
+      rules.set(DwurdySharksModGameRules.AGGRESSIVE_SHARKS.get(), false, level.getServer());
       fillPool(helper);
       BlockPos base = helper.absolutePos(new BlockPos(2, 2, 2));
       try {
-         rules.getRule(DwurdySharksModGameRules.AMBIENT_FISH_LOCAL_CAP).set(0, level.getServer());
+         rules.set(DwurdySharksModGameRules.AMBIENT_FISH_LOCAL_CAP.get(), 0, level.getServer());
          int baselineFish = countTaggedEntities(level, DwurdySharksEntityTypeTags.AMBIENT_FISH);
-         rules.getRule(DwurdySharksModGameRules.AMBIENT_FISH_GLOBAL_CAP).set(baselineFish + 6, level.getServer());
+         rules.set(DwurdySharksModGameRules.AMBIENT_FISH_GLOBAL_CAP.get(), baselineFish + 6, level.getServer());
          int admitted = 0;
          for (int i = 0; i < 10; i++) {
-            if (DwurdySharksModEntities.KRILL.get().spawn(level, base, MobSpawnType.NATURAL) != null) {
+            if (DwurdySharksModEntities.KRILL.get().spawn(level, base, EntitySpawnReason.NATURAL) != null) {
                admitted++;
             }
          }
          helper.assertTrue(admitted == 6,
-            "expected plateau at dwurdySharksAmbientFishGlobalCap=" + (baselineFish + 6) + " (baseline " + baselineFish
+            "expected plateau at ambient_fish_global_cap=" + (baselineFish + 6) + " (baseline " + baselineFish
                + ") with local cap disabled, but " + admitted + " of 10 were admitted");
-         rules.getRule(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS).set(true, level.getServer());
-         helper.assertTrue(DwurdySharksModEntities.KRILL.get().spawn(level, base, MobSpawnType.COMMAND) == null,
-            "manual /summon spawn admitted past the global cap while dwurdySharksEnforceCapForManualSpawns=true");
-         rules.getRule(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS).set(false, level.getServer());
-         helper.assertTrue(DwurdySharksModEntities.KRILL.get().spawn(level, base, MobSpawnType.COMMAND) != null,
-            "manual /summon spawn refused at global cap while dwurdySharksEnforceCapForManualSpawns=false");
-         rules.getRule(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS).set(true, level.getServer());
+         rules.set(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS.get(), true, level.getServer());
+         helper.assertTrue(DwurdySharksModEntities.KRILL.get().spawn(level, base, EntitySpawnReason.COMMAND) == null,
+            "manual /summon spawn admitted past the global cap while enforce_cap_for_manual_spawns=true");
+         rules.set(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS.get(), false, level.getServer());
+         helper.assertTrue(DwurdySharksModEntities.KRILL.get().spawn(level, base, EntitySpawnReason.COMMAND) != null,
+            "manual /summon spawn refused at global cap while enforce_cap_for_manual_spawns=false");
+         rules.set(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS.get(), true, level.getServer());
          int baselineFish2 = countTaggedEntities(level, DwurdySharksEntityTypeTags.AMBIENT_FISH);
-         rules.getRule(DwurdySharksModGameRules.AMBIENT_FISH_GLOBAL_CAP).set(-1, level.getServer());
+         rules.set(DwurdySharksModGameRules.AMBIENT_FISH_GLOBAL_CAP.get(), -1, level.getServer());
          DwurdySharksConfig.AMBIENT_FISH_GLOBAL_CAP.set(baselineFish2 + 3);
          int configAdmitted = 0;
          for (int i = 0; i < 6; i++) {
-            if (DwurdySharksModEntities.KRILL.get().spawn(level, base, MobSpawnType.NATURAL) != null) {
+            if (DwurdySharksModEntities.KRILL.get().spawn(level, base, EntitySpawnReason.NATURAL) != null) {
                configAdmitted++;
             }
          }
@@ -1189,14 +1188,14 @@ public class DwurdySharksGameTests {
                + " of 6 were admitted");
          helper.succeed();
       } finally {
-         rules.getRule(DwurdySharksModGameRules.AMBIENT_FISH_GLOBAL_CAP).set(prevGlobal, level.getServer());
-         rules.getRule(DwurdySharksModGameRules.AMBIENT_FISH_LOCAL_CAP).set(prevLocal, level.getServer());
-         rules.getRule(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS).set(prevManual, level.getServer());
+         rules.set(DwurdySharksModGameRules.AMBIENT_FISH_GLOBAL_CAP.get(), prevGlobal, level.getServer());
+         rules.set(DwurdySharksModGameRules.AMBIENT_FISH_LOCAL_CAP.get(), prevLocal, level.getServer());
+         rules.set(DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS.get(), prevManual, level.getServer());
          DwurdySharksConfig.AMBIENT_FISH_GLOBAL_CAP.set(prevConfig);
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 2000)
+   @SharkTest(batch = "config", timeoutTicks = 2000)
    public static void configDryoutTimings(GameTestHelper helper) {
       exclusive(helper, 150, base -> configDryoutTimingsImpl(helper, base));
    }
@@ -1210,8 +1209,8 @@ public class DwurdySharksGameTests {
       BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
       DwurdySharksConfig.DRYOUT_DELAY_TICKS.set(20);
       DwurdySharksConfig.DRYOUT_DURATION_TICKS.set(100);
-      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level);
-      shark.moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+      BullSharkEntity shark = DwurdySharksModEntities.BULL_SHARK.get().create(level, EntitySpawnReason.EVENT);
+      shark.snapTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
       shark.setPersistenceRequired();
       shark.setInvulnerable(true);
       level.addFreshEntity(shark);
@@ -1224,8 +1223,8 @@ public class DwurdySharksGameTests {
             "beached shark lacked dryout effect 40 ticks after configured 20-tick delay");
          shark.discard();
          DwurdySharksConfig.DRYOUT_DELAY_TICKS.set(0);
-         BullSharkEntity disabled = DwurdySharksModEntities.BULL_SHARK.get().create(level);
-         disabled.moveTo(pos.getX() + 2.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
+         BullSharkEntity disabled = DwurdySharksModEntities.BULL_SHARK.get().create(level, EntitySpawnReason.EVENT);
+         disabled.snapTo(pos.getX() + 2.5, pos.getY(), pos.getZ() + 0.5, 0.0F, 0.0F);
          disabled.setPersistenceRequired();
          disabled.setInvulnerable(true);
          level.addFreshEntity(disabled);
@@ -1237,7 +1236,7 @@ public class DwurdySharksGameTests {
       }));
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 400)
+   @SharkTest(batch = "config", timeoutTicks = 400)
    public static void configDespawnDistance(GameTestHelper helper) {
       helper.getLevel().getServer().setDifficulty(Difficulty.NORMAL, true);
       int prevDistance = DwurdySharksConfig.HARD_DESPAWN_DISTANCE_BLOCKS.get();
@@ -1247,12 +1246,12 @@ public class DwurdySharksGameTests {
          ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
          helper.assertTrue(nether != null, "nether dimension unavailable");
          DwurdySharksConfig.HARD_DESPAWN_DISTANCE_BLOCKS.set(64);
-         BullSharkEntity nearShark = DwurdySharksModEntities.BULL_SHARK.get().create(nether);
-         nearShark.moveTo(0.5, 70.0, 4.5, 0.0F, 0.0F);
+         BullSharkEntity nearShark = DwurdySharksModEntities.BULL_SHARK.get().create(nether, EntitySpawnReason.EVENT);
+         nearShark.snapTo(0.5, 70.0, 4.5, 0.0F, 0.0F);
          nearShark.setInvulnerable(true);
          nether.addFreshEntity(nearShark);
-         BullSharkEntity farShark = DwurdySharksModEntities.BULL_SHARK.get().create(nether);
-         farShark.moveTo(0.5, 70.0, 200.5, 0.0F, 0.0F);
+         BullSharkEntity farShark = DwurdySharksModEntities.BULL_SHARK.get().create(nether, EntitySpawnReason.EVENT);
+         farShark.snapTo(0.5, 70.0, 200.5, 0.0F, 0.0F);
          farShark.setInvulnerable(true);
          nether.addFreshEntity(farShark);
          ServerPlayer player = placePlayer(nether, 0.5, 70.0, 0.5);
@@ -1261,8 +1260,8 @@ public class DwurdySharksGameTests {
          SharkDespawnProcedure.checkHardDespawn(farShark);
          helper.assertTrue(farShark.isRemoved(), "shark not discarded at 200 blocks with hardDespawnDistanceBlocks=64");
          DwurdySharksConfig.HARD_DESPAWN_DISTANCE_BLOCKS.set(256);
-         BullSharkEntity farShark2 = DwurdySharksModEntities.BULL_SHARK.get().create(nether);
-         farShark2.moveTo(0.5, 70.0, 200.5, 0.0F, 0.0F);
+         BullSharkEntity farShark2 = DwurdySharksModEntities.BULL_SHARK.get().create(nether, EntitySpawnReason.EVENT);
+         farShark2.snapTo(0.5, 70.0, 200.5, 0.0F, 0.0F);
          farShark2.setInvulnerable(true);
          nether.addFreshEntity(farShark2);
          SharkDespawnProcedure.checkHardDespawn(farShark2);
@@ -1276,15 +1275,15 @@ public class DwurdySharksGameTests {
       }
    }
 
-   @GameTest(template = "pool", batch = "config", timeoutTicks = 400)
+   @SharkTest(batch = "config", timeoutTicks = 400)
    public static void configDespawnNoPlayers(GameTestHelper helper) {
       ServerLevel nether = helper.getLevel().getServer().getLevel(Level.NETHER);
       helper.assertTrue(nether != null, "nether dimension unavailable");
       int prevDistance = DwurdySharksConfig.HARD_DESPAWN_DISTANCE_BLOCKS.get();
       try {
          DwurdySharksConfig.HARD_DESPAWN_DISTANCE_BLOCKS.set(64);
-         BullSharkEntity wild = DwurdySharksModEntities.BULL_SHARK.get().create(nether);
-         wild.moveTo(0.5, 70.0, 0.5, 0.0F, 0.0F);
+         BullSharkEntity wild = DwurdySharksModEntities.BULL_SHARK.get().create(nether, EntitySpawnReason.EVENT);
+         wild.snapTo(0.5, 70.0, 0.5, 0.0F, 0.0F);
          wild.setInvulnerable(true);
          nether.addFreshEntity(wild);
          helper.assertTrue(nether.players().isEmpty(), "a player is in the nether; no-player precondition not met");
@@ -1335,7 +1334,7 @@ public class DwurdySharksGameTests {
 
    private static int countLargeSharks(ServerLevel level, AABB box) {
       return level.getEntitiesOfClass(Mob.class, box,
-         e -> e.isAlive() && e.getType().is(DwurdySharksEntityTypeTags.LARGE_SHARKS)).size();
+         e -> e.isAlive() && e.is(DwurdySharksEntityTypeTags.LARGE_SHARKS)).size();
    }
 
    private static int purgeModMobs(GameTestHelper helper) {
@@ -1348,7 +1347,7 @@ public class DwurdySharksGameTests {
    private static int countTaggedEntities(ServerLevel level, TagKey<EntityType<?>> tag) {
       int count = 0;
       for (Entity e : level.getEntities().getAll()) {
-         if (e.getType().is(tag) && !isCapExempt(e)) {
+         if (e.is(tag) && !isCapExempt(e)) {
             count++;
          }
       }
@@ -1364,7 +1363,7 @@ public class DwurdySharksGameTests {
 
    private static void fillTestBiome(GameTestHelper helper, ResourceKey<Biome> key) {
       ServerLevel level = helper.getLevel();
-      Holder.Reference<Biome> biome = level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(key);
+      Holder.Reference<Biome> biome = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(key);
       // Biome reads jitter +-1 quart (~4 blocks) around the query position, so the fill
       // must extend past the test volume; fill() rejects unloaded chunks, so pull the
       // expanded region into memory first.
@@ -1378,7 +1377,7 @@ public class DwurdySharksGameTests {
       }
       Either<Integer, CommandSyntaxException> result = FillBiomeCommand.fill(level, min, max, biome);
       helper.assertTrue(result.left().isPresent(),
-         "biome fill failed for " + key.location() + ": " + result.right().map(CommandSyntaxException::getMessage).orElse("no error"));
+         "biome fill failed for " + key.identifier() + ": " + result.right().map(CommandSyntaxException::getMessage).orElse("no error"));
    }
 
    /**
@@ -1423,20 +1422,17 @@ public class DwurdySharksGameTests {
       CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "gametest-player"), false);
       ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
          @Override
-         public boolean isSpectator() {
-            return false;
-         }
-
-         @Override
-         public boolean isCreative() {
-            return false;
+         public GameType gameMode() {
+            return GameType.SURVIVAL;
          }
       };
+      // The test world is a creative one and its players start with creative abilities.
+      GameType.SURVIVAL.updatePlayerAbilities(player.getAbilities());
       Connection connection = new Connection(PacketFlow.SERVERBOUND);
       new EmbeddedChannel(connection);
       player.connection = new ServerGamePacketListenerImpl(level.getServer(), connection, player, cookie);
       level.addNewPlayer(player);
-      player.moveTo(x, y, z, 0.0F, 0.0F);
+      player.snapTo(x, y, z, 0.0F, 0.0F);
       return player;
    }
 }

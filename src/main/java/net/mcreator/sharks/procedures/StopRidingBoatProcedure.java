@@ -22,9 +22,8 @@ import net.mcreator.sharks.entity.TigerSharkEntity;
 import net.mcreator.sharks.entity.WhaleSharkEntity;
 import net.mcreator.sharks.entity.WhitetipSharkEntity;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.vehicle.Boat;
-import net.minecraft.world.entity.vehicle.ChestBoat;
-import software.bernie.geckolib.animatable.GeoEntity;
+import net.minecraft.world.entity.vehicle.boat.AbstractBoat;
+import com.geckolib.animatable.GeoEntity;
 
 public class StopRidingBoatProcedure {
    public static void execute(Entity entity) {
@@ -53,7 +52,7 @@ public class StopRidingBoatProcedure {
                   || entity instanceof BarracudaEntity
             )
             && entity.isPassenger()
-            && (entity.getVehicle() instanceof Boat || entity.getVehicle() instanceof ChestBoat)) {
+            && entity.getVehicle() instanceof AbstractBoat) {
             entity.stopRiding();
          }
       }

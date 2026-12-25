@@ -1,5 +1,8 @@
 package net.mcreator.sharks.entity;
 
+import net.mcreator.sharks.utils.SharkAnimations;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
@@ -19,12 +22,11 @@ import net.mcreator.sharks.procedures.NurseSharkOnInitialEntitySpawnProcedure;
 import net.mcreator.sharks.procedures.NurseSharkPlayerCollidesWithThisEntityProcedure;
 import net.mcreator.sharks.procedures.NurseSharkRightClickedOnEntityProcedure;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -36,11 +38,11 @@ import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.GlowSquid;
+import net.minecraft.world.entity.animal.squid.GlowSquid;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.SpawnPlacementTypes;
@@ -62,11 +64,12 @@ import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
-import net.minecraft.world.entity.animal.Dolphin;
-import net.minecraft.world.entity.animal.Squid;
-import net.minecraft.world.entity.animal.WaterAnimal;
-import net.minecraft.world.entity.monster.Drowned;
+import net.minecraft.world.entity.animal.dolphin.Dolphin;
+import net.minecraft.world.entity.animal.squid.Squid;
+import net.minecraft.world.entity.animal.fish.WaterAnimal;
+import net.minecraft.world.entity.monster.zombie.Drowned;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -85,15 +88,14 @@ import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.fluids.FluidType;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
-import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
-import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
-import software.bernie.geckolib.util.GeckoLibUtil;
+import com.geckolib.animatable.GeoEntity;
+import com.geckolib.animatable.instance.AnimatableInstanceCache;
+import com.geckolib.animation.AnimationController;
+import com.geckolib.animation.state.AnimationTest;
+import com.geckolib.animation.object.PlayState;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar;
+import com.geckolib.util.GeckoLibUtil;
 
 public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
    public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(NurseSharkEntity.class, EntityDataSerializers.BOOLEAN);
@@ -167,7 +169,7 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
 
    protected void registerGoals() {
       super.registerGoals();
-      this.goalSelector.addGoal(1, new TemptGoal(this, 1.0, Ingredient.of(new ItemLike[]{(ItemLike)DwurdySharksModItems.FISH_BUCKET.get()}), false));
+      this.goalSelector.addGoal(1, new TemptGoal(this, 1.0, Ingredient.of((ItemLike)DwurdySharksModItems.FISH_BUCKET.get()), false));
       this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this) {
          public boolean canUse() {
             double x = NurseSharkEntity.this.getX();
@@ -281,7 +283,7 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
       this.targetSelector
          .addGoal(
             12,
-            new NearestAttackableTargetGoal<>(this, Player.class, 10, true, true, target -> !NurseSharkEntity.this.isOwnedBy(target)) {
+            new NearestAttackableTargetGoal<>(this, Player.class, 10, true, true, (target, level) -> !NurseSharkEntity.this.isOwnedBy(target)) {
                public boolean canUse() {
                   return super.canUse() && AggressiveSharksProcedureProcedure.execute(NurseSharkEntity.this.level());
                }
@@ -313,67 +315,64 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
    }
 
    public SoundEvent getAmbientSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.ambient"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.tropical_fish.ambient"));
    }
 
    public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.hurt"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.tropical_fish.hurt"));
    }
 
    public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.death"));
+      return BuiltInRegistries.SOUND_EVENT.getValue(Identifier.parse("entity.tropical_fish.death"));
    }
 
    public void thunderHit(ServerLevel serverWorld, LightningBolt lightningBolt) {
       super.thunderHit(serverWorld, lightningBolt);
    }
 
-   public boolean hurt(DamageSource source, float amount) {
+   public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
       NurseSharkEntityIsHurtProcedure.execute(this.level(), this);
-      Entity immediatesourceentity = source.getDirectEntity();
-      return super.hurt(source, amount);
+      return super.hurtServer(level, source, amount);
    }
 
-   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata) {
+   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, EntitySpawnReason reason, @Nullable SpawnGroupData livingdata) {
       SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata);
       NurseSharkOnInitialEntitySpawnProcedure.execute(world, this.getX(), this.getY(), this.getZ(), this);
       return retval;
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
+   public void addAdditionalSaveData(ValueOutput compound) {
       super.addAdditionalSaveData(compound);
       compound.putString("Texture", this.getTexture());
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
+   public void readAdditionalSaveData(ValueInput compound) {
       super.readAdditionalSaveData(compound);
-      if (compound.contains("Texture")) {
-         this.setTexture(compound.getString("Texture"));
-      }
+      compound.getString("Texture").ifPresent(this::setTexture);
    }
 
    public InteractionResult mobInteract(Player sourceentity, InteractionHand hand) {
       ItemStack itemstack = sourceentity.getItemInHand(hand);
-      InteractionResult retval = InteractionResult.sidedSuccess(this.level().isClientSide());
+      InteractionResult retval = InteractionResult.SUCCESS;
       Item item = itemstack.getItem();
       if (itemstack.getItem() instanceof SpawnEggItem) {
          retval = super.mobInteract(sourceentity, hand);
       } else if (this.level().isClientSide()) {
          retval = (!this.isTame() || !this.isOwnedBy(sourceentity)) && !this.isFood(itemstack)
             ? InteractionResult.PASS
-            : InteractionResult.sidedSuccess(this.level().isClientSide());
+            : InteractionResult.SUCCESS;
       } else if (this.isTame()) {
          if (this.isOwnedBy(sourceentity)) {
             if (this.isFood(itemstack) && this.getHealth() < this.getMaxHealth()) {
                this.usePlayerItem(sourceentity, hand, itemstack);
-               FoodProperties foodproperties = itemstack.getFoodProperties(this);
+               FoodProperties foodproperties = itemstack.get(DataComponents.FOOD);
                float nutrition = foodproperties != null ? foodproperties.nutrition() : 1.0F;
                this.heal(nutrition);
-               retval = InteractionResult.sidedSuccess(this.level().isClientSide());
+               retval = InteractionResult.SUCCESS;
             } else if (this.isFood(itemstack) && this.getHealth() < this.getMaxHealth()) {
                this.usePlayerItem(sourceentity, hand, itemstack);
                this.heal(4.0F);
-               retval = InteractionResult.sidedSuccess(this.level().isClientSide());
+               retval = InteractionResult.SUCCESS;
             } else {
                retval = super.mobInteract(sourceentity, hand);
             }
@@ -387,7 +386,7 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
             this.level().broadcastEntityEvent(this, (byte)6);
          }
 
-         retval = InteractionResult.sidedSuccess(this.level().isClientSide());
+         retval = InteractionResult.SUCCESS;
       } else {
          retval = super.mobInteract(sourceentity, hand);
       }
@@ -427,8 +426,8 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
    }
 
    public AgeableMob getBreedOffspring(ServerLevel serverWorld, AgeableMob ageable) {
-      NurseSharkEntity retval = (NurseSharkEntity)((EntityType)DwurdySharksModEntities.NURSE_SHARK.get()).create(serverWorld);
-      retval.finalizeSpawn(serverWorld, serverWorld.getCurrentDifficultyAt(retval.blockPosition()), MobSpawnType.BREEDING, null);
+      NurseSharkEntity retval = (NurseSharkEntity)((EntityType)DwurdySharksModEntities.NURSE_SHARK.get()).create(serverWorld, EntitySpawnReason.BREEDING);
+      retval.finalizeSpawn(serverWorld, serverWorld.getCurrentDifficultyAt(retval.blockPosition()), EntitySpawnReason.BREEDING, null);
       return retval;
    }
 
@@ -465,7 +464,7 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
    }
 
    public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {
-      net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder builder = Mob.createMobAttributes();
+      net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder builder = net.minecraft.world.entity.animal.Animal.createAnimalAttributes();
       builder = builder.add(Attributes.MOVEMENT_SPEED, 0.9);
       builder = builder.add(Attributes.MAX_HEALTH, 20.0);
       builder = builder.add(Attributes.ARMOR, 0.0);
@@ -476,12 +475,12 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
       return builder.add(NeoForgeMod.SWIM_SPEED, 0.9);
    }
 
-   private PlayState movementPredicate(AnimationState event) {
+   private PlayState movementPredicate(AnimationTest<?> event) {
       if (!this.animationprocedure.equals("empty")) {
          return PlayState.STOP;
-      } else if ((event.isMoving() || !(event.getLimbSwingAmount() > -0.15F) || !(event.getLimbSwingAmount() < 0.15F)) && !this.isSprinting()) {
+      } else if (event.isMoving() && !this.isSprinting()) {
          return event.setAndContinue(RawAnimation.begin().thenLoop("walk"));
-      } else if (this.isInWaterOrBubble()) {
+      } else if (this.isInWater()) {
          return event.setAndContinue(RawAnimation.begin().thenLoop("idle"));
       } else {
          return this.isSprinting()
@@ -490,11 +489,11 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
       }
    }
 
-   private PlayState attackingPredicate(AnimationState event) {
+   private PlayState attackingPredicate(AnimationTest<?> event) {
       double d1 = this.getX() - this.xOld;
       double d0 = this.getZ() - this.zOld;
       float velocity = (float)Math.sqrt(d1 * d1 + d0 * d0);
-      if (this.getAttackAnim(event.getPartialTick()) > 0.0F && !this.swinging) {
+      if (this.getAttackAnim(event.renderState().getPartialTick()) > 0.0F && !this.swinging) {
          this.swinging = true;
          this.lastSwing = this.level().getGameTime();
       }
@@ -503,25 +502,25 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
          this.swinging = false;
       }
 
-      if (this.swinging && event.getController().getAnimationState() == State.STOPPED) {
-         event.getController().forceAnimationReset();
+      if (this.swinging && SharkAnimations.isStopped(event.controller())) {
+         event.controller().reset();
          return event.setAndContinue(RawAnimation.begin().thenPlay("bite"));
       } else {
          return PlayState.CONTINUE;
       }
    }
 
-   private PlayState procedurePredicate(AnimationState event) {
-      if (!this.animationprocedure.equals("empty") && event.getController().getAnimationState() == State.STOPPED
+   private PlayState procedurePredicate(AnimationTest<?> event) {
+      if (!this.animationprocedure.equals("empty") && SharkAnimations.isStopped(event.controller())
          || !this.animationprocedure.equals(this.prevAnim) && !this.animationprocedure.equals("empty")) {
          if (!this.animationprocedure.equals(this.prevAnim)) {
-            event.getController().forceAnimationReset();
+            event.controller().reset();
          }
 
-         event.getController().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
-         if (event.getController().getAnimationState() == State.STOPPED) {
+         event.controller().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
+         if (SharkAnimations.isStopped(event.controller())) {
             this.animationprocedure = "empty";
-            event.getController().forceAnimationReset();
+            event.controller().reset();
          }
       } else if (this.animationprocedure.equals("empty")) {
          this.prevAnim = "empty";
@@ -546,9 +545,9 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
    }
 
    public void registerControllers(ControllerRegistrar data) {
-      data.add(new AnimationController(this, "movement", 2, this::movementPredicate));
-      data.add(new AnimationController(this, "attacking", 2, this::attackingPredicate));
-      data.add(new AnimationController(this, "procedure", 2, this::procedurePredicate));
+      data.add(new AnimationController<>("movement", 2, this::movementPredicate));
+      data.add(new AnimationController<>("attacking", 2, this::attackingPredicate));
+      data.add(new AnimationController<>("procedure", 2, this::procedurePredicate));
    }
 
    public AnimatableInstanceCache getAnimatableInstanceCache() {

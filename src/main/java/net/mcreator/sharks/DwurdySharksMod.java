@@ -2,9 +2,7 @@ package net.mcreator.sharks;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import net.mcreator.sharks.init.DwurdySharksModBlockEntities;
 import net.mcreator.sharks.init.DwurdySharksModBlocks;
@@ -17,12 +15,6 @@ import net.mcreator.sharks.init.DwurdySharksModSounds;
 import net.mcreator.sharks.init.DwurdySharksModTabs;
 import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.item.SharkBucketItem;
-import net.mcreator.sharks.network.DwurdySharksModVariables;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
 import net.minecraft.util.Tuple;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -34,9 +26,6 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent.Post;
-import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
-import net.neoforged.neoforge.network.handling.IPayloadHandler;
-import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -44,13 +33,10 @@ import org.apache.logging.log4j.Logger;
 public class DwurdySharksMod {
    public static final Logger LOGGER = LogManager.getLogger(DwurdySharksMod.class);
    public static final String MODID = "dwurdysharks";
-   private static boolean networkingRegistered = false;
-   private static final Map<Type<?>, DwurdySharksMod.NetworkMessage<?>> MESSAGES = new HashMap<>();
    private static final Collection<Tuple<Runnable, Integer>> workQueue = new ConcurrentLinkedQueue<>();
 
    public DwurdySharksMod(IEventBus modEventBus, ModContainer modContainer) {
       NeoForge.EVENT_BUS.register(this);
-      modEventBus.addListener(this::registerNetworking);
       modContainer.registerConfig(ModConfig.Type.SERVER, DwurdySharksConfig.SPEC);
       modEventBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Loading event) -> {
          if (event.getConfig().getSpec() == DwurdySharksConfig.SPEC
@@ -65,10 +51,9 @@ public class DwurdySharksMod {
       DwurdySharksModItems.REGISTRY.register(modEventBus);
       DwurdySharksModEntities.REGISTRY.register(modEventBus);
       DwurdySharksModTabs.REGISTRY.register(modEventBus);
-      DwurdySharksModVariables.ATTACHMENT_TYPES.register(modEventBus);
       DwurdySharksModPotions.REGISTRY.register(modEventBus);
       DwurdySharksModMobEffects.REGISTRY.register(modEventBus);
-      DwurdySharksModGameRules.register();
+      DwurdySharksModGameRules.REGISTRY.register(modEventBus);
       modEventBus.addListener(this::registerDispenserBehaviors);
    }
 
@@ -79,22 +64,6 @@ public class DwurdySharksMod {
             bucket.registerDispenserBehavior();
          }
       }));
-   }
-
-   public static <T extends CustomPacketPayload> void addNetworkMessage(
-      Type<T> id, StreamCodec<? super RegistryFriendlyByteBuf, T> reader, IPayloadHandler<T> handler
-   ) {
-      if (networkingRegistered) {
-         throw new IllegalStateException("Cannot register new network messages after networking has been registered");
-      } else {
-         MESSAGES.put(id, new DwurdySharksMod.NetworkMessage(reader, handler));
-      }
-   }
-
-   private void registerNetworking(RegisterPayloadHandlersEvent event) {
-      PayloadRegistrar registrar = event.registrar("dwurdysharks");
-      MESSAGES.forEach((id, networkMessage) -> registrar.playBidirectional((Type) id, (StreamCodec) networkMessage.reader(), (IPayloadHandler) networkMessage.handler()));
-      networkingRegistered = true;
    }
 
    public static void queueServerWork(int tick, Runnable action) {
@@ -124,8 +93,5 @@ public class DwurdySharksMod {
       });
       workQueue.removeAll(actions);
       actions.forEach(e -> ((Runnable)e.getA()).run());
-   }
-
-   private record NetworkMessage<T extends CustomPacketPayload>(StreamCodec<? super RegistryFriendlyByteBuf, T> reader, IPayloadHandler<T> handler) {
    }
 }
