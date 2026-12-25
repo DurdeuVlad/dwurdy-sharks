@@ -123,6 +123,20 @@ public class StabilityGameTests {
    }
 
    @GameTest(template = "dwurdysharksgametests.pool", batch = "stability", timeoutTicks = 100)
+   public static void dyingSharkDoesNotEatItselfBackToLife(GameTestHelper helper) {
+      DwurdySharksGameTests.fillPool(helper);
+      TigerSharkEntity shark = helper.spawnWithNoFreeWill(DwurdySharksModEntities.TIGER_SHARK.get(), 3, 2, 3);
+      shark.kill();
+      helper.assertTrue(shark.isDeadOrDying(), "the shark survived /kill");
+      helper.getLevel().addFreshEntity(new ItemEntity(helper.getLevel(), shark.getX(), shark.getY(), shark.getZ(), new ItemStack(Items.COD, 3)));
+      helper.runAfterDelay(15L, () -> helper.assertTrue(shark.isDeadOrDying(), "a dead shark ate food and got health back"));
+      helper.runAfterDelay(40L, () -> {
+         helper.assertTrue(shark.isRemoved(), "a dead shark is still in the world");
+         helper.succeed();
+      });
+   }
+
+   @GameTest(template = "dwurdysharksgametests.pool", batch = "stability", timeoutTicks = 100)
    public static void bucketKeepsNameAndHealth(GameTestHelper helper) {
       DwurdySharksGameTests.fillPool(helper);
       BonnetheadSharkEntity shark = helper.spawnWithNoFreeWill(DwurdySharksModEntities.BONNETHEAD_SHARK.get(), 3, 2, 3);

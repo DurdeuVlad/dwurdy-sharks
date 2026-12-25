@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class EatKrillProcedure {
    public static void execute(LevelAccessor world, double x, double y, double z, Entity entity) {
-      if (entity == null || (entity.tickCount + entity.getId()) % 10 != 0) {
+      if (entity == null || !entity.isAlive() || (entity.tickCount + entity.getId()) % 10 != 0) {
          return;
       }
       if (!(entity instanceof BaskingSharkEntity || entity instanceof WhaleSharkEntity)) {
