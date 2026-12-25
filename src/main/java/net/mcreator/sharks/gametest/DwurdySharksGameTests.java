@@ -292,7 +292,7 @@ public class DwurdySharksGameTests {
             double p95 = tickP95Ms(level);
             helper.assertTrue(alive >= target / 4,
                tag + " sustained load decayed to " + alive + "/" + target + " despite top-up");
-            double budget = target > 200 ? 75.0 : 50.0;
+            double budget = tickBudget(target > 200 ? 75.0 : 50.0);
             helper.assertTrue(p95 < budget, tag + " P95 tick " + fmt(p95) + " ms exceeded " + fmt(budget) + " ms budget");
             rules.getRule(GameRules.RULE_MAX_ENTITY_CRAMMING).set(prevCramming, level.getServer());
             helper.succeed();
@@ -427,7 +427,7 @@ public class DwurdySharksGameTests {
                "[stress_item_eat] {} eater sharks spawned incl. top-up ({} alive) + food drops every 600t, avg tick {} ms, p95 tick {} ms",
                spawned[0], alive, fmt(mspt), fmt(p95));
             helper.assertTrue(alive > 0, "item-eat stress load vanished: no mod entities remain alive");
-            helper.assertTrue(p95 < 50.0, "item-eat P95 tick " + fmt(p95) + " ms exceeded 50 ms budget");
+            helper.assertTrue(p95 < tickBudget(50.0), "item-eat P95 tick " + fmt(p95) + " ms exceeded " + fmt(tickBudget(50.0)) + " ms budget");
             rules.getRule(GameRules.RULE_MAX_ENTITY_CRAMMING).set(prevCramming, level.getServer());
             helper.succeed();
          }
@@ -569,7 +569,7 @@ public class DwurdySharksGameTests {
             double p95 = tickP95Ms(level);
             DwurdySharksMod.LOGGER.info("[stress_cap_abuse] {} attempts, {} admitted, post-settle p95 tick {} ms",
                attempts, total, fmt(p95));
-            helper.assertTrue(p95 < 50.0, "post-storm P95 tick " + fmt(p95) + " ms exceeded 50 ms budget");
+            helper.assertTrue(p95 < tickBudget(50.0), "post-storm P95 tick " + fmt(p95) + " ms exceeded " + fmt(tickBudget(50.0)) + " ms budget");
             helper.succeed();
          });
       } finally {
@@ -1423,6 +1423,20 @@ public class DwurdySharksGameTests {
    static ServerPlayer placeSurvivalPlayer(GameTestHelper helper, int x, int y, int z) {
       BlockPos pos = helper.absolutePos(new BlockPos(x, y, z));
       return placePlayer(helper.getLevel(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+   }
+
+   /**
+    * Tick-time budgets are calibrated for a desktop CPU. Shared CI runners (2 vCPUs, noisy
+    * neighbours) run the same server 2-3x slower, so CI passes -Dsharks.tickBudgetScale to keep
+    * the budget meaningful as a regression guard there without lowering it for local runs.
+    */
+   private static double tickBudget(double desktopMs) {
+      double scale = 1.0;
+      try {
+         scale = Double.parseDouble(System.getProperty("sharks.tickBudgetScale", "1.0"));
+      } catch (NumberFormatException ignored) {
+      }
+      return desktopMs * Math.max(1.0, scale);
    }
 
    private static ServerPlayer placePlayer(ServerLevel level, double x, double y, double z) {

@@ -40,6 +40,12 @@ Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
 `All 52 required tests passed` with no `(optional) ... failed` warnings.
 
+CI runs the suite on every pull request and before every release, with
+`JAVA_TOOL_OPTIONS="-Dsharks.stress.seconds=15 -Dsharks.tickBudgetScale=3"`:
+15-second stress profiles and tick budgets scaled 3x for 2-vCPU shared runners.
+That is a regression smoke, not release-budget evidence; the knobs table below
+lists every property.
+
 Required tests:
 
 | Batch | Covers |
@@ -74,6 +80,7 @@ Every stress sample logs spawned/alive counts, `avg tick`, and `p95 tick`
 | System property | Default | Purpose |
 |---|---|---|
 | `sharks.stress.seconds` | `300` | wall-clock seconds per timed profile; **never set below 300 for gate evidence** |
+| `sharks.tickBudgetScale` | `1.0` | multiplies the 50/75 ms P95 tick budgets (CI uses 3) |
 | `sharks.stress.abuseAttempts` | `2000` | spawn attempts in `cap_abuse` |
 | `sharks.stress.capDisabledCount` | `150` | population in `cap_disabled` |
 | `sharks.stress.population` | `100` | target for `stress_population_100` |

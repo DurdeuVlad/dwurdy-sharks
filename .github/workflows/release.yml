@@ -37,12 +37,20 @@ jobs:
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
-      - name: Verify persistence regression guard
+      - name: Static regression guards
         shell: pwsh
-        run: ./tools/verify-persistence.ps1
+        run: |
+          Get-ChildItem tools -Filter 'verify-*.ps1' | Sort-Object Name | ForEach-Object {
+            & $_.FullName
+            if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) { throw "$($_.Name) failed" }
+          }
 
       - name: Run GameTest suite
-        run: ./gradlew runGameTestServer --no-daemon
+        env:
+          JAVA_TOOL_OPTIONS: -Dsharks.stress.seconds=15 -Dsharks.tickBudgetScale=3
+        run: |
+          ./gradlew runGameTestServer --no-daemon 2>&1 | tee gametest.log
+          grep -q 'All [0-9]* required tests passed' gametest.log
 
       - name: Build mod
         run: ./gradlew build --no-daemon
