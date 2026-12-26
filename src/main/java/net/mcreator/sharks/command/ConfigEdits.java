@@ -2,7 +2,6 @@ package net.mcreator.sharks.command;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
 import com.electronwill.nightconfig.core.file.CommentedFileConfig;
-import com.electronwill.nightconfig.core.file.FileConfig;
 import com.electronwill.nightconfig.core.file.FileNotFoundAction;
 import com.electronwill.nightconfig.core.file.FileWatcher;
 import com.electronwill.nightconfig.core.io.ParsingException;
@@ -19,7 +18,6 @@ import net.mcreator.sharks.procedures.ConfigAttributeProcedure;
 import net.minecraft.server.MinecraftServer;
 import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.ModContainer;
 import net.minecraftforge.fml.ModLoadingContext;
@@ -56,7 +54,7 @@ public final class ConfigEdits {
       }
    };
    @Nullable
-   private static FileConfig file;
+   private static CommentedFileConfig file;
    @Nullable
    private static FileTime known;
    @Nullable
@@ -79,7 +77,7 @@ public final class ConfigEdits {
 
    /** Called when the config of a world was loaded. On a client that joined a server there is no file. */
    public static void loaded(@Nullable Object config) {
-      file = config instanceof FileConfig fileConfig ? fileConfig : null;
+      file = config instanceof CommentedFileConfig fileConfig ? fileConfig : null;
       known = null;
       candidate = null;
    }
@@ -107,10 +105,28 @@ public final class ConfigEdits {
       }
    }
 
-   @SubscribeEvent
-   public static void onServerStopped(ServerStoppedEvent event) {
+   /**
+    * Forge saves its copy of the settings over the file when a world closes. An edit from the last moments is taken in
+    * first, or it would be undone. A file that can't be read is replaced, but kept beside it.
+    */
+   public static void unloading() {
+      if (file != null && Files.exists(file.getNioPath())) {
+         try {
+            if (!parse().isEmpty()) {
+               file.load();
+            }
+         } catch (ParsingException e) {
+            ConfigFileTypeHandler.backUpConfig(file);
+            DwurdySharksMod.LOGGER.warn("{} can't be read, so the settings in use were saved. The file as it was is kept beside it, ending in -1.toml.bak: {}",
+               file.getNioPath(), e.getMessage());
+         }
+      }
       loaded(null);
       changed = false;
+   }
+
+   private static CommentedConfig parse() {
+      return new TomlParser().parse(file.getNioPath(), FileNotFoundAction.THROW_ERROR);
    }
 
    /** @param now false waits until the file has stayed the same for one interval, in case an editor is still writing */
@@ -133,7 +149,7 @@ public final class ConfigEdits {
 
    private static void reload() {
       try {
-         CommentedConfig edited = new TomlParser().parse(file.getNioPath(), FileNotFoundAction.THROW_ERROR);
+         CommentedConfig edited = parse();
          if (edited.isEmpty()) {
             // An editor empties the file before it fills it, and on a busy server that can take a while.
             DwurdySharksMod.LOGGER.warn("{} is empty, the settings stay as they were", file.getNioPath());

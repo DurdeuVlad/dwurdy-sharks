@@ -66,6 +66,11 @@ public class DwurdySharksMod {
                DwurdySharksConfig.CONFIG_VERSION.get(), DwurdySharksConfig.CURRENT_CONFIG_VERSION);
          }
       });
+      modEventBus.addListener((ModConfigEvent.Unloading event) -> {
+         if (event.getConfig().getSpec() == DwurdySharksConfig.SPEC) {
+            ConfigEdits.unloading();
+         }
+      });
       DwurdySharksModSounds.REGISTRY.register(modEventBus);
       DwurdySharksModBlocks.REGISTRY.register(modEventBus);
       DwurdySharksModBlockEntities.REGISTRY.register(modEventBus);
