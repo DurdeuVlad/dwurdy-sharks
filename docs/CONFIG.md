@@ -9,7 +9,8 @@ Everything on this page can be changed in three ways, without touching code:
    settings. Minecraft can't show this screen while you are connected to a server; use the command there.
 
 **Modpack makers:** put your own `config/dwurdysharks-server.toml` into the pack. Keys you leave out get
-their default. A value that doesn't fit is replaced by its default, with a warning in the log.
+their default. A number that is too high or too low becomes the nearest one allowed, anything else that
+doesn't fit goes back to its default. The log warns about it and the old file is kept as a `.bak` copy.
 
 Every default is how the mod has always played, so an update changes nothing by itself.
 
