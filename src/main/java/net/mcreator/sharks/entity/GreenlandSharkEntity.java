@@ -33,7 +33,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
@@ -54,7 +53,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -163,11 +161,11 @@ public class GreenlandSharkEntity extends PathfinderMob implements GeoEntity {
          (e, level) -> e.is(DwurdySharksEntityTypeTags.GREENLAND_SHARK_PREY)));
       this.targetSelector.addGoal(15, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(GreenlandSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(GreenlandSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(GreenlandSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(GreenlandSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(15, new AvoidEntityGoal(this, MegalodonEntity.class, 32.0F, 1.0, 1.2));

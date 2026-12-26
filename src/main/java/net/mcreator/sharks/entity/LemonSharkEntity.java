@@ -32,11 +32,9 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -170,11 +168,11 @@ public class LemonSharkEntity extends Animal implements GeoEntity {
          (e, level) -> e.is(DwurdySharksEntityTypeTags.LEMON_SHARK_PREY)));
       this.targetSelector.addGoal(11, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(LemonSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(LemonSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(LemonSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(LemonSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(12, new TemptGoal(this, 1.0, Ingredient.of((ItemLike)DwurdySharksModItems.FISH_BUCKET.get()), false));

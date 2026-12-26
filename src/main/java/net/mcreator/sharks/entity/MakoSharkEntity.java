@@ -19,7 +19,6 @@ import net.mcreator.sharks.procedures.MakoSharkEntityIsHurtProcedure;
 import net.mcreator.sharks.procedures.MakoSharkOnEntityTickUpdateProcedure;
 import net.mcreator.sharks.procedures.MakoSharkOnInitialEntitySpawnProcedure;
 import net.mcreator.sharks.procedures.MakoSharkRightClickedOnEntityProcedure;
-import net.mcreator.sharks.procedures.MakoSharkThisEntityKillsAnotherOneProcedure;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -36,7 +35,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
@@ -78,6 +76,7 @@ import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar;
 import com.geckolib.util.GeckoLibUtil;
+import net.mcreator.sharks.procedures.SharkLootProcedure;
 
 public class MakoSharkEntity extends PathfinderMob implements GeoEntity {
    public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(MakoSharkEntity.class, EntityDataSerializers.BOOLEAN);
@@ -167,11 +166,11 @@ public class MakoSharkEntity extends PathfinderMob implements GeoEntity {
          (e, level) -> e.is(DwurdySharksEntityTypeTags.MAKO_SHARK_PREY)));
       this.targetSelector.addGoal(34, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(MakoSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(MakoSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(MakoSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(MakoSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(34, new TemptGoal(this, 1.0, Ingredient.of((ItemLike)DwurdySharksModItems.FISH_BUCKET.get()), false));
@@ -238,7 +237,7 @@ public class MakoSharkEntity extends PathfinderMob implements GeoEntity {
 
    public void awardKillScore(Entity entity, DamageSource damageSource) {
       super.awardKillScore(entity, damageSource);
-      MakoSharkThisEntityKillsAnotherOneProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ());
+      SharkLootProcedure.dropKillTrophy(this, entity, damageSource);
    }
 
    public void baseTick() {

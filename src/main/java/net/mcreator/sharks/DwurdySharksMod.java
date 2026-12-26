@@ -10,11 +10,15 @@ import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksModGameRules;
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
+import net.mcreator.sharks.init.DwurdySharksModNumberProviders;
 import net.mcreator.sharks.init.DwurdySharksModPotions;
 import net.mcreator.sharks.init.DwurdySharksModSounds;
 import net.mcreator.sharks.init.DwurdySharksModTabs;
 import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.item.SharkBucketItem;
+import net.mcreator.sharks.procedures.ConfigAttributeProcedure;
+import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tuple;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -26,6 +30,7 @@ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent.Post;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -45,6 +50,13 @@ public class DwurdySharksMod {
                DwurdySharksConfig.CONFIG_VERSION.get(), DwurdySharksConfig.CURRENT_CONFIG_VERSION);
          }
       });
+      modEventBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) -> {
+         // Fires for a command and for a hand-edited file, the latter on the thread that watches the file.
+         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+         if (event.getConfig().getSpec() == DwurdySharksConfig.SPEC && server != null) {
+            server.execute(() -> ConfigAttributeProcedure.applyToLoaded(server));
+         }
+      });
       DwurdySharksModSounds.REGISTRY.register(modEventBus);
       DwurdySharksModBlocks.REGISTRY.register(modEventBus);
       DwurdySharksModBlockEntities.REGISTRY.register(modEventBus);
@@ -54,6 +66,7 @@ public class DwurdySharksMod {
       DwurdySharksModPotions.REGISTRY.register(modEventBus);
       DwurdySharksModMobEffects.REGISTRY.register(modEventBus);
       DwurdySharksModGameRules.REGISTRY.register(modEventBus);
+      DwurdySharksModNumberProviders.REGISTRY.register(modEventBus);
       modEventBus.addListener(this::registerDispenserBehaviors);
    }
 

@@ -38,7 +38,13 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 53 required tests passed` with no `(optional) ... failed` warnings.
+`All 66 required tests passed` with no `(optional) ... failed` warnings.
+
+CI runs the suite on every pull request and before every release, with
+`JAVA_TOOL_OPTIONS="-Dsharks.stress.seconds=15 -Dsharks.tickBudgetScale=3"`:
+15-second stress profiles and tick budgets scaled 3x for 2-vCPU shared runners.
+That is a regression smoke, not release-budget evidence; the knobs table below
+lists every property.
 
 Required tests:
 
@@ -52,6 +58,7 @@ Required tests:
 | `cap_exemptions` | tamed, named, and persistence-required sharks bypass the cap; a 9th wild shark is rejected |
 | `cap_abuse` | 2,000-attempt spawn storm plateaus at 8, post-storm P95 < 50 ms, no workQueue growth |
 | `cap_disabled` | `dwurdysharks:large_shark_local_cap=0` disables enforcement, 150/150 spawn, heap is reclaimed after despawn+GC |
+| `customization` | every setting can be set and reset by `/dwurdysharks config`, defaults match older versions, each 1.6.0 switch works, loot tables give what was fixed in code before |
 | `despawn` | wild shark despawns past 128 blocks; tamed shark persists |
 
 Optional (timed) stress profiles — each runs at least

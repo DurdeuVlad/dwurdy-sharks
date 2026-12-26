@@ -34,7 +34,8 @@ public final class SharkSpawnCapProcedure {
          return;
       }
       boolean manual = spawnType == EntitySpawnReason.SPAWN_ITEM_USE || spawnType == EntitySpawnReason.COMMAND || spawnType == EntitySpawnReason.DISPENSER;
-      if (!manual && DwurdySharksConfig.isModEntity(type) && (!DwurdySharksConfig.SPAWNING_ENABLED.get() || !DwurdySharksConfig.speciesEnabled(type))) {
+      if (!manual && DwurdySharksConfig.isModEntity(type) && (!DwurdySharksConfig.SPAWNING_ENABLED.get() || !DwurdySharksConfig.speciesEnabled(type)
+         || DwurdySharksConfig.isDimensionBlocked(event.getLevel().getLevel().dimension().identifier()))) {
          event.setSpawnCancelled(true);
          return;
       }
