@@ -1,6 +1,7 @@
 package net.mcreator.sharks.entity;
 
 import net.mcreator.sharks.entity.ai.BiteGoal;
+import net.mcreator.sharks.entity.ai.FleeGoal;
 import net.mcreator.sharks.entity.behavior.Nearby;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.minecraft.core.BlockPos;
@@ -18,7 +19,6 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowMobGoal;
@@ -164,13 +164,13 @@ public class LandSharkEntity extends TameableShark {
             return super.canContinueToUse() && LandSharkEntity.this.isFreeToMove();
          }
       });
-      this.goalSelector.addGoal(14, new FleeGoal<>(Dolphin.class));
-      this.goalSelector.addGoal(15, new FleeGoal<>(ShrakEntity.class));
-      this.goalSelector.addGoal(16, new FleeGoal<>(TigerSharkEntity.class));
-      this.goalSelector.addGoal(17, new FleeGoal<>(MakoSharkEntity.class));
-      this.goalSelector.addGoal(18, new FleeGoal<>(RemoraEntity.class));
-      this.goalSelector.addGoal(19, new FleeGoal<>(Drowned.class));
-      this.goalSelector.addGoal(20, new FleeGoal<>(AxodileEntity.class));
+      this.goalSelector.addGoal(14, new FleeWhenFreeGoal<>(Dolphin.class));
+      this.goalSelector.addGoal(15, new FleeWhenFreeGoal<>(ShrakEntity.class));
+      this.goalSelector.addGoal(16, new FleeWhenFreeGoal<>(TigerSharkEntity.class));
+      this.goalSelector.addGoal(17, new FleeWhenFreeGoal<>(MakoSharkEntity.class));
+      this.goalSelector.addGoal(18, new FleeWhenFreeGoal<>(RemoraEntity.class));
+      this.goalSelector.addGoal(19, new FleeWhenFreeGoal<>(Drowned.class));
+      this.goalSelector.addGoal(20, new FleeWhenFreeGoal<>(AxodileEntity.class));
    }
 
    private boolean isFreeToMove() {
@@ -272,8 +272,8 @@ public class LandSharkEntity extends TameableShark {
       return this.isShiftKeyDown() || this.isVehicle() && state.isMoving() ? SIT : Animations.IDLE;
    }
 
-   private final class FleeGoal<T extends LivingEntity> extends AvoidEntityGoal<T> {
-      private FleeGoal(Class<T> enemy) {
+   private final class FleeWhenFreeGoal<T extends LivingEntity> extends FleeGoal<T> {
+      private FleeWhenFreeGoal(Class<T> enemy) {
          super(LandSharkEntity.this, enemy, 32.0F, 1.0, 1.2);
       }
 

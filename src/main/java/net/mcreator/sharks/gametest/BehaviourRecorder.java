@@ -459,14 +459,15 @@ final class BehaviourRecorder {
          report.add("air " + zombie.getAirSupply());
       });
       this.happens("sealing ends other effects", report -> {
+         // 195 ticks: none of these effects is due in the next tick. Whether it came before the sealing would be luck.
          LivingEntity cow = this.place(EntityType.COW, this.land);
          for (String effect : List.of("bleeding", "prey", "frenzy")) {
-            cow.addEffect(effect(effect, 200, 0));
+            cow.addEffect(effect(effect, 195, 0));
          }
-         cow.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
-         cow.addEffect(new MobEffectInstance(MobEffects.WITHER, 200));
-         cow.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200));
-         cow.addEffect(effect("sealing", 200, 0));
+         cow.addEffect(new MobEffectInstance(MobEffects.POISON, 195));
+         cow.addEffect(new MobEffectInstance(MobEffects.WITHER, 195));
+         cow.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 195));
+         cow.addEffect(effect("sealing", 195, 0));
          this.passEffectTime(cow, 1);
          report.add("left " + effectNames(cow));
       });

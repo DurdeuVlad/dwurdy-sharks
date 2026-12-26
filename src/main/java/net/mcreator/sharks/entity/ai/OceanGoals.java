@@ -2,7 +2,6 @@ package net.mcreator.sharks.entity.ai;
 
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 
@@ -14,7 +13,7 @@ public final class OceanGoals {
    @SafeVarargs
    public static void flee(PathfinderMob mob, int firstPriority, float distance, double speed, double sprintSpeed, Class<? extends LivingEntity>... enemies) {
       for (int i = 0; i < enemies.length; i++) {
-         mob.goalSelector.addGoal(firstPriority + i, new AvoidEntityGoal<>(mob, enemies[i], distance, speed, sprintSpeed));
+         mob.goalSelector.addGoal(firstPriority + i, new FleeGoal<>(mob, enemies[i], distance, speed, sprintSpeed));
       }
    }
 
