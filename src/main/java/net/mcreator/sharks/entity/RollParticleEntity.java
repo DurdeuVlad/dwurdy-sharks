@@ -1,5 +1,6 @@
 package net.mcreator.sharks.entity;
 
+import net.mcreator.sharks.entity.behavior.Despawn;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -88,6 +89,7 @@ public class RollParticleEntity extends PathfinderMob implements OceanAnimal {
 
    @Override
    public void tick() {
+      Despawn.tick(this);
       this.visuals.tick();
       super.tick();
    }

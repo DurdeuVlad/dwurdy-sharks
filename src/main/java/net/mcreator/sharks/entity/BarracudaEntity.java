@@ -1,5 +1,12 @@
 package net.mcreator.sharks.entity;
 
+import net.minecraft.world.item.ArmorMaterials;
+import net.minecraft.world.item.ArmorMaterial;
+import net.minecraft.world.item.ArmorItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.core.Holder;
+import net.mcreator.sharks.entity.behavior.Aggro;
+import java.util.Set;
 import net.mcreator.sharks.entity.ai.BiteGoal;
 import net.mcreator.sharks.entity.ai.HuntPlayersGoal;
 import net.mcreator.sharks.entity.ai.HuntPreyGoal;
@@ -25,6 +32,10 @@ import software.bernie.geckolib.animation.RawAnimation;
 /** The barracuda. It bursts forward when prey, or a player it hunts, is near. */
 public class BarracudaEntity extends SwimmingAnimal {
    private static final int BURST_INTERVAL_TICKS = 10;
+   private static final int SHINY_INTERVAL_TICKS = 10;
+   private static final double SHINY_RANGE = 8.0;
+   private static final Set<Holder<ArmorMaterial>> SHINY = Set.of(
+      ArmorMaterials.CHAIN, ArmorMaterials.IRON, ArmorMaterials.GOLD, ArmorMaterials.DIAMOND, ArmorMaterials.NETHERITE);
    private static final double FAR_SIDE = 16.0;
    private static final double MID_SIDE = 12.0;
    private static final double CLOSE_SIDE = 6.0;
@@ -68,6 +79,7 @@ public class BarracudaEntity extends SwimmingAnimal {
       this.moveOnLand();
       EatDroppedFood.tickPicky(this, food -> !food.is(DwurdySharksModItems.RAW_BARRACUDA.get()) && !food.is(DwurdySharksModItems.COOKED_BARRACUDA.get()));
       this.burstForward();
+      this.spotShinyArmor();
       BoatRamming.tick(this);
    }
 
@@ -107,6 +119,26 @@ public class BarracudaEntity extends SwimmingAnimal {
             return true;
          }
          if (victim != null && other instanceof Player) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   /** Metal glitters under water. */
+   private void spotShinyArmor() {
+      if (Nearby.isTurnOf(this, SHINY_INTERVAL_TICKS)) {
+         this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(SHINY_RANGE), BarracudaEntity::glitters)
+            .forEach(victim -> Aggro.considerTarget(this, victim));
+      }
+   }
+
+   private static boolean glitters(LivingEntity wearer) {
+      if (!wearer.isInWaterOrBubble() || wearer instanceof Player player && (player.getAbilities().instabuild || player.isSpectator())) {
+         return false;
+      }
+      for (ItemStack piece : wearer.getArmorSlots()) {
+         if (piece.getItem() instanceof ArmorItem armor && SHINY.contains(armor.getMaterial())) {
             return true;
          }
       }

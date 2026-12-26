@@ -49,6 +49,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -155,6 +156,11 @@ final class BehaviourRecorder {
          this.blocks();
          this.effects();
          this.brewing();
+         this.wounds();
+         this.parasites();
+         this.armor();
+         this.shots();
+         this.usedBlocks();
          for (EntityType<?> type : own(BuiltInRegistries.ENTITY_TYPE)) {
             this.entityType(type);
             if (this.isAnimal(type)) {
@@ -395,6 +401,278 @@ final class BehaviourRecorder {
          entity.tickCount++;
          call(entity, "tickEffects");
       }
+   }
+
+   /** What hands, weapons and other effects do to someone who bleeds. */
+   private void wounds() {
+      this.section("wounds");
+      for (boolean onOther : new boolean[]{false, true}) {
+         for (InteractionHand hand : InteractionHand.values()) {
+            for (boolean bleeding : new boolean[]{true, false}) {
+               this.happens("sucker in " + hand + " for " + (onOther ? "a golem" : "the player") + (bleeding ? " bleeding" : ""), report -> {
+                  ServerPlayer player = this.survivalPlayer();
+                  LivingEntity patient = onOther ? this.place(EntityType.IRON_GOLEM, this.land.add(1.0, 0, 0)) : player;
+                  if (bleeding) {
+                     patient.addEffect(effect("bleeding", 200, 0));
+                  }
+                  player.setItemInHand(hand, new ItemStack(BuiltInRegistries.ITEM.get(own("sucker")), 3));
+                  report.add("result " + this.useHand(player, hand, onOther ? patient : null));
+                  report.add("patient" + effects(patient));
+                  this.describe(player, report);
+               });
+            }
+         }
+      }
+      for (String weapon : List.of("spetum", "shark_tooth_club", "shark_tooth")) {
+         for (String before : List.of("nothing", "bleeding", "sealing")) {
+            this.happens(weapon + " on a golem with " + before, report -> {
+               Mob golem = this.place(EntityType.IRON_GOLEM, this.land.add(1.0, 0, 0));
+               if (!before.equals("nothing")) {
+                  golem.addEffect(effect(before, 200, 0));
+               }
+               ServerPlayer player = this.survivalPlayer();
+               player.setItemInHand(InteractionHand.MAIN_HAND, own(BuiltInRegistries.ITEM).stream().filter(i -> id(i).endsWith(":" + weapon)).findFirst().orElseThrow().getDefaultInstance());
+               call(player, "detectEquipmentUpdates");
+               resetAttackStrength(player);
+               player.attack(golem);
+               report.add("lost " + number(golem.getMaxHealth() - golem.getHealth()) + effects(golem));
+               this.describe(player, report);
+            });
+         }
+      }
+      this.happens("a player with jaws hits a golem", report -> {
+         ServerPlayer player = this.survivalPlayer();
+         player.addEffect(effect("jaws", 200, 0));
+         Mob golem = this.place(EntityType.IRON_GOLEM, this.land.add(1.0, 0, 0));
+         resetAttackStrength(player);
+         player.attack(golem);
+         report.add("golem" + effects(golem));
+      });
+      this.happens("jaws under water", report -> {
+         LivingEntity zombie = this.place(EntityType.ZOMBIE, this.water);
+         // Being under water is remembered from the update before.
+         call(zombie, "updateFluidOnEyes");
+         call(zombie, "updateFluidOnEyes");
+         zombie.setAirSupply(100);
+         zombie.addEffect(effect("jaws", 200, 0));
+         this.passEffectTime(zombie, 1);
+         report.add("air " + zombie.getAirSupply());
+      });
+      this.happens("sealing ends other effects", report -> {
+         LivingEntity cow = this.place(EntityType.COW, this.land);
+         for (String effect : List.of("bleeding", "prey", "frenzy")) {
+            cow.addEffect(effect(effect, 200, 0));
+         }
+         cow.addEffect(new MobEffectInstance(MobEffects.POISON, 200));
+         cow.addEffect(new MobEffectInstance(MobEffects.WITHER, 200));
+         cow.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, 200));
+         cow.addEffect(effect("sealing", 200, 0));
+         this.passEffectTime(cow, 1);
+         report.add("left " + effectNames(cow));
+      });
+      // Minecraft keeps effects in no fixed order, so what the leaving shark adds may or may not outlast the same tick.
+      this.happens("sealing takes a parasite off", report -> {
+         LivingEntity cow = this.place(EntityType.COW, this.land);
+         cow.addEffect(effect("parasite", 195, 0));
+         cow.addEffect(effect("sealing", 195, 0));
+         this.passEffectTime(cow, 2);
+         report.add("parasite left " + effectNames(cow).contains("dwurdysharks:parasite"));
+      });
+      for (EntityType<?> hunter : own(BuiltInRegistries.ENTITY_TYPE).stream().filter(this::isAnimal).toList()) {
+         this.happens(id(hunter) + " near a player who smells of prey", report -> {
+            Mob mob = this.place(castMob(hunter), this.water);
+            mob.setNoAi(true);
+            for (double distance : new double[]{6.0, 2.0}) {
+               ServerPlayer player = this.survivalPlayer();
+               player.moveTo(this.water.add(0, 0, distance));
+               player.addEffect(effect("prey", 60, 0));
+               this.passEffectTime(player, 2);
+               report.add(distance + " " + (mob.getTarget() == null ? "calm" : "hunting"));
+            }
+         });
+      }
+   }
+
+   private void parasites() {
+      this.section("parasites");
+      for (InteractionHand hand : InteractionHand.values()) {
+         for (String before : List.of("nothing", "parasite", "sealing")) {
+            this.happens("a live cookiecutter shark in " + hand + " hits a golem with " + before, report -> {
+               Mob golem = this.place(EntityType.IRON_GOLEM, this.land.add(1.0, 0, 0));
+               if (!before.equals("nothing")) {
+                  golem.addEffect(effect(before, 200, 0));
+               }
+               ServerPlayer player = this.survivalPlayer();
+               player.setItemInHand(hand, new ItemStack(BuiltInRegistries.ITEM.get(own("cookiecutter_shark_live"))));
+               resetAttackStrength(player);
+               player.attack(golem);
+               report.add("golem" + effects(golem));
+               this.describe(player, report);
+            });
+         }
+         for (Item other : List.of(Items.AIR, Items.STICK, BuiltInRegistries.ITEM.get(own("cookiecutter_shark_live")))) {
+            this.happens("the free hand " + hand + " takes a parasite off a golem, " + id(other) + " in the other hand", report -> {
+               Mob golem = this.place(EntityType.IRON_GOLEM, this.land.add(1.0, 0, 0));
+               golem.addEffect(effect("parasite", 200, 0));
+               ServerPlayer player = this.survivalPlayer();
+               player.setItemInHand(hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND, new ItemStack(other));
+               this.sounds.clear();
+               report.add("result " + this.useHand(player, InteractionHand.MAIN_HAND, golem));
+               report.add("golem" + effects(golem));
+               this.describe(player, report);
+            });
+         }
+      }
+      for (List<String> effects : List.of(List.of("parasite"), List.of("parasite", "bleeding"), List.of("sealing"), List.of("fertilized"))) {
+         this.happens("a cow dies with " + effects, report -> {
+            LivingEntity cow = this.place(EntityType.COW, this.land);
+            effects.forEach(effect -> cow.addEffect(effect(effect, 200, 0)));
+            this.sounds.clear();
+            cow.hurt(this.level.damageSources().generic(), 1000.0F);
+            report.add("cow" + effects(cow));
+         });
+      }
+      for (EntityType<? extends LivingEntity> victim : List.<EntityType<? extends LivingEntity>>of(EntityType.COW, EntityType.PLAYER)) {
+         this.happens("a parasite lets go of " + id(victim), report -> {
+            LivingEntity cow = victim == EntityType.PLAYER ? this.survivalPlayer() : this.place(victim, this.land);
+            cow.addEffect(effect("parasite", 3, 0));
+            this.passEffectTime(cow, 3);
+            report.add("left " + effectNames(cow));
+         });
+      }
+   }
+
+   /** Armour that does more than protect. */
+   private void armor() {
+      this.section("armor");
+      Map<String, List<Item>> suits = new TreeMap<>(Map.of(
+         "chainmail", List.of(Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS),
+         "half chainmail", List.of(Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE),
+         "jagged", List.of("jagged_helmet", "jagged_chestplate", "jagged_leggings", "jagged_boots").stream().map(name -> BuiltInRegistries.ITEM.get(own(name))).toList(),
+         "half jagged", List.of(BuiltInRegistries.ITEM.get(own("jagged_helmet"))),
+         "leather", List.of(Items.LEATHER_CHESTPLATE), "iron", List.of(Items.IRON_BOOTS), "gold", List.of(Items.GOLDEN_HELMET),
+         "diamond", List.of(Items.DIAMOND_LEGGINGS), "netherite", List.of(Items.NETHERITE_CHESTPLATE), "turtle", List.of(Items.TURTLE_HELMET)));
+      suits.forEach((name, suit) -> {
+         this.happens("a bleeding zombie in " + name, report -> {
+            Mob zombie = this.wearing(suit, this.land);
+            zombie.addEffect(effect("bleeding", 100, 0));
+            this.level.tickNonPassenger(zombie);
+            this.level.tickNonPassenger(zombie);
+            report.add("left " + effectNames(zombie));
+         });
+         this.happens("a zombie hits a zombie in " + name, report -> {
+            Mob zombie = this.wearing(suit, this.land);
+            Mob attacker = this.place(EntityType.ZOMBIE, this.land.add(1.0, 0, 0));
+            zombie.hurt(this.level.damageSources().mobAttack(attacker), 1.0F);
+            report.add("attacker " + effectNames(attacker) + " victim " + effectNames(zombie));
+         });
+         this.happens("a barracuda next to a wet zombie in " + name, report -> {
+            Mob zombie = this.wearing(suit, this.water.add(1.0, 0, 0));
+            Mob barracuda = this.place(castMob(BuiltInRegistries.ENTITY_TYPE.get(own("barracuda"))), this.water);
+            for (int i = 0; i < 11; i++) {
+               zombie.moveTo(this.water.add(1.0, 0, 0));
+               barracuda.setNoAi(true);
+               this.level.tickNonPassenger(zombie);
+               this.level.tickNonPassenger(barracuda);
+            }
+            report.add(barracuda.getTarget() == null ? "calm" : "hunting");
+         });
+      });
+   }
+
+   private Mob wearing(List<Item> suit, Vec3 place) {
+      Mob zombie = this.place(EntityType.ZOMBIE, place);
+      zombie.setNoAi(true);
+      for (Item piece : suit) {
+         zombie.setItemSlot(((ArmorItem)piece).getEquipmentSlot(), new ItemStack(piece));
+      }
+      return zombie;
+   }
+
+   /** Hits of the two homing projectiles. */
+   private void shots() {
+      this.section("shots");
+      for (String shot : List.of("seeking_arrow", "seeker_shark_projectile")) {
+         for (String victim : List.of("a golem", "a player", "a player with a raised shield", "stone")) {
+            this.happens(shot + " hits " + victim, report -> {
+               AbstractArrow arrow = (AbstractArrow)BuiltInRegistries.ENTITY_TYPE.get(own(shot)).create(this.level);
+               Mob shooter = this.place(EntityType.ZOMBIE, this.land.add(-2.0, 0, 0));
+               arrow.setOwner(shooter);
+               arrow.setPos(this.land.add(0, 1.0, 0));
+               arrow.setDeltaMovement(1.0, 0, 0);
+               this.level.addFreshEntity(arrow);
+               if (victim.equals("stone")) {
+                  call(arrow, "onHitBlock", BlockHitResult.class, new BlockHitResult(this.land, Direction.UP, BlockPos.containing(this.land).below(), false));
+               } else {
+                  LivingEntity target = victim.equals("a golem") ? this.place(EntityType.IRON_GOLEM, this.land.add(1.0, 0, 0)) : this.survivalPlayer();
+                  if (victim.endsWith("shield")) {
+                     target.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.SHIELD));
+                     target.startUsingItem(InteractionHand.OFF_HAND);
+                     set(target, "useItemRemaining", 71_000);
+                     target.setYRot(90.0F);
+                     target.setYHeadRot(90.0F);
+                  }
+                  call(arrow, "onHitEntity", net.minecraft.world.phys.EntityHitResult.class, new net.minecraft.world.phys.EntityHitResult(target));
+                  report.add("lost " + number(target.getMaxHealth() - target.getHealth()) + effects(target) + " shield " + target.getOffhandItem().getDamageValue()
+                     + " arrows " + target.getArrowCount());
+               }
+               report.add("shot " + (arrow.isRemoved() ? "gone" : "there"));
+            });
+         }
+         this.happens(shot + " turns to a victim", report -> {
+            AbstractArrow arrow = (AbstractArrow)BuiltInRegistries.ENTITY_TYPE.get(own(shot)).create(this.level);
+            arrow.setOwner(this.place(EntityType.ZOMBIE, this.land.add(-2.0, 0, 0)));
+            this.place(EntityType.IRON_GOLEM, this.land.add(4.0, 0, 3.0));
+            arrow.setPos(this.land.add(0, 1.0, 0));
+            arrow.setDeltaMovement(0.5, 0, 0);
+            this.level.addFreshEntity(arrow);
+            arrow.tick();
+            report.add("flies " + vector(arrow.getDeltaMovement()) + " silent " + arrow.isSilent());
+         });
+      }
+   }
+
+   /** Every way to set off a block. */
+   private void usedBlocks() {
+      this.section("used blocks");
+      BlockPos pos = BlockPos.containing(this.land);
+      for (Block block : own(BuiltInRegistries.BLOCK)) {
+         Map<String, Consumer<List<String>>> ways = new TreeMap<>();
+         ways.put("right click", report -> report.add("result " + this.level.getBlockState(pos).useWithoutItem(this.level, this.survivalPlayer(),
+            new BlockHitResult(this.land, Direction.UP, pos, false))));
+         ways.put("step of a cow", report -> block.stepOn(this.level, pos, this.level.getBlockState(pos), this.place(EntityType.COW, this.land.add(3.0, 0, 0))));
+         ways.put("touch of a cow", report -> this.level.getBlockState(pos).entityInside(this.level, pos, this.place(EntityType.COW, this.land.add(3.0, 0, 0))));
+         ways.put("touch of an item", report -> this.level.getBlockState(pos).entityInside(this.level, pos, new ItemEntity(this.level, 0, 0, 0, new ItemStack(Items.COD))));
+         ways.put("arrow", report -> this.level.getBlockState(pos).onProjectileHit(this.level, this.level.getBlockState(pos),
+            new BlockHitResult(this.land, Direction.UP, pos, false), EntityType.ARROW.create(this.level)));
+         ways.put("redstone", report -> this.level.setBlockAndUpdate(pos.east(), Blocks.REDSTONE_BLOCK.defaultBlockState()));
+         ways.put("scheduled tick", report -> this.level.getBlockState(pos).tick(this.level, pos, this.level.random));
+         ways.put("missing ground", report -> {
+            this.level.setBlockAndUpdate(pos.below(), Blocks.AIR.defaultBlockState());
+            this.level.getBlockState(pos).tick(this.level, pos, this.level.random);
+         });
+         ways.put("mining", report -> report.add("drops " + Block.getDrops(this.level.getBlockState(pos), this.level, pos, this.level.getBlockEntity(pos),
+            this.survivalPlayer(), new ItemStack(Items.IRON_PICKAXE)).stream().map(BehaviourRecorder::stack).toList()));
+         ways.forEach((name, way) -> this.happens(id(block.asItem()) + " " + idOf(BuiltInRegistries.BLOCK, block).getPath() + ": " + name, report -> {
+            // An exploding mine takes the tank below with it, so everything around is put back.
+            Map<BlockPos, BlockState> before = new java.util.LinkedHashMap<>();
+            BlockPos.betweenClosed(pos.offset(-6, -8, -6), pos.offset(6, 6, 6)).forEach(p -> before.put(p.immutable(), this.level.getBlockState(p)));
+            this.level.setBlock(pos, block.defaultBlockState(), 2);
+            this.sounds.clear();
+            way.accept(report);
+            report.add("block " + clean(this.level.getBlockState(pos).toString()) + " fuse " + this.level.getBlockTicks().hasScheduledTick(pos, this.level.getBlockState(pos).getBlock()));
+            this.level.getBlockTicks().clearArea(new net.minecraft.world.level.levelgen.structure.BoundingBox(pos));
+            before.forEach((p, state) -> this.level.setBlock(p, state, 2));
+         }));
+      }
+   }
+
+   private Object useHand(ServerPlayer player, InteractionHand hand, @Nullable LivingEntity target) {
+      return target == null ? player.gameMode.useItem(player, this.level, player.getItemInHand(hand), hand) : player.interactOn(target, hand);
+   }
+
+   private static MobEffectInstance effect(String name, int ticks, int amplifier) {
+      return new MobEffectInstance(BuiltInRegistries.MOB_EFFECT.wrapAsHolder(BuiltInRegistries.MOB_EFFECT.get(own(name))), ticks, amplifier);
    }
 
    private void brewing() {
@@ -907,7 +1185,8 @@ final class BehaviourRecorder {
          ResourceLocation sound = event.getSound().value().getLocation();
          this.sounds.add(sound + " " + event.getSource() + " " + number(event.getNewVolume())
             // Animals call at a random pitch from the moment they exist, before the recorder can fix their dice, and so do shots.
-            + (sound.getPath().contains("ambient") || sound.getPath().contains("cast_spell") ? "" : " " + number(event.getNewPitch())));
+            + (sound.getPath().contains("ambient") || sound.getPath().contains("cast_spell")
+               || sound.getPath().equals("entity.arrow.hit") ? "" : " " + number(event.getNewPitch())));
       }
    }
 

@@ -1,156 +1,53 @@
 package net.mcreator.sharks.entity;
 
-import javax.annotation.Nullable;
+import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksModItems;
-import net.mcreator.sharks.procedures.HomingProjectileImpactProcedure;
-import net.mcreator.sharks.procedures.HomingProjectileProcedure;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.projectile.AbstractArrow;
 import net.minecraft.world.entity.raid.Raider;
-import net.minecraft.world.entity.projectile.ItemSupplier;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.Vec3;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.api.distmarker.OnlyIn;
 
-@OnlyIn(
-   value = Dist.CLIENT,
-   _interface = ItemSupplier.class
-)
-public class SeekerSharkProjectileEntity extends AbstractArrow implements ItemSupplier {
-   public static final ItemStack PROJECTILE_ITEM = new ItemStack((ItemLike)DwurdySharksModItems.MAELSTROM.get());
-   private int knockback = 0;
+/** The magic shark a thalassoger sends out. */
+public class SeekerSharkProjectileEntity extends HomingProjectile {
+   private static final float SPREAD = 12.0F;
 
-   public SeekerSharkProjectileEntity(EntityType<? extends SeekerSharkProjectileEntity> type, Level world) {
-      super(type, world);
+   public SeekerSharkProjectileEntity(EntityType<SeekerSharkProjectileEntity> type, Level level) {
+      super(type, level, 1);
    }
 
-   public SeekerSharkProjectileEntity(
-      EntityType<? extends SeekerSharkProjectileEntity> type, double x, double y, double z, Level world, @Nullable ItemStack firedFromWeapon
-   ) {
-      super(type, x, y, z, world, PROJECTILE_ITEM, firedFromWeapon);
+   public static SeekerSharkProjectileEntity shoot(LivingEntity shooter, LivingEntity target) {
+      SeekerSharkProjectileEntity shark = aim(new SeekerSharkProjectileEntity(DwurdySharksModEntities.SEEKER_SHARK_PROJECTILE.get(), shooter.level()), shooter, 0.0);
+      double dx = target.getX() - shooter.getX();
+      double dy = target.getEyeY() - 1.1 - shark.getY();
+      double dz = target.getZ() - shooter.getZ();
+      // Aims higher the further away the target is, to make up for the fall.
+      shark.shoot(dx, dy + Math.hypot(dx, dz) * 0.2F, dz, 1.0F, SPREAD);
+      shooter.level().addFreshEntity(shark);
+      float pitch = 1.0F / (shooter.level().getRandom().nextFloat() * 0.5F + 1.0F);
+      shooter.level().playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.EVOKER_CAST_SPELL, SoundSource.PLAYERS, 1.0F, pitch);
+      return shark;
    }
 
-   public SeekerSharkProjectileEntity(
-      EntityType<? extends SeekerSharkProjectileEntity> type, LivingEntity entity, Level world, @Nullable ItemStack firedFromWeapon
-   ) {
-      super(type, entity, world, PROJECTILE_ITEM, firedFromWeapon);
+   @Override
+   protected boolean mayHunt(LivingEntity candidate) {
+      return !(candidate instanceof Raider);
    }
 
-   @OnlyIn(Dist.CLIENT)
-   public ItemStack getItem() {
-      return PROJECTILE_ITEM;
-   }
-
-   protected ItemStack getDefaultPickupItem() {
-      return new ItemStack((ItemLike)DwurdySharksModItems.MAELSTROM.get());
-   }
-
-   protected void doPostHurtEffects(LivingEntity entity) {
-      super.doPostHurtEffects(entity);
-      entity.setArrowCount(entity.getArrowCount() - 1);
-   }
-
-   public void setKnockback(int knockback) {
-      this.knockback = knockback;
-   }
-
-   protected void doKnockback(LivingEntity livingEntity, DamageSource damageSource) {
-      if (this.knockback > 0.0) {
-         double d1 = Math.max(0.0, 1.0 - livingEntity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-         Vec3 vec3 = this.getDeltaMovement().multiply(1.0, 0.0, 1.0).normalize().scale(this.knockback * 0.6 * d1);
-         if (vec3.lengthSqr() > 0.0) {
-            livingEntity.push(vec3.x, 0.1, vec3.z);
-         }
+   /** Its bite is magic, credited to the thalassoger, and stopped by a raised shield. */
+   @Override
+   protected void onVictimHit(Entity victim) {
+      if (victim instanceof LivingEntity living && !living.isBlocking()) {
+         living.hurt(living.damageSources().indirectMagic(this, this.getOwner()), DwurdySharksConfig.SEEKER_SHARK_DAMAGE.get().floatValue());
       }
    }
 
-   public void onHitEntity(EntityHitResult entityHitResult) {
-      super.onHitEntity(entityHitResult);
-      HomingProjectileImpactProcedure.hitEntityWithMagic(this, entityHitResult.getEntity());
-   }
-
-   public void onHitBlock(BlockHitResult blockHitResult) {
-      super.onHitBlock(blockHitResult);
-      HomingProjectileImpactProcedure.hitBlock(this);
-   }
-
-   public void tick() {
-      super.tick();
-      HomingProjectileProcedure.execute(this, candidate -> !(candidate instanceof Raider));
-      if (this.inGround) {
-         this.discard();
-      }
-   }
-
-   public static SeekerSharkProjectileEntity shoot(Level world, LivingEntity entity, RandomSource source) {
-      return shoot(world, entity, source, 0.5F, 0.0, 1);
-   }
-
-   public static SeekerSharkProjectileEntity shoot(Level world, LivingEntity entity, RandomSource source, float pullingPower) {
-      return shoot(world, entity, source, pullingPower * 0.5F, 0.0, 1);
-   }
-
-   public static SeekerSharkProjectileEntity shoot(Level world, LivingEntity entity, RandomSource random, float power, double damage, int knockback) {
-      SeekerSharkProjectileEntity entityarrow = new SeekerSharkProjectileEntity(
-         (EntityType<? extends SeekerSharkProjectileEntity>)DwurdySharksModEntities.SEEKER_SHARK_PROJECTILE.get(), entity, world, null
-      );
-      entityarrow.shoot(entity.getViewVector(1.0F).x, entity.getViewVector(1.0F).y, entity.getViewVector(1.0F).z, power * 2.0F, 0.0F);
-      entityarrow.setSilent(true);
-      entityarrow.setCritArrow(false);
-      entityarrow.setBaseDamage(damage);
-      entityarrow.setKnockback(knockback);
-      world.addFreshEntity(entityarrow);
-      world.playSound(
-         null,
-         entity.getX(),
-         entity.getY(),
-         entity.getZ(),
-         (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.evoker.cast_spell")),
-         SoundSource.PLAYERS,
-         1.0F,
-         1.0F / (random.nextFloat() * 0.5F + 1.0F) + power / 2.0F
-      );
-      return entityarrow;
-   }
-
-   public static SeekerSharkProjectileEntity shoot(LivingEntity entity, LivingEntity target) {
-      SeekerSharkProjectileEntity entityarrow = new SeekerSharkProjectileEntity(
-         (EntityType<? extends SeekerSharkProjectileEntity>)DwurdySharksModEntities.SEEKER_SHARK_PROJECTILE.get(), entity, entity.level(), null
-      );
-      double dx = target.getX() - entity.getX();
-      double dy = target.getY() + target.getEyeHeight() - 1.1;
-      double dz = target.getZ() - entity.getZ();
-      entityarrow.shoot(dx, dy - entityarrow.getY() + Math.hypot(dx, dz) * 0.2F, dz, 1.0F, 12.0F);
-      entityarrow.setSilent(true);
-      entityarrow.setBaseDamage(0.0);
-      entityarrow.setKnockback(1);
-      entityarrow.setCritArrow(false);
-      entity.level().addFreshEntity(entityarrow);
-      entity.level()
-         .playSound(
-            null,
-            entity.getX(),
-            entity.getY(),
-            entity.getZ(),
-            (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.evoker.cast_spell")),
-            SoundSource.PLAYERS,
-            1.0F,
-            1.0F / (RandomSource.create().nextFloat() * 0.5F + 1.0F)
-         );
-      return entityarrow;
+   @Override
+   protected Item looks() {
+      return DwurdySharksModItems.MAELSTROM.get();
    }
 }

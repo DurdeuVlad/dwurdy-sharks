@@ -1,5 +1,6 @@
 package net.mcreator.sharks.entity;
 
+import net.mcreator.sharks.entity.behavior.Despawn;
 import javax.annotation.Nullable;
 import net.mcreator.sharks.entity.ai.SwimControl;
 import net.mcreator.sharks.entity.behavior.BoatRamming;
@@ -117,6 +118,7 @@ public abstract class SwimmingAnimal extends PathfinderMob implements OceanAnima
 
    @Override
    public void tick() {
+      Despawn.tick(this);
       this.visuals.tick();
       super.tick();
    }

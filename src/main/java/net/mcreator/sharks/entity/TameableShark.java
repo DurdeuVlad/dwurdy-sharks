@@ -1,5 +1,6 @@
 package net.mcreator.sharks.entity;
 
+import net.mcreator.sharks.entity.behavior.Despawn;
 import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -71,6 +72,7 @@ public abstract class TameableShark extends TamableAnimal implements OceanAnimal
 
    @Override
    public void tick() {
+      Despawn.tick(this);
       this.visuals.tick();
       super.tick();
    }

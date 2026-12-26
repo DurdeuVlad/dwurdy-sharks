@@ -22,10 +22,10 @@ import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.mcreator.sharks.item.SharkBucketItem;
-import net.mcreator.sharks.procedures.BleedingOnEffectActiveTickProcedure;
-import net.mcreator.sharks.procedures.HomingProjectileProcedure;
-import net.mcreator.sharks.procedures.LandMineProcedure;
-import net.mcreator.sharks.procedures.LegacyFrenzyRepairProcedure;
+import net.mcreator.sharks.effect.Wounds;
+import net.mcreator.sharks.entity.HomingProjectile;
+import net.mcreator.sharks.block.LandMine;
+import net.mcreator.sharks.compat.LegacyFrenzyRepair;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -112,10 +112,10 @@ public class StabilityGameTests {
       MakoSharkEntity shark = helper.spawnWithNoFreeWill(DwurdySharksModEntities.MAKO_SHARK.get(), 3, 2, 3);
       double normal = shark.getAttributeBaseValue(NeoForgeMod.SWIM_SPEED);
       shark.getAttribute(NeoForgeMod.SWIM_SPEED).setBaseValue(845.0);
-      LegacyFrenzyRepairProcedure.repairMob(shark);
+      LegacyFrenzyRepair.repairMob(shark);
       helper.assertTrue(shark.getAttributeBaseValue(NeoForgeMod.SWIM_SPEED) == normal, "corrupted swim speed was not repaired");
       shark.getAttribute(NeoForgeMod.SWIM_SPEED).setBaseValue(2.0);
-      LegacyFrenzyRepairProcedure.repairMob(shark);
+      LegacyFrenzyRepair.repairMob(shark);
       helper.assertTrue(shark.getAttributeBaseValue(NeoForgeMod.SWIM_SPEED) == 2.0, "repair ran twice and undid another mod's change");
       helper.succeed();
    }
@@ -316,7 +316,7 @@ public class StabilityGameTests {
          .findFirst().orElse(ItemStack.EMPTY);
       helper.assertTrue(drop.is(DwurdySharksModItems.LAND_MINE.get()), "a mined land mine drops nothing");
       int queued = DwurdySharksMod.getPendingServerWork();
-      LandMineProcedure.trigger(helper.getLevel(), helper.absolutePos(pos));
+      LandMine.trigger(helper.getLevel(), helper.absolutePos(pos));
       helper.assertBlockPresent(DwurdySharksModBlocks.LAND_MINE_PRIMED.get(), pos);
       helper.assertTrue(DwurdySharksMod.getPendingServerWork() == queued, "the fuse still depends on unsaved queued work");
       helper.runAfterDelay(DwurdySharksConfig.LAND_MINE_FUSE_TICKS.get() + 3L, () -> {
@@ -368,15 +368,15 @@ public class StabilityGameTests {
       arrow.setPos(pet.position().add(0.0, 1.0, 0.5));
       Vec3 heading = new Vec3(0.0, 0.0, -0.5);
       arrow.setDeltaMovement(heading);
-      HomingProjectileProcedure.execute(arrow, candidate -> candidate == pet || candidate == owner);
+      HomingProjectile.steer(arrow, candidate -> candidate == pet || candidate == owner);
       helper.assertTrue(arrow.getDeltaMovement().equals(heading), "arrow turned towards its owner or their pet");
 
       Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 5, 2, 3);
       arrow.setPos(zombie.getBoundingBox().getCenter());
-      HomingProjectileProcedure.execute(arrow, candidate -> candidate == zombie);
+      HomingProjectile.steer(arrow, candidate -> candidate == zombie);
       helper.assertTrue(Double.isFinite(arrow.getDeltaMovement().lengthSqr()), "arrow motion became NaN inside its target");
       arrow.setPos(zombie.getBoundingBox().getCenter().add(0.0, 0.0, 4.0));
-      HomingProjectileProcedure.execute(arrow, candidate -> candidate == zombie);
+      HomingProjectile.steer(arrow, candidate -> candidate == zombie);
       helper.assertTrue(arrow.getDeltaMovement().z < -0.9, "arrow did not home in on a zombie");
       helper.succeed();
    }
@@ -398,14 +398,14 @@ public class StabilityGameTests {
       ServerPlayer player = DwurdySharksGameTests.placeSurvivalPlayer(helper, 3, 2, 3);
       player.setHealth(1.0F);
       player.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
-      var damage = BleedingOnEffectActiveTickProcedure.bleedingDamage(helper.getLevel());
+      var damage = Wounds.damage(helper.getLevel());
       helper.assertTrue("death.attack.bleeding".equals("death.attack." + damage.getMsgId()), "bleeding has no death message of its own");
       // Mock players start with spawn protection, so go through a mob as well.
       Zombie zombie = helper.spawnWithNoFreeWill(EntityType.ZOMBIE, 4, 2, 3);
       zombie.setHealth(1.0F);
       zombie.setItemInHand(InteractionHand.OFF_HAND, new ItemStack(Items.TOTEM_OF_UNDYING));
       zombie.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING, 200));
-      BleedingOnEffectActiveTickProcedure.execute(zombie);
+      Wounds.bleed(zombie);
       helper.assertTrue(zombie.isAlive() && zombie.hasEffect(MobEffects.ABSORPTION), "bleeding ignored a totem of undying");
       helper.succeed();
    }

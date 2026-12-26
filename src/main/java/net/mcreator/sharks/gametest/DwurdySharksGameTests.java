@@ -52,7 +52,7 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.mcreator.sharks.procedures.SharkDespawnProcedure;
+import net.mcreator.sharks.entity.behavior.Despawn;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.MobSpawnSettings;
@@ -752,13 +752,13 @@ public class DwurdySharksGameTests {
          nether.addFreshEntity(tamed);
          ServerPlayer player = survivalPlayerAt(nether, 200.5, 70.0, 0.5);
          tamed.tame(player);
-         helper.assertTrue(SharkDespawnProcedure.isDespawnEligible(wild), "fresh wild shark not despawn-eligible");
-         helper.assertTrue(!SharkDespawnProcedure.isDespawnEligible(tamed), "tamed shark passed despawn eligibility");
-         if (SharkDespawnProcedure.isDespawnEligible(wild)) {
-            SharkDespawnProcedure.checkHardDespawn(wild);
+         helper.assertTrue(Despawn.isDespawnEligible(wild), "fresh wild shark not despawn-eligible");
+         helper.assertTrue(!Despawn.isDespawnEligible(tamed), "tamed shark passed despawn eligibility");
+         if (Despawn.isDespawnEligible(wild)) {
+            Despawn.checkHardDespawn(wild);
          }
-         if (SharkDespawnProcedure.isDespawnEligible(tamed)) {
-            SharkDespawnProcedure.checkHardDespawn(tamed);
+         if (Despawn.isDespawnEligible(tamed)) {
+            Despawn.checkHardDespawn(tamed);
          }
          helper.assertTrue(wild.isRemoved(), "wild bull shark was not discarded at 200 blocks with hardDespawnDistanceBlocks=64");
          helper.assertTrue(!tamed.isRemoved() && tamed.isAlive(), "tamed nurse shark was discarded despite the exemption");
@@ -1259,16 +1259,16 @@ public class DwurdySharksGameTests {
          farShark.setInvulnerable(true);
          nether.addFreshEntity(farShark);
          ServerPlayer player = survivalPlayerAt(nether, 0.5, 70.0, 0.5);
-         SharkDespawnProcedure.checkHardDespawn(nearShark);
+         Despawn.checkHardDespawn(nearShark);
          helper.assertTrue(!nearShark.isRemoved(), "shark discarded while a player was within the despawn distance");
-         SharkDespawnProcedure.checkHardDespawn(farShark);
+         Despawn.checkHardDespawn(farShark);
          helper.assertTrue(farShark.isRemoved(), "shark not discarded at 200 blocks with hardDespawnDistanceBlocks=64");
          DwurdySharksConfig.HARD_DESPAWN_DISTANCE_BLOCKS.set(256);
          BullSharkEntity farShark2 = DwurdySharksModEntities.BULL_SHARK.get().create(nether);
          farShark2.moveTo(0.5, 70.0, 200.5, 0.0F, 0.0F);
          farShark2.setInvulnerable(true);
          nether.addFreshEntity(farShark2);
-         SharkDespawnProcedure.checkHardDespawn(farShark2);
+         Despawn.checkHardDespawn(farShark2);
          helper.assertTrue(!farShark2.isRemoved(), "shark discarded at 200 blocks although distance was raised to 256");
          player.discard();
          nearShark.discard();
@@ -1292,7 +1292,7 @@ public class DwurdySharksGameTests {
          nether.addFreshEntity(wild);
          helper.assertTrue(nether.players().isEmpty(), "a player is in the nether; no-player precondition not met");
          for (int i = 0; i < 5; i++) {
-            SharkDespawnProcedure.checkHardDespawn(wild);
+            Despawn.checkHardDespawn(wild);
          }
          helper.assertTrue(!wild.isRemoved() && wild.isAlive(),
             "wild bull shark was discarded with no players online; hard despawn must require a player in the dimension");

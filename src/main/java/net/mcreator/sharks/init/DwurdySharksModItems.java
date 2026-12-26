@@ -1,164 +1,126 @@
 package net.mcreator.sharks.init;
 
-import net.mcreator.sharks.block.display.LandMineDisplayItem;
-import net.mcreator.sharks.block.display.LandMinePrimedDisplayItem;
-import net.mcreator.sharks.block.display.SharkPlushieDisplayItem;
-import net.mcreator.sharks.item.AxoleatherItem;
-import net.mcreator.sharks.item.AxoscuteItem;
-import net.mcreator.sharks.item.CellophaneNoodlesItem;
-import net.mcreator.sharks.item.CookedBarracudaItem;
-import net.mcreator.sharks.item.CookedPilotFishItem;
-import net.mcreator.sharks.item.CookiecutterSharkLiveItem;
-import net.mcreator.sharks.item.DentItem;
-import net.mcreator.sharks.item.EggCapsuleItem;
-import net.mcreator.sharks.item.FishBrothItem;
-import net.mcreator.sharks.item.JaggedItem;
-import net.mcreator.sharks.item.KrillBucketItem;
-import net.mcreator.sharks.item.KrillCakeItem;
-import net.mcreator.sharks.item.KrillItemItem;
-import net.mcreator.sharks.item.KrillNoodlesItem;
+import java.util.function.Supplier;
+import javax.annotation.Nullable;
+import net.mcreator.sharks.block.AnimatedBlockItem;
+import net.mcreator.sharks.item.JaggedHelmetItem;
 import net.mcreator.sharks.item.MaelstromBowItem;
-import net.mcreator.sharks.item.MaelstromItem;
-import net.mcreator.sharks.item.MegalodonToothItem;
-import net.mcreator.sharks.item.MutatedEggItem;
-import net.mcreator.sharks.item.RawBarracudaItem;
-import net.mcreator.sharks.item.RawPilotFishItem;
+import net.mcreator.sharks.item.MealItem;
 import net.mcreator.sharks.item.SharkBucketItem;
-import net.mcreator.sharks.item.SharkFinItem;
-import net.mcreator.sharks.item.SharkFinSoupItem;
-import net.mcreator.sharks.item.SharkMealItem;
 import net.mcreator.sharks.item.SharkToothClubItem;
-import net.mcreator.sharks.item.SharkToothItem;
-import net.mcreator.sharks.item.SoupSharkfinItem;
 import net.mcreator.sharks.item.SpetumItem;
-import net.mcreator.sharks.item.StarchItem;
 import net.mcreator.sharks.item.SuckerItem;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.food.FoodProperties;
+import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.Item.Properties;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.common.DeferredSpawnEggItem;
+import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.registries.DeferredRegister.Items;
 
-public class DwurdySharksModItems {
-   public static final Items REGISTRY = DeferredRegister.createItems("dwurdysharks");
-   public static final DeferredItem<Item> GREATWHITESHARK_SPAWN_EGG = REGISTRY.register(
-      "greatwhiteshark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.GREATWHITESHARK, -9667702, -3089945, new Properties())
-   );
-   public static final DeferredItem<Item> SHARK_FIN_SOUP = REGISTRY.register("shark_fin_soup", SharkFinSoupItem::new);
-   public static final DeferredItem<Item> NURSE_SHARK_SPAWN_EGG = REGISTRY.register(
-      "nurse_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.NURSE_SHARK, -7766419, -1580587, new Properties())
-   );
-   public static final DeferredItem<Item> FISH_BUCKET = REGISTRY.register("fish_bucket", SharkMealItem::new);
-   public static final DeferredItem<Item> REMORA_SPAWN_EGG = REGISTRY.register(
-      "remora_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.REMORA, -14210244, -7495501, new Properties())
-   );
-   public static final DeferredItem<Item> SHARK_TOOTH = REGISTRY.register("shark_tooth", SharkToothItem::new);
+public final class DwurdySharksModItems {
+   public static final DeferredRegister.Items REGISTRY = DeferredRegister.createItems("dwurdysharks");
+   public static final DeferredItem<Item> GREATWHITESHARK_SPAWN_EGG = spawnEgg("greatwhiteshark_spawn_egg", DwurdySharksModEntities.GREATWHITESHARK, 0x6C7B8A, 0xD0D9E7);
+   public static final DeferredItem<Item> SHARK_FIN_SOUP = meal("shark_fin_soup", 10, 2.5F, new Item.Properties().rarity(Rarity.RARE), UseAnim.EAT, Items.BOWL, () -> new MobEffectInstance(MobEffects.CONDUIT_POWER, 18000));
+   public static final DeferredItem<Item> NURSE_SHARK_SPAWN_EGG = spawnEgg("nurse_shark_spawn_egg", DwurdySharksModEntities.NURSE_SHARK, 0x897E6D, 0xE7E1D5);
+   public static final DeferredItem<Item> FISH_BUCKET = meal("fish_bucket", 4, 0.4F, new Item.Properties(), UseAnim.EAT, Items.BUCKET, null);
+   public static final DeferredItem<Item> REMORA_SPAWN_EGG = spawnEgg("remora_spawn_egg", DwurdySharksModEntities.REMORA, 0x272B3C, 0x8DA0B3);
+   public static final DeferredItem<Item> SHARK_TOOTH = REGISTRY.registerSimpleItem("shark_tooth");
    public static final DeferredItem<Item> REMORA_BUCKET = REGISTRY.register("remora_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.REMORA));
-   public static final DeferredItem<Item> SUCKER = REGISTRY.register("sucker", SuckerItem::new);
-   public static final DeferredItem<Item> LAND_MINE = REGISTRY.register(
-      DwurdySharksModBlocks.LAND_MINE.getId().getPath(), () -> new LandMineDisplayItem((Block)DwurdySharksModBlocks.LAND_MINE.get(), new Properties())
-   );
-   public static final DeferredItem<Item> TIGER_SHARK_SPAWN_EGG = REGISTRY.register(
-      "tiger_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.TIGER_SHARK, -9807546, -3292239, new Properties())
-   );
-   public static final DeferredItem<Item> DENT = REGISTRY.register("dent", DentItem::new);
-   public static final DeferredItem<Item> FISH_BROTH = REGISTRY.register("fish_broth", FishBrothItem::new);
-   public static final DeferredItem<Item> AXODILE_SPAWN_EGG = REGISTRY.register(
-      "axodile_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.AXODILE, -12362095, -5395065, new Properties())
-   );
-   public static final DeferredItem<Item> AXOLEATHER = REGISTRY.register("axoleather", AxoleatherItem::new);
-   public static final DeferredItem<Item> AXOSCUTE = REGISTRY.register("axoscute", AxoscuteItem::new);
-   public static final DeferredItem<Item> JAGGED_HELMET = REGISTRY.register("jagged_helmet", JaggedItem.Helmet::new);
-   public static final DeferredItem<Item> JAGGED_CHESTPLATE = REGISTRY.register("jagged_chestplate", JaggedItem.Chestplate::new);
-   public static final DeferredItem<Item> JAGGED_LEGGINGS = REGISTRY.register("jagged_leggings", JaggedItem.Leggings::new);
-   public static final DeferredItem<Item> JAGGED_BOOTS = REGISTRY.register("jagged_boots", JaggedItem.Boots::new);
-   public static final DeferredItem<Item> STARCH = REGISTRY.register("starch", StarchItem::new);
-   public static final DeferredItem<Item> CELLOPHANE_NOODLES = REGISTRY.register("cellophane_noodles", CellophaneNoodlesItem::new);
-   public static final DeferredItem<Item> BLUE_SHARK_SPAWN_EGG = REGISTRY.register(
-      "blue_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.BLUE_SHARK, -10905911, -4203544, new Properties())
-   );
-   public static final DeferredItem<Item> BONNETHEAD_SHARK_SPAWN_EGG = REGISTRY.register(
-      "bonnethead_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.BONNETHEAD_SHARK, -5921371, -1, new Properties())
-   );
-   public static final DeferredItem<Item> MAKO_SHARK_SPAWN_EGG = REGISTRY.register(
-      "mako_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.MAKO_SHARK, -10389086, -526598, new Properties())
-   );
+   public static final DeferredItem<Item> SUCKER = REGISTRY.register("sucker", () -> new SuckerItem(new Item.Properties()));
+   public static final DeferredItem<Item> LAND_MINE = block(DwurdySharksModBlocks.LAND_MINE, "landmine", "landminedefault");
+   public static final DeferredItem<Item> TIGER_SHARK_SPAWN_EGG = spawnEgg("tiger_shark_spawn_egg", DwurdySharksModEntities.TIGER_SHARK, 0x6A5946, 0xCDC3B1);
+   public static final DeferredItem<Item> DENT = REGISTRY.registerSimpleItem("dent");
+   public static final DeferredItem<Item> FISH_BROTH = meal("fish_broth", 7, 1.0F, new Item.Properties().craftRemainder(Items.BUCKET), UseAnim.DRINK, Items.BUCKET, null);
+   public static final DeferredItem<Item> AXODILE_SPAWN_EGG = spawnEgg("axodile_spawn_egg", DwurdySharksModEntities.AXODILE, 0x435E91, 0xADAD87);
+   public static final DeferredItem<Item> AXOLEATHER = REGISTRY.registerSimpleItem("axoleather");
+   public static final DeferredItem<Item> AXOSCUTE = REGISTRY.registerSimpleItem("axoscute");
+   public static final DeferredItem<Item> JAGGED_HELMET = REGISTRY.register("jagged_helmet", () -> new JaggedHelmetItem(DwurdySharksModArmorMaterials.JAGGED, armor(ArmorItem.Type.HELMET)));
+   public static final DeferredItem<Item> JAGGED_CHESTPLATE = jagged("jagged_chestplate", ArmorItem.Type.CHESTPLATE);
+   public static final DeferredItem<Item> JAGGED_LEGGINGS = jagged("jagged_leggings", ArmorItem.Type.LEGGINGS);
+   public static final DeferredItem<Item> JAGGED_BOOTS = jagged("jagged_boots", ArmorItem.Type.BOOTS);
+   public static final DeferredItem<Item> STARCH = REGISTRY.registerSimpleItem("starch");
+   public static final DeferredItem<Item> CELLOPHANE_NOODLES = food("cellophane_noodles", 3, 0.3F);
+   public static final DeferredItem<Item> BLUE_SHARK_SPAWN_EGG = spawnEgg("blue_shark_spawn_egg", DwurdySharksModEntities.BLUE_SHARK, 0x5996C9, 0xBFDBE8);
+   public static final DeferredItem<Item> BONNETHEAD_SHARK_SPAWN_EGG = spawnEgg("bonnethead_shark_spawn_egg", DwurdySharksModEntities.BONNETHEAD_SHARK, 0xA5A5A5, 0xFFFFFF);
+   public static final DeferredItem<Item> MAKO_SHARK_SPAWN_EGG = spawnEgg("mako_shark_spawn_egg", DwurdySharksModEntities.MAKO_SHARK, 0x6179A2, 0xF7F6FA);
    public static final DeferredItem<Item> BONNETHEAD_SHARK_BUCKET = REGISTRY.register("bonnethead_shark_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.BONNETHEAD_SHARK));
-   public static final DeferredItem<Item> COOKIECUTTER_SHARK_SPAWN_EGG = REGISTRY.register(
-      "cookiecutter_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.COOKIECUTTER_SHARK, -10728903, -6322827, new Properties())
-   );
+   public static final DeferredItem<Item> COOKIECUTTER_SHARK_SPAWN_EGG = spawnEgg("cookiecutter_shark_spawn_egg", DwurdySharksModEntities.COOKIECUTTER_SHARK, 0x5C4A39, 0x9F8575);
    public static final DeferredItem<Item> COOKIECUTTER_SHARK_BUCKET = REGISTRY.register("cookiecutter_shark_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.COOKIECUTTER_SHARK));
-   public static final DeferredItem<Item> BLACKTIP_REEF_SHARK_SPAWN_EGG = REGISTRY.register(
-      "blacktip_reef_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.BLACKTIP_REEF_SHARK, -7169893, -12828864, new Properties())
-   );
+   public static final DeferredItem<Item> BLACKTIP_REEF_SHARK_SPAWN_EGG = spawnEgg("blacktip_reef_shark_spawn_egg", DwurdySharksModEntities.BLACKTIP_REEF_SHARK, 0x92989B, 0x3C3F40);
    public static final DeferredItem<Item> BLACKTIP_REEF_SHARK_BUCKET = REGISTRY.register("blacktip_reef_shark_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.BLACKTIP_REEF_SHARK));
-   public static final DeferredItem<Item> COOKIECUTTER_SHARK_LIVE = REGISTRY.register("cookiecutter_shark_live", CookiecutterSharkLiveItem::new);
-   public static final DeferredItem<Item> BASKING_SHARK_SPAWN_EGG = REGISTRY.register(
-      "basking_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.BASKING_SHARK, -9738139, -6579302, new Properties())
-   );
-   public static final DeferredItem<Item> BULL_SHARK_SPAWN_EGG = REGISTRY.register(
-      "bull_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.BULL_SHARK, -9076581, -2368549, new Properties())
-   );
-   public static final DeferredItem<Item> SHARK_PLUSH_BLOCK = REGISTRY.register(
-      DwurdySharksModBlocks.SHARK_PLUSH_BLOCK.getId().getPath(),
-      () -> new SharkPlushieDisplayItem((Block)DwurdySharksModBlocks.SHARK_PLUSH_BLOCK.get(), new Properties())
-   );
-   public static final DeferredItem<Item> MEGALODON_SPAWN_EGG = REGISTRY.register(
-      "megalodon_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.MEGALODON, -11775140, -4473928, new Properties())
-   );
-   public static final DeferredItem<Item> LAND_SHARK_SPAWN_EGG = REGISTRY.register(
-      "land_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.LAND_SHARK, -10915167, -6840401, new Properties())
-   );
-   public static final DeferredItem<Item> MUTATED_EGG = REGISTRY.register("mutated_egg", MutatedEggItem::new);
-   public static final DeferredItem<Item> LEMON_SHARK_SPAWN_EGG = REGISTRY.register(
-      "lemon_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.LEMON_SHARK, -4151200, -133677, new Properties())
-   );
-   public static final DeferredItem<Item> SHARK_FIN = REGISTRY.register("shark_fin", SharkFinItem::new);
-   public static final DeferredItem<Item> THALASSOGER_SPAWN_EGG = REGISTRY.register(
-      "thalassoger_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.THALASSOGER, -6972517, -12820585, new Properties())
-   );
-   public static final DeferredItem<Item> SOUP_SHARKFIN = REGISTRY.register("soup_sharkfin", SoupSharkfinItem::new);
-   public static final DeferredItem<Item> KRILL_SPAWN_EGG = REGISTRY.register(
-      "krill_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.KRILL, -2195122, -8827080, new Properties())
-   );
-   public static final DeferredItem<Item> KRILL_ITEM = REGISTRY.register("krill_item", KrillItemItem::new);
-   public static final DeferredItem<Item> WHALE_SHARK_SPAWN_EGG = REGISTRY.register(
-      "whale_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.WHALE_SHARK, -12762287, -5189411, new Properties())
-   );
-   public static final DeferredItem<Item> LAND_MINE_PRIMED = REGISTRY.register(
-      DwurdySharksModBlocks.LAND_MINE_PRIMED.getId().getPath(),
-      () -> new LandMinePrimedDisplayItem((Block)DwurdySharksModBlocks.LAND_MINE_PRIMED.get(), new Properties())
-   );
-   public static final DeferredItem<Item> MAELSTROM = REGISTRY.register("maelstrom", MaelstromItem::new);
-   public static final DeferredItem<Item> MAELSTROM_BOW = REGISTRY.register("maelstrom_bow", MaelstromBowItem::new);
-   public static final DeferredItem<Item> PILOT_FISH_SPAWN_EGG = REGISTRY.register(
-      "pilot_fish_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.PILOT_FISH, -5322279, -13617608, new Properties())
-   );
-   public static final DeferredItem<Item> RAW_PILOT_FISH = REGISTRY.register("raw_pilot_fish", RawPilotFishItem::new);
+   public static final DeferredItem<Item> COOKIECUTTER_SHARK_LIVE = REGISTRY.registerSimpleItem("cookiecutter_shark_live", new Item.Properties().stacksTo(1));
+   public static final DeferredItem<Item> BASKING_SHARK_SPAWN_EGG = spawnEgg("basking_shark_spawn_egg", DwurdySharksModEntities.BASKING_SHARK, 0x6B6865, 0x9B9B9A);
+   public static final DeferredItem<Item> BULL_SHARK_SPAWN_EGG = spawnEgg("bull_shark_spawn_egg", DwurdySharksModEntities.BULL_SHARK, 0x75809B, 0xDBDBDB);
+   public static final DeferredItem<Item> SHARK_PLUSH_BLOCK = block(DwurdySharksModBlocks.SHARK_PLUSH_BLOCK, "blahaj", "blahaj");
+   public static final DeferredItem<Item> MEGALODON_SPAWN_EGG = spawnEgg("megalodon_spawn_egg", DwurdySharksModEntities.MEGALODON, 0x4C535C, 0xBBBBB8);
+   public static final DeferredItem<Item> LAND_SHARK_SPAWN_EGG = spawnEgg("land_shark_spawn_egg", DwurdySharksModEntities.LAND_SHARK, 0x5972A1, 0x979FAF);
+   public static final DeferredItem<Item> MUTATED_EGG = REGISTRY.registerSimpleItem("mutated_egg", new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+   public static final DeferredItem<Item> LEMON_SHARK_SPAWN_EGG = spawnEgg("lemon_shark_spawn_egg", DwurdySharksModEntities.LEMON_SHARK, 0xC0A860, 0xFDF5D3);
+   public static final DeferredItem<Item> SHARK_FIN = REGISTRY.registerSimpleItem("shark_fin");
+   public static final DeferredItem<Item> THALASSOGER_SPAWN_EGG = spawnEgg("thalassoger_spawn_egg", DwurdySharksModEntities.THALASSOGER, 0x959B9B, 0x3C5F97);
+   public static final DeferredItem<Item> SOUP_SHARKFIN = meal("soup_sharkfin", 3, 2.5F, new Item.Properties().rarity(Rarity.RARE), UseAnim.EAT, Items.BOWL, () -> new MobEffectInstance(MobEffects.DARKNESS, 1200));
+   public static final DeferredItem<Item> KRILL_SPAWN_EGG = spawnEgg("krill_spawn_egg", DwurdySharksModEntities.KRILL, 0xDE814E, 0x794F38);
+   public static final DeferredItem<Item> KRILL_ITEM = REGISTRY.registerSimpleItem("krill_item");
+   public static final DeferredItem<Item> WHALE_SHARK_SPAWN_EGG = spawnEgg("whale_shark_spawn_egg", DwurdySharksModEntities.WHALE_SHARK, 0x3D4351, 0xB0D0DD);
+   public static final DeferredItem<Item> LAND_MINE_PRIMED = block(DwurdySharksModBlocks.LAND_MINE_PRIMED, "landmineprimed", "landminedefault");
+   public static final DeferredItem<Item> MAELSTROM = REGISTRY.registerSimpleItem("maelstrom", new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+   public static final DeferredItem<Item> MAELSTROM_BOW = REGISTRY.register("maelstrom_bow", () -> new MaelstromBowItem());
+   public static final DeferredItem<Item> PILOT_FISH_SPAWN_EGG = spawnEgg("pilot_fish_spawn_egg", DwurdySharksModEntities.PILOT_FISH, 0xAEC9D9, 0x303638);
+   public static final DeferredItem<Item> RAW_PILOT_FISH = food("raw_pilot_fish", 1, 0.2F);
    public static final DeferredItem<Item> PILOT_FISH_BUCKET = REGISTRY.register("pilot_fish_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.PILOT_FISH));
-   public static final DeferredItem<Item> COOKED_PILOT_FISH = REGISTRY.register("cooked_pilot_fish", CookedPilotFishItem::new);
-   public static final DeferredItem<Item> KRILL_CAKE = REGISTRY.register("krill_cake", KrillCakeItem::new);
-   public static final DeferredItem<Item> KRILL_NOODLES = REGISTRY.register("krill_noodles", KrillNoodlesItem::new);
-   public static final DeferredItem<Item> GREATER_AXODILE_SPAWN_EGG = REGISTRY.register(
-      "greater_axodile_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.GREATER_AXODILE, -13408880, -2237997, new Properties())
-   );
-   public static final DeferredItem<Item> KRILL_BUCKET = REGISTRY.register("krill_bucket", KrillBucketItem::new);
-   public static final DeferredItem<Item> EGG_CAPSULE = REGISTRY.register("egg_capsule", EggCapsuleItem::new);
-   public static final DeferredItem<Item> GREENLAND_SHARK_SPAWN_EGG = REGISTRY.register(
-      "greenland_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.GREENLAND_SHARK, -12105914, -9738139, new Properties())
-   );
-   public static final DeferredItem<Item> WHITETIP_SHARK_SPAWN_EGG = REGISTRY.register(
-      "whitetip_shark_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.WHITETIP_SHARK, -9870239, -1579804, new Properties())
-   );
-   public static final DeferredItem<Item> MEGALODON_TOOTH = REGISTRY.register("megalodon_tooth", MegalodonToothItem::new);
-   public static final DeferredItem<Item> SHARK_TOOTH_CLUB = REGISTRY.register("shark_tooth_club", SharkToothClubItem::new);
-   public static final DeferredItem<Item> SPETUM = REGISTRY.register("spetum", SpetumItem::new);
-   public static final DeferredItem<Item> BARRACUDA_SPAWN_EGG = REGISTRY.register(
-      "barracuda_spawn_egg", () -> new DeferredSpawnEggItem(DwurdySharksModEntities.BARRACUDA, -4469285, -11962230, new Properties())
-   );
-   public static final DeferredItem<Item> RAW_BARRACUDA = REGISTRY.register("raw_barracuda", RawBarracudaItem::new);
+   public static final DeferredItem<Item> COOKED_PILOT_FISH = food("cooked_pilot_fish", 4, 1.5F);
+   public static final DeferredItem<Item> KRILL_CAKE = food("krill_cake", 5, 2.4F);
+   public static final DeferredItem<Item> KRILL_NOODLES = meal("krill_noodles", 8, 1.5F, new Item.Properties(), UseAnim.EAT, Items.BOWL, null);
+   public static final DeferredItem<Item> GREATER_AXODILE_SPAWN_EGG = spawnEgg("greater_axodile_spawn_egg", DwurdySharksModEntities.GREATER_AXODILE, 0x336590, 0xDDD9D3);
+   public static final DeferredItem<Item> KRILL_BUCKET = REGISTRY.registerSimpleItem("krill_bucket", new Item.Properties().stacksTo(1));
+   public static final DeferredItem<Item> EGG_CAPSULE = REGISTRY.registerSimpleItem("egg_capsule", new Item.Properties().stacksTo(1).fireResistant().rarity(Rarity.EPIC));
+   public static final DeferredItem<Item> GREENLAND_SHARK_SPAWN_EGG = spawnEgg("greenland_shark_spawn_egg", DwurdySharksModEntities.GREENLAND_SHARK, 0x474746, 0x6B6865);
+   public static final DeferredItem<Item> WHITETIP_SHARK_SPAWN_EGG = spawnEgg("whitetip_shark_spawn_egg", DwurdySharksModEntities.WHITETIP_SHARK, 0x696461, 0xE7E4E4);
+   public static final DeferredItem<Item> MEGALODON_TOOTH = REGISTRY.registerSimpleItem("megalodon_tooth", new Item.Properties().rarity(Rarity.RARE));
+   public static final DeferredItem<Item> SHARK_TOOTH_CLUB = REGISTRY.register("shark_tooth_club", () -> new SharkToothClubItem());
+   public static final DeferredItem<Item> SPETUM = REGISTRY.register("spetum", () -> new SpetumItem());
+   public static final DeferredItem<Item> BARRACUDA_SPAWN_EGG = spawnEgg("barracuda_spawn_egg", DwurdySharksModEntities.BARRACUDA, 0xBBCDDB, 0x49788A);
+   public static final DeferredItem<Item> RAW_BARRACUDA = food("raw_barracuda", 2, 0.2F);
    public static final DeferredItem<Item> BARRACUDA_BUCKET = REGISTRY.register("barracuda_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.BARRACUDA));
-   public static final DeferredItem<Item> COOKED_BARRACUDA = REGISTRY.register("cooked_barracuda", CookedBarracudaItem::new);
+   public static final DeferredItem<Item> COOKED_BARRACUDA = food("cooked_barracuda", 6, 1.5F);
+
+   private DwurdySharksModItems() {
+   }
+
+   private static DeferredItem<Item> spawnEgg(String name, Supplier<? extends EntityType<? extends Mob>> type, int background, int spots) {
+      return REGISTRY.register(name, () -> new DeferredSpawnEggItem(type, background, spots, new Item.Properties()));
+   }
+
+   private static DeferredItem<Item> food(String name, int nutrition, float saturation) {
+      return meal(name, nutrition, saturation, new Item.Properties(), UseAnim.EAT, null, null);
+   }
+
+   /** @param container what is left in the hand; such a meal does not stack */
+   private static DeferredItem<Item> meal(String name, int nutrition, float saturation, Item.Properties properties, UseAnim animation,
+      @Nullable Item container, @Nullable Supplier<MobEffectInstance> effect) {
+      properties.stacksTo(container == null ? Item.DEFAULT_MAX_STACK_SIZE : 1)
+         .food(new FoodProperties.Builder().nutrition(nutrition).saturationModifier(saturation).build());
+      return REGISTRY.register(name, () -> new MealItem(properties, animation, container, effect));
+   }
+
+   private static DeferredItem<Item> jagged(String name, ArmorItem.Type type) {
+      return REGISTRY.register(name, () -> new ArmorItem(DwurdySharksModArmorMaterials.JAGGED, type, armor(type)));
+   }
+
+   private static Item.Properties armor(ArmorItem.Type type) {
+      return new Item.Properties().durability(type.getDurability(DwurdySharksModArmorMaterials.JAGGED_DURABILITY));
+   }
+
+   private static DeferredItem<Item> block(DeferredBlock<Block> block, String model, String texture) {
+      return REGISTRY.register(block.getId().getPath(), () -> new AnimatedBlockItem(block.get(), new Item.Properties(), model, texture));
+   }
 }

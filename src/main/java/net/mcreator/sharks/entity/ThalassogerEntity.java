@@ -1,5 +1,9 @@
 package net.mcreator.sharks.entity;
 
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.core.particles.ParticleTypes;
+import javax.annotation.Nullable;
+import net.mcreator.sharks.entity.behavior.Despawn;
 import net.mcreator.sharks.entity.ai.HuntPreyGoal;
 import net.mcreator.sharks.entity.ai.OceanGoals;
 import net.mcreator.sharks.init.DwurdySharksEntityTypeTags;
@@ -99,6 +103,7 @@ public class ThalassogerEntity extends Raider implements RangedAttackMob, OceanA
 
    @Override
    public void tick() {
+      Despawn.tick(this);
       this.visuals.tick();
       super.tick();
    }
@@ -107,6 +112,23 @@ public class ThalassogerEntity extends Raider implements RangedAttackMob, OceanA
    public void aiStep() {
       super.aiStep();
       this.updateSwingTime();
+   }
+
+   /** It glows for as long as it has a victim. */
+   @Override
+   public void setTarget(@Nullable LivingEntity target) {
+      LivingEntity before = this.getTarget();
+      super.setTarget(target);
+      if (!(this.level() instanceof ServerLevel level)) {
+         return;
+      }
+      if (this.getTarget() == null) {
+         this.setTexture(this.defaultTexture());
+      } else if (this.getTarget() != before) {
+         this.setTexture("thalassoger_glow");
+         level.sendParticles(ParticleTypes.GLOW_SQUID_INK, this.getX(), this.getY() + 1.5, this.getZ(), 8, 0.2, 0.2, 0.2, 0.075);
+         level.playSound(null, this.blockPosition(), SoundEvents.CONDUIT_AMBIENT_SHORT, SoundSource.HOSTILE, 2.0F, 1.0F);
+      }
    }
 
    @Override

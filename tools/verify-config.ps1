@@ -25,7 +25,7 @@ if ($mod -notmatch "registerConfig\(ModConfig\.Type\.SERVER, DwurdySharksConfig\
 }
 
 # 3. Spawn guard reads SPAWNING_ENABLED + speciesEnabled, namespace-scoped
-$cap = Get-Content (Join-Path $src "procedures/SharkSpawnCapProcedure.java") -Raw
+$cap = Get-Content (Join-Path $src "entity/behavior/SpawnLimits.java") -Raw
 if ($cap -notmatch "SPAWNING_ENABLED") { Fail "spawn guard does not read SPAWNING_ENABLED" }
 if ($cap -notmatch "speciesEnabled") { Fail "spawn guard does not read speciesEnabled" }
 if ($cap -notmatch "isModEntity") { Fail "spawn guard not namespace-scoped (would cancel vanilla spawns)" }
@@ -33,7 +33,7 @@ if ($cap -notmatch "isModEntity") { Fail "spawn guard not namespace-scoped (woul
 # 4. The ocean check of the spawn rules is covered by verify-ocean-spawns.ps1
 
 # 5. Damage path
-$dmg = Get-Content (Join-Path $src "procedures/SharkDamageScaleProcedure.java") -Raw
+$dmg = Get-Content (Join-Path $src "entity/behavior/BiteDamage.java") -Raw
 if ($dmg -notmatch "damageMultiplier\(") { Fail "damage handler missing multiplier" }
 if ($config -notmatch "sharkSpeedMultiplier") { Fail "DwurdySharksConfig missing sharkSpeedMultiplier" }
 if ($config -notmatch "speciesMultiplier") { Fail "DwurdySharksConfig missing species multiplier tables" }
@@ -62,12 +62,12 @@ if ($dryout -notmatch "DRYOUT_DELAY_TICKS" -or $dryout -notmatch "DRYOUT_DURATIO
 }
 
 # 8. Attribute modifier IDs are unique and dwurdysharks-namespaced
-$attrProcPath = Join-Path $src "procedures/ConfigAttributeProcedure.java"
-if (!(Test-Path $attrProcPath)) { Fail "ConfigAttributeProcedure.java missing" }
+$attrProcPath = Join-Path $src "entity/behavior/ConfiguredAttributes.java"
+if (!(Test-Path $attrProcPath)) { Fail "ConfiguredAttributes.java missing" }
 $attrProc = Get-Content $attrProcPath -Raw
 $ids = [regex]::Matches($attrProc, '"dwurdysharks",\s*"([a-z_]+)"') | ForEach-Object { $_.Groups[1].Value }
-if ($ids.Count -lt 3) { Fail "expected >=3 attribute modifier IDs in ConfigAttributeProcedure, found $($ids.Count)" }
-if (($ids | Sort-Object -Unique).Count -ne $ids.Count) { Fail "duplicate attribute modifier IDs in ConfigAttributeProcedure" }
+if ($ids.Count -lt 3) { Fail "expected >=3 attribute modifier IDs in ConfiguredAttributes, found $($ids.Count)" }
+if (($ids | Sort-Object -Unique).Count -ne $ids.Count) { Fail "duplicate attribute modifier IDs in ConfiguredAttributes" }
 
 # 9. Global caps wired in the spawn guard
 if ($cap -notmatch "GLOBAL_CAP") { Fail "spawn guard does not read global caps" }
