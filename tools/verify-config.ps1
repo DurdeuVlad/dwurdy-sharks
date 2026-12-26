@@ -30,18 +30,7 @@ if ($cap -notmatch "SPAWNING_ENABLED") { Fail "spawn guard does not read SPAWNIN
 if ($cap -notmatch "speciesEnabled") { Fail "spawn guard does not read speciesEnabled" }
 if ($cap -notmatch "isModEntity") { Fail "spawn guard not namespace-scoped (would cancel vanilla spawns)" }
 
-# 4. Every water predicate honors OCEAN_ONLY
-$entityFiles = Get-ChildItem (Join-Path $src "entity") -Filter "*Entity.java"
-$withTag = @(); $withToggle = @()
-foreach ($f in $entityFiles) {
-    $c = Get-Content $f.FullName -Raw
-    if ($c -match "SHARK_SPAWNING_OCEANS") {
-        $withTag += $f.Name
-        if ($c -match "OCEAN_ONLY\.get\(\)") { $withToggle += $f.Name }
-    }
-}
-if ($withTag.Count -lt 20) { Fail "only $($withTag.Count) entity predicates use SHARK_SPAWNING_OCEANS" }
-if ($withToggle.Count -ne $withTag.Count) { Fail "$($withTag.Count - $withToggle.Count) predicates use the ocean tag without OCEAN_ONLY" }
+# 4. The ocean check of the spawn rules is covered by verify-ocean-spawns.ps1
 
 # 5. Damage path
 $dmg = Get-Content (Join-Path $src "procedures/SharkDamageScaleProcedure.java") -Raw
@@ -66,14 +55,10 @@ foreach ($k in $keys) {
     if ($docs -notmatch [regex]::Escape($k)) { Fail "config key '$k' not documented in docs/CONFIG.md" }
 }
 
-# 7. No literal dryout timings remain at call sites
-$dryCallSites = Get-ChildItem (Join-Path $src "procedures") -Filter "*OnEntityTickUpdateProcedure.java"
-foreach ($f in $dryCallSites) {
-    if ((Get-Content $f.FullName -Raw) -match "dryTick\(entity,\s*\d") { Fail "$($f.Name) still passes literal dryout timings" }
-}
-$dryProc = Get-Content (Join-Path $src "procedures/DryoutProcedure.java") -Raw
-if ($dryProc -notmatch "DRYOUT_DELAY_TICKS" -or $dryProc -notmatch "DRYOUT_DURATION_TICKS") {
-    Fail "DryoutProcedure does not read config timings"
+# 7. Dryout timings come from the settings
+$dryout = Get-Content (Join-Path $src "entity/behavior/Dryout.java") -Raw
+if ($dryout -notmatch "DRYOUT_DELAY_TICKS" -or $dryout -notmatch "DRYOUT_DURATION_TICKS") {
+    Fail "Dryout does not read its timings from the settings"
 }
 
 # 8. Attribute modifier IDs are unique and dwurdysharks-namespaced

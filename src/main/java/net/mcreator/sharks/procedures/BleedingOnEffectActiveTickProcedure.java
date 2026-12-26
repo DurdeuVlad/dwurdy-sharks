@@ -1,5 +1,6 @@
 package net.mcreator.sharks.procedures;
 
+import net.mcreator.sharks.entity.behavior.EntityCooldown;
 import java.util.List;
 import java.util.Set;
 import net.mcreator.sharks.init.DwurdySharksConfig;

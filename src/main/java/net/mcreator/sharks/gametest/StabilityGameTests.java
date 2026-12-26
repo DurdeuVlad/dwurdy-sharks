@@ -22,12 +22,10 @@ import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.mcreator.sharks.item.SharkBucketItem;
-import net.mcreator.sharks.procedures.AxodileOnEntityTickUpdateProcedure;
 import net.mcreator.sharks.procedures.BleedingOnEffectActiveTickProcedure;
 import net.mcreator.sharks.procedures.HomingProjectileProcedure;
 import net.mcreator.sharks.procedures.LandMineProcedure;
 import net.mcreator.sharks.procedures.LegacyFrenzyRepairProcedure;
-import net.mcreator.sharks.procedures.TigerSharkRightClickedOnEntityProcedure;
 import net.minecraft.SharedConstants;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Registry;
@@ -87,7 +85,7 @@ public class StabilityGameTests {
    }
 
    private static void feed(TigerSharkEntity shark, ServerPlayer player) {
-      TigerSharkRightClickedOnEntityProcedure.execute(shark.level(), shark.getX(), shark.getY(), shark.getZ(), shark, player);
+      shark.mobInteract(player, InteractionHand.MAIN_HAND);
    }
 
    @GameTest(template = "dwurdysharksgametests.pool", batch = "stability", timeoutTicks = 100)
@@ -421,10 +419,10 @@ public class StabilityGameTests {
       boolean previous = rule.get();
       rule.set(false, level.getServer());
       level.setBlockAndUpdate(ice, Blocks.PACKED_ICE.defaultBlockState());
-      AxodileOnEntityTickUpdateProcedure.execute(level, axodile.getX(), axodile.getY(), axodile.getZ(), axodile);
+      axodile.breakIce();
       boolean kept = level.getBlockState(ice).is(Blocks.PACKED_ICE);
       rule.set(true, level.getServer());
-      AxodileOnEntityTickUpdateProcedure.execute(level, axodile.getX(), axodile.getY(), axodile.getZ(), axodile);
+      axodile.breakIce();
       boolean broken = !level.getBlockState(ice).is(Blocks.PACKED_ICE);
       rule.set(previous, level.getServer());
       helper.assertTrue(kept, "axodile broke ice with mobGriefing off");

@@ -2,7 +2,6 @@ package net.mcreator.sharks.item;
 
 import net.mcreator.sharks.entity.SeekingArrowEntity;
 import net.mcreator.sharks.procedures.MaelstromBowCanUseRangedItemProcedure;
-import net.mcreator.sharks.procedures.MaelstromBowEntitySwingsItemProcedure;
 import net.mcreator.sharks.procedures.MaelstromBowRangedItemShootsProjectileProcedure;
 import net.mcreator.sharks.procedures.MaelstromBowRightclickedProcedure;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,12 +44,6 @@ public class MaelstromBowItem extends Item {
 
       MaelstromBowRightclickedProcedure.execute(world, entity);
       return ar;
-   }
-
-   public boolean onEntitySwing(ItemStack itemstack, LivingEntity entity) {
-      boolean retval = super.onEntitySwing(itemstack, entity);
-      MaelstromBowEntitySwingsItemProcedure.execute();
-      return retval;
    }
 
    public void releaseUsing(ItemStack itemstack, Level world, LivingEntity entity, int time) {

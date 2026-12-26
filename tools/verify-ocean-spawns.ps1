@@ -2,13 +2,12 @@ $ErrorActionPreference = 'Stop'
 
 # Regression guard for issue #14: natural wild spawning is ocean-only.
 # 1. biome_modifier JSONs may only list ocean biomes or tag references.
-# 2. Every IN_WATER spawn placement must gate on the
+# 2. The one place that registers spawn placements must gate on the
 #    dwurdysharks:shark_spawning_oceans biome tag, so a JSON mistake alone
 #    can never reintroduce river/swamp/beach spawns.
 
 $root = Split-Path -Parent $PSScriptRoot
 $modDir = Join-Path $root 'src/main/resources/data/dwurdysharks/neoforge/biome_modifier'
-$entityDir = Join-Path $root 'src/main/java/net/mcreator/sharks/entity'
 
 $ocean = @('ocean','deep_ocean','frozen_ocean','deep_frozen_ocean','cold_ocean',
            'deep_cold_ocean','lukewarm_ocean','deep_lukewarm_ocean','warm_ocean')
@@ -25,12 +24,12 @@ if ($badJson) {
     throw "Non-ocean biomes in spawn modifiers: $(($badJson | ForEach-Object { $_.Name }) -join ', ')"
 }
 
-$badPred = Get-ChildItem $entityDir -Filter '*.java' -File | Where-Object {
-    $src = Get-Content $_.FullName -Raw
-    $src -match 'SpawnPlacementTypes\.IN_WATER' -and $src -notmatch 'SHARK_SPAWNING_OCEANS'
+$entities = Get-Content (Join-Path $root 'src/main/java/net/mcreator/sharks/init/DwurdySharksModEntities.java') -Raw
+if ([regex]::Matches($entities, 'event\.register\(').Count -ne 1) {
+    throw 'All water spawns must go through registerWaterSpawn, which checks the ocean biome tag.'
 }
-if ($badPred) {
-    throw "Water spawn placements missing ocean-biome check: $(($badPred | ForEach-Object { $_.Name }) -join ', ')"
+if ($entities -notmatch 'OCEAN_ONLY\.get\(\) \|\| level\.getBiome\(pos\)\.is\(DwurdySharksBiomeTags\.SHARK_SPAWNING_OCEANS\)') {
+    throw 'registerWaterSpawn no longer checks the ocean biome tag together with the oceanOnly setting.'
 }
 
 Write-Output 'Ocean-only spawn guard passed.'

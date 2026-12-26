@@ -2,7 +2,7 @@ package net.mcreator.sharks.item;
 
 import java.util.function.Supplier;
 import javax.annotation.Nullable;
-import net.mcreator.sharks.procedures.SharkFeedingProcedure;
+import net.mcreator.sharks.entity.behavior.Advancements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -11,7 +11,6 @@ import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -70,9 +69,7 @@ public class SharkBucketItem extends Item {
       player.setItemInHand(hand, ItemUtils.createFilledResult(player.getItemInHand(hand), player, filled, false));
       level.playSound(null, mob.blockPosition(), SoundEvents.BUCKET_FILL_FISH, SoundSource.NEUTRAL, 1.0F, 1.0F);
       mob.discard();
-      if (player instanceof ServerPlayer serverPlayer) {
-         SharkFeedingProcedure.award(serverPlayer, "minecraft:husbandry/tactical_fishing");
-      }
+      Advancements.award(player, "minecraft:husbandry/tactical_fishing");
       return true;
    }
 

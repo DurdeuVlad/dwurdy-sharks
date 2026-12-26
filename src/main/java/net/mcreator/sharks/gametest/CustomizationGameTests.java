@@ -9,16 +9,15 @@ import net.mcreator.sharks.DwurdySharksMod;
 import net.mcreator.sharks.command.ConfigKeys;
 import net.mcreator.sharks.entity.BullSharkEntity;
 import net.mcreator.sharks.entity.NurseSharkEntity;
+import net.mcreator.sharks.entity.ai.HuntPlayersGoal;
 import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModBlocks;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
-import net.mcreator.sharks.procedures.AggressiveSharksProcedureProcedure;
-import net.mcreator.sharks.procedures.BullSharkRightClickedOnEntityProcedure;
 import net.mcreator.sharks.procedures.ConfigAttributeProcedure;
 import net.mcreator.sharks.procedures.LandMineProcedure;
-import net.mcreator.sharks.procedures.SharkLootProcedure;
+import net.mcreator.sharks.entity.behavior.SharkLoot;
 import net.mcreator.sharks.procedures.SharkToothClubLivingEntityIsHitWithToolProcedure;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
@@ -34,6 +33,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.animal.Cow;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -297,7 +297,7 @@ public class CustomizationGameTests {
       Runnable feed = () -> {
          player.removeAllEffects();
          player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(DwurdySharksModItems.FISH_BUCKET.get()));
-         BullSharkRightClickedOnEntityProcedure.execute(shark.level(), 0.0, 0.0, 0.0, shark, player);
+         shark.mobInteract(player, InteractionHand.MAIN_HAND);
       };
       with(helper, Map.of("feeding.enabled", "false"), () -> {
          feed.run();
@@ -330,10 +330,10 @@ public class CustomizationGameTests {
          DwurdySharksModEntities.LEMON_SHARK.get(), DwurdySharksModItems.SUCKER.get(),
          DwurdySharksModEntities.TIGER_SHARK.get(), DwurdySharksModItems.SHARK_TOOTH.get());
       fed.forEach((type, item) -> {
-         SharkLootProcedure.dropFeedingReward(level, create(helper, type));
+         SharkLoot.dropFeedingReward(level, create(helper, type));
          assertFound(helper, "feeding " + type, Map.of(item, 1));
       });
-      SharkLootProcedure.dropFeedingReward(level, create(helper, DwurdySharksModEntities.BULL_SHARK.get()));
+      SharkLoot.dropFeedingReward(level, create(helper, DwurdySharksModEntities.BULL_SHARK.get()));
       assertFound(helper, "feeding a bull shark", Map.of());
 
       Map<EntityType<?>, Item> trophies = new LinkedHashMap<>();
@@ -376,7 +376,7 @@ public class CustomizationGameTests {
 
    private static void kill(GameTestHelper helper, EntityType<? extends LivingEntity> shark, EntityType<?> victim) {
       LivingEntity killer = create(helper, shark);
-      SharkLootProcedure.dropKillTrophy(killer, create(helper, victim), helper.getLevel().damageSources().mobAttack(killer));
+      SharkLoot.dropKillTrophy(killer, create(helper, victim), helper.getLevel().damageSources().mobAttack(killer));
    }
 
    private static void assertFound(GameTestHelper helper, String what, Map<Item, Integer> expected) {
@@ -409,16 +409,16 @@ public class CustomizationGameTests {
    @GameTest(template = POOL, batch = "aggressive_species")
    public static void oneSpeciesCanBeExemptFromHuntingPlayers(GameTestHelper helper) throws CommandSyntaxException {
       BullSharkEntity bull = create(helper, DwurdySharksModEntities.BULL_SHARK.get());
-      Entity megalodon = create(helper, DwurdySharksModEntities.MEGALODON.get());
+      Mob megalodon = (Mob)create(helper, DwurdySharksModEntities.MEGALODON.get());
       var rule = helper.getLevel().getGameRules().getRule(net.mcreator.sharks.init.DwurdySharksModGameRules.AGGRESSIVE_SHARKS);
       boolean before = rule.get();
       try {
          rule.set(false, helper.getLevel().getServer());
-         helper.assertTrue(!AggressiveSharksProcedureProcedure.execute(bull), "hunts players with the game rule off");
+         helper.assertTrue(!HuntPlayersGoal.mayHuntPlayers(bull), "hunts players with the game rule off");
          rule.set(true, helper.getLevel().getServer());
-         helper.assertTrue(AggressiveSharksProcedureProcedure.execute(bull), "does not hunt players with the game rule on");
+         helper.assertTrue(HuntPlayersGoal.mayHuntPlayers(bull), "does not hunt players with the game rule on");
          with(helper, Map.of("behavior.huntsPlayers.bull_shark", "false"), () -> helper.assertTrue(
-            !AggressiveSharksProcedureProcedure.execute(bull) && AggressiveSharksProcedureProcedure.execute(megalodon),
+            !HuntPlayersGoal.mayHuntPlayers(bull) && HuntPlayersGoal.mayHuntPlayers(megalodon),
             "the exemption covers the wrong species"));
       } finally {
          rule.set(before, helper.getLevel().getServer());
