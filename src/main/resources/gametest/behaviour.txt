@@ -1541,7 +1541,7 @@ shark_tooth on a golem with bleeding: lost 1 effects [dwurdysharks:bleeding 200/
 shark_tooth on a golem with sealing: lost 1 effects [dwurdysharks:sealing 200/0]; player effects []; carries [0:1 dwurdysharks:shark_tooth]; earned []; around [minecraft:iron_golem, minecraft:player]; heard [minecraft:entity.iron_golem.hurt NEUTRAL 1 1.1346, minecraft:entity.player.attack.strong PLAYERS 1 1]
 a player with jaws hits a golem: golem effects [dwurdysharks:bleeding 400/0 ambient hidden no icon]; around [minecraft:iron_golem, minecraft:player]; heard [minecraft:entity.iron_golem.hurt NEUTRAL 1 1.1346, minecraft:entity.player.attack.strong PLAYERS 1 1]
 jaws under water: air 300; around []; heard []
-sealing ends other effects: left [dwurdysharks:frenzy, dwurdysharks:prey, dwurdysharks:sealing, minecraft:weakness]; around []; heard [minecraft:entity.cow.hurt NEUTRAL 0.4 1.1346]
+sealing ends other effects: left [dwurdysharks:frenzy, dwurdysharks:prey, dwurdysharks:sealing, minecraft:weakness]; around []; heard []
 sealing takes a parasite off: parasite left false; around [dwurdysharks:cookiecutter_shark]; heard [minecraft:block.beehive.enter NEUTRAL 1 1, minecraft:block.beehive.exit NEUTRAL 1 1, minecraft:entity.tropical_fish.ambient NEUTRAL 1]
 dwurdysharks:axodile near a player who smells of prey: 6.0 calm; 2.0 calm; around [dwurdysharks:axodile]; heard []
 dwurdysharks:barracuda near a player who smells of prey: 6.0 calm; 2.0 calm; around [dwurdysharks:barracuda]; heard []
