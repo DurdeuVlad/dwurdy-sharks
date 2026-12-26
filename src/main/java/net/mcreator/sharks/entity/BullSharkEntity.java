@@ -163,11 +163,11 @@ public class BullSharkEntity extends PathfinderMob implements GeoEntity {
          e -> e.getType().is(DwurdySharksEntityTypeTags.BULL_SHARK_PREY)));
       this.targetSelector.addGoal(40, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BullSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BullSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BullSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BullSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(41, new LookAtPlayerGoal(this, WaterAnimal.class, 16.0F));

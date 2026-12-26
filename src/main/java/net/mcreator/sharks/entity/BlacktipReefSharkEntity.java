@@ -183,11 +183,11 @@ public class BlacktipReefSharkEntity extends Animal implements GeoEntity {
          e -> e.getType().is(DwurdySharksEntityTypeTags.BLACKTIP_REEF_SHARK_PREY)));
       this.targetSelector.addGoal(18, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BlacktipReefSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BlacktipReefSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BlacktipReefSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BlacktipReefSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(18, new LeapAtTargetGoal(this, 0.5F));

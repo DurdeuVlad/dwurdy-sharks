@@ -2,6 +2,7 @@ package net.mcreator.sharks.procedures;
 
 import net.mcreator.sharks.block.LandMineBlock;
 import net.mcreator.sharks.block.LandMinePrimedBlock;
+import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -21,15 +22,13 @@ import net.minecraft.world.level.block.state.BlockState;
  * so a mine set off just before a restart still goes off and one that was mined away does not.
  */
 public final class LandMineProcedure {
-   public static final int FUSE_TICKS = 11;
-   private static final float POWER = 3.5F;
-
    private LandMineProcedure() {
    }
 
    public static void trigger(Level world, BlockPos pos) {
       BlockState state = world.getBlockState(pos);
-      if (!(world instanceof ServerLevel level) || !(state.getBlock() instanceof LandMineBlock)) {
+      if (!(world instanceof ServerLevel level) || !(state.getBlock() instanceof LandMineBlock)
+         || !DwurdySharksConfig.LAND_MINE_ENABLED.get()) {
          return;
       }
       Block primed = DwurdySharksModBlocks.LAND_MINE_PRIMED.get();
@@ -43,13 +42,23 @@ public final class LandMineProcedure {
 
    public static void scheduleFuse(Level level, BlockPos pos, Block primed) {
       if (!level.isClientSide() && !level.getBlockTicks().hasScheduledTick(pos, primed)) {
-         level.scheduleTick(pos, primed, FUSE_TICKS);
+         level.scheduleTick(pos, primed, DwurdySharksConfig.LAND_MINE_FUSE_TICKS.get());
       }
    }
 
    public static void detonate(ServerLevel level, BlockPos pos) {
+      BlockState primed = level.getBlockState(pos);
+      if (!DwurdySharksConfig.LAND_MINE_ENABLED.get() && primed.getBlock() instanceof LandMinePrimedBlock) {
+         // Switched off while the fuse was burning: the mine goes back to sleep.
+         level.setBlock(pos, DwurdySharksModBlocks.LAND_MINE.get().defaultBlockState()
+            .setValue(LandMineBlock.FACING, primed.getValue(LandMinePrimedBlock.FACING))
+            .setValue(LandMineBlock.WATERLOGGED, primed.getValue(LandMinePrimedBlock.WATERLOGGED)), 3);
+         return;
+      }
       level.setBlock(pos, Blocks.AIR.defaultBlockState(), 3);
-      level.explode(null, pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5, POWER, ExplosionInteraction.BLOCK);
+      level.explode(null, pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5,
+         DwurdySharksConfig.LAND_MINE_POWER.get().floatValue(),
+         DwurdySharksConfig.LAND_MINE_BREAKS_BLOCKS.get() ? ExplosionInteraction.BLOCK : ExplosionInteraction.NONE);
    }
 
    /** Loot lying on a mine should not set it off. */
