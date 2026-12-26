@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import net.mcreator.sharks.gametest.SteadyConfig;
 import net.mcreator.sharks.init.DwurdySharksModBlockEntities;
 import net.mcreator.sharks.init.DwurdySharksModBlocks;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
@@ -57,6 +58,7 @@ public class DwurdySharksMod {
             server.execute(() -> ConfigAttributeProcedure.applyToLoaded(server));
          }
       });
+      SteadyConfig.register(modEventBus);
       DwurdySharksModSounds.REGISTRY.register(modEventBus);
       DwurdySharksModBlocks.REGISTRY.register(modEventBus);
       DwurdySharksModBlockEntities.REGISTRY.register(modEventBus);
