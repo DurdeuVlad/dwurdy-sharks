@@ -1274,7 +1274,7 @@ final class BehaviourRecorder {
    }
 
    private static String clean(String text) {
-      return text.replaceAll("[\\w.$]+\\$\\$Lambda[^,;\\]\\s]*", "code").replaceAll("@[0-9a-f]{5,}", "").replaceAll("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "uuid");
+      return text.replaceAll("[\\w.$]+\\$\\$Lambda[^,;\\]\\s]*", "code").replaceAll("@[0-9a-f]+", "").replaceAll("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "uuid");
    }
 
    private static String number(double value) {
