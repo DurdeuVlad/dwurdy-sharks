@@ -7,6 +7,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.mcreator.sharks.command.ConfigEdits;
 import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModBiomeModifiers;
 import net.mcreator.sharks.init.DwurdySharksModBlockEntities;
@@ -58,8 +59,11 @@ public class DwurdySharksMod {
       IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
       ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, DwurdySharksConfig.SPEC);
       modEventBus.addListener((ModConfigEvent.Loading event) -> {
-         if (event.getConfig().getSpec() == DwurdySharksConfig.SPEC
-            && DwurdySharksConfig.CONFIG_VERSION.get() > DwurdySharksConfig.CURRENT_CONFIG_VERSION) {
+         if (event.getConfig().getSpec() != DwurdySharksConfig.SPEC) {
+            return;
+         }
+         ConfigEdits.watch(event.getConfig().getConfigData());
+         if (DwurdySharksConfig.CONFIG_VERSION.get() > DwurdySharksConfig.CURRENT_CONFIG_VERSION) {
             LOGGER.warn("dwurdysharks-server.toml has configVersion {} but this build understands {}; unknown keys are ignored.",
                DwurdySharksConfig.CONFIG_VERSION.get(), DwurdySharksConfig.CURRENT_CONFIG_VERSION);
          }

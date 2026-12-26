@@ -80,7 +80,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
@@ -282,11 +281,11 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
             12,
             new NearestAttackableTargetGoal<>(this, Player.class, 10, true, true, target -> !NurseSharkEntity.this.isOwnedBy(target)) {
                public boolean canUse() {
-                  return super.canUse() && AggressiveSharksProcedureProcedure.execute(NurseSharkEntity.this.level());
+                  return super.canUse() && AggressiveSharksProcedureProcedure.execute(NurseSharkEntity.this);
                }
 
                public boolean canContinueToUse() {
-                  return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(NurseSharkEntity.this.level());
+                  return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(NurseSharkEntity.this);
                }
             }
          );
@@ -377,9 +376,11 @@ public class NurseSharkEntity extends TamableAnimal implements GeoEntity {
                retval = super.mobInteract(sourceentity, hand);
             }
          }
+      } else if (this.isFood(itemstack) && !DwurdySharksConfig.TAMING_ENABLED.get()) {
+         retval = InteractionResult.PASS;
       } else if (this.isFood(itemstack)) {
          this.usePlayerItem(sourceentity, hand, itemstack);
-         if (this.random.nextInt(3) == 0 && !ForgeEventFactory.onAnimalTame(this, sourceentity)) {
+         if (this.random.nextInt(DwurdySharksConfig.TAMING_CHANCE_ONE_IN.get()) == 0 && !ForgeEventFactory.onAnimalTame(this, sourceentity)) {
             this.tame(sourceentity);
             this.level().broadcastEntityEvent(this, (byte)7);
          } else {

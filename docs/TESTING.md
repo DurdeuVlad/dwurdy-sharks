@@ -41,7 +41,7 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 49 required tests passed` with no `(optional) ... failed` warnings.
+`All 62 required tests passed` with no `(optional) ... failed` warnings.
 
 CI runs the suite as
 `./gradlew runGameTestServer -PsharksStressSeconds=15 -PsharksTickBudgetScale=3`:
@@ -76,6 +76,7 @@ Required tests:
 | `cap_exemptions` | tamed, named, and persistence-required sharks bypass the cap; a 9th wild shark is rejected |
 | `cap_abuse` | 2,000-attempt spawn storm plateaus at 8, post-storm P95 < 50 ms, no workQueue growth |
 | `cap_disabled` | `dwurdySharksLargeSharkLocalCap=0` disables enforcement, 150/150 spawn, heap is reclaimed after despawn+GC |
+| `customization` | every setting can be set and reset by `/dwurdysharks config`, defaults match older versions, each 1.6.0 switch works, loot tables give what was fixed in code before |
 | `despawn` | wild shark despawns past 128 blocks; tamed shark persists |
 
 Optional (timed) stress profiles: each runs at least

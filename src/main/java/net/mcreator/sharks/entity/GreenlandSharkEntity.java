@@ -58,7 +58,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.fluids.FluidType;
@@ -160,11 +159,11 @@ public class GreenlandSharkEntity extends PathfinderMob implements GeoEntity {
          e -> e.getType().is(DwurdySharksEntityTypeTags.GREENLAND_SHARK_PREY)));
       this.targetSelector.addGoal(15, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(GreenlandSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(GreenlandSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(GreenlandSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(GreenlandSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(15, new AvoidEntityGoal(this, MegalodonEntity.class, 32.0F, 1.0, 1.2));

@@ -2,6 +2,7 @@ package net.mcreator.sharks.procedures;
 
 import net.mcreator.sharks.entity.AxodileEntity;
 import net.mcreator.sharks.entity.GreaterAxodileEntity;
+import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksEntityTypeTags;
 import net.mcreator.sharks.init.DwurdySharksModEnchantments;
 import net.mcreator.sharks.init.DwurdySharksModItems;
@@ -11,6 +12,7 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AxeItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SwordItem;
@@ -18,12 +20,11 @@ import net.minecraft.world.item.TridentItem;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.event.entity.living.MobEffectEvent;
+import net.minecraftforge.eventbus.api.Event;
 
 @EventBusSubscriber
 public final class BleedingGlobalProcedure {
-   private static final int WOUND_TICKS = 200;
-   private static final int REFLECTED_WOUND_TICKS = 100;
-
    private BleedingGlobalProcedure() {
    }
 
@@ -35,10 +36,29 @@ public final class BleedingGlobalProcedure {
          return;
       }
       if (attacker.getType().is(DwurdySharksEntityTypeTags.CAUSES_BLEEDING) || hasSerratedWeapon(attacker)) {
-         victim.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING.get(), WOUND_TICKS, 0, true, false));
+         wound(victim, DwurdySharksConfig.BITE_WOUND_SECONDS.get(), 0, true, false);
       }
       if (!source.isIndirect() && (victim instanceof AxodileEntity || victim instanceof GreaterAxodileEntity || wearsFullJaggedSet(victim))) {
-         attacker.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING.get(), REFLECTED_WOUND_TICKS, 0, true, false));
+         wound(attacker, DwurdySharksConfig.REFLECTED_WOUND_SECONDS.get(), 0, true, false);
+      }
+   }
+
+   /** Switched off here rather than at every source, so potions and commands can't cause it either. */
+   @SubscribeEvent
+   public static void onEffectApplicable(MobEffectEvent.Applicable event) {
+      if (event.getEffectInstance() != null && event.getEffectInstance().getEffect() == DwurdySharksModMobEffects.BLEEDING.get() && !canBleed(event.getEntity())) {
+         event.setResult(Event.Result.DENY);
+      }
+   }
+
+   public static boolean canBleed(LivingEntity entity) {
+      return DwurdySharksConfig.BLEEDING_ENABLED.get() && (DwurdySharksConfig.PLAYERS_BLEED.get() || !(entity instanceof Player));
+   }
+
+   /** Makes {@code victim} bleed for the configured time; 0 seconds means this source causes no wound. */
+   public static void wound(LivingEntity victim, int seconds, int amplifier, boolean ambient, boolean visible) {
+      if (seconds > 0) {
+         victim.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING.get(), seconds * 20, amplifier, ambient, visible));
       }
    }
 

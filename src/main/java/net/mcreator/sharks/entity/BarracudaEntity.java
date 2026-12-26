@@ -21,7 +21,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
@@ -50,7 +49,6 @@ import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -158,11 +156,11 @@ public class BarracudaEntity extends PathfinderMob implements GeoEntity {
          e -> e.getType().is(DwurdySharksEntityTypeTags.BARRACUDA_PREY)));
       this.targetSelector.addGoal(16, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BarracudaEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BarracudaEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BarracudaEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BarracudaEntity.this);
          }
       });
       this.goalSelector.addGoal(16, new AvoidEntityGoal(this, AxodileEntity.class, 6.0F, 1.0, 1.2));
@@ -182,11 +180,6 @@ public class BarracudaEntity extends PathfinderMob implements GeoEntity {
       this.goalSelector.addGoal(30, new AvoidEntityGoal(this, WhaleSharkEntity.class, 6.0F, 1.0, 1.2));
       this.goalSelector.addGoal(31, new AvoidEntityGoal(this, WhitetipSharkEntity.class, 6.0F, 1.0, 1.2));
       this.goalSelector.addGoal(32, new RandomSwimmingGoal(this, 1.0, 40));
-   }
-
-   protected void dropCustomDeathLoot(DamageSource source, int looting, boolean recentlyHitIn) {
-      super.dropCustomDeathLoot(source, looting, recentlyHitIn);
-      this.spawnAtLocation(new ItemStack((ItemLike)DwurdySharksModItems.RAW_BARRACUDA.get()));
    }
 
    public SoundEvent getAmbientSound() {
