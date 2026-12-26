@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
-$entityDir = Join-Path $root 'src/main/java/net/mcreator/sharks/entity'
+$entityDir = Join-Path $root 'src/main/java/com/dwurdy/sharks/entity'
 $tameable = Get-Content (Join-Path $entityDir 'TameableShark.java') -Raw
 if ($tameable -notmatch 'removeWhenFarAway\s*\([^)]*\)\s*\{\s*return\s+!this\.isTame\(\);') {
     throw 'Tamable shark despawn guard is missing or no longer tame-aware.'

@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 # checked by the game tests and the behaviour record; this script checks how the code goes about it.
 
 $root = Split-Path -Parent $PSScriptRoot
-$src = Join-Path $root 'src/main/java/net/mcreator/sharks'
+$src = Join-Path $root 'src/main/java/com/dwurdy/sharks'
 $entityDir = Join-Path $src 'entity'
 $fail = 0
 function Fail($msg) { Write-Host "FAIL: $msg"; $script:fail = 1 }

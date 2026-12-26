@@ -25,7 +25,7 @@ complete in-game coverage.
 
 ## GameTest suite
 
-`src/main/java/net/mcreator/sharks/gametest/DwurdySharksGameTests.java`
+`src/main/java/com/dwurdy/sharks/gametest/DwurdySharksGameTests.java`
 registers the full regression + stress suite. Run it with:
 
 ```powershell
