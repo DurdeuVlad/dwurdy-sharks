@@ -26,9 +26,10 @@ $entityFiles | Where-Object { (Read-Source $_) -match 'new NearestAttackableTarg
 $entityFiles | Where-Object { (Read-Source $_) -match 'refreshDimensions\(' } |
     ForEach-Object { Fail "$($_.Name) recomputes its dimensions" }
 
-# 4. A behaviour that searches the surroundings takes turns. GuardianAlarm runs once, when an animal spawns.
+# 4. A behaviour that searches the surroundings takes turns. GuardianAlarm and SpawnLimits run once, when an
+#    animal spawns.
 Get-ChildItem (Join-Path $entityDir 'behavior') -Filter '*.java' -File |
-    Where-Object { @('Nearby.java', 'GuardianAlarm.java') -notcontains $_.Name } |
+    Where-Object { @('Nearby.java', 'GuardianAlarm.java', 'SpawnLimits.java') -notcontains $_.Name } |
     Where-Object { $s = Read-Source $_; $s -match 'getEntitiesOfClass|Nearby\.closest' -and $s -notmatch 'Nearby\.isTurnOf' } |
     ForEach-Object { Fail "$($_.Name) searches on every tick" }
 
