@@ -38,7 +38,7 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 65 required tests passed` with no `(optional) ... failed` warnings.
+`All 66 required tests passed` with no `(optional) ... failed` warnings.
 
 CI runs the suite on every pull request and before every release, with
 `JAVA_TOOL_OPTIONS="-Dsharks.stress.seconds=15 -Dsharks.tickBudgetScale=3"`:
@@ -46,10 +46,22 @@ CI runs the suite on every pull request and before every release, with
 That is a regression smoke, not release-budget evidence; the knobs table below
 lists every property.
 
+### The behaviour record
+
+`src/main/resources/gametest/behaviour.txt` holds what version 1.6.0 does, as plain text: every id, item, block,
+effect and brewing recipe, and for every animal its numbers, AI goals, saved and synced data, sounds, and what happens
+when it is hurt, fed, touched, left on land or put next to something. The test `behavesLikeTheRecord` writes the same
+text for the code at hand and fails on the first line that differs. Names of the mod's own classes never appear in it,
+so code can be renamed and moved freely.
+
+When a change of the game is wanted, copy `runs/gameTestServer/behaviour-now.txt` over the record. The difference in
+the pull request then shows exactly what players will notice.
+
 Required tests:
 
 | Batch | Covers |
 |---|---|
+| `behaviour` | the whole mod against the behaviour record of 1.6.0 |
 | `aggressive_off` / `aggressive_on` / `aggressive_whaleshark` / `aggressive_tamed` | `dwurdySharksAggressiveSharks` gamerule gating; filter feeders never target; tamed sharks never target owner |
 | `tamed_follow` | tamed sharks do not path to an owner standing on land |
 | `spawn_biomes` | `SpawnPlacements.checkSpawnRules` rejects river/swamp/plains, accepts ocean biomes; every biome carrying mod spawn data is in `dwurdysharks:shark_spawning_oceans` |
