@@ -20,7 +20,9 @@ if (($config | Select-String -Pattern '"Enabled"' -AllMatches).Matches.Count -lt
 
 # 2. Config registered on the mod container
 $mod = Get-Content (Join-Path $root "src/main/java/net/mcreator/sharks/DwurdySharksMod.java") -Raw
-if ($mod -notmatch "registerConfig\(ModConfig\.Type\.SERVER, DwurdySharksConfig\.SPEC\)") {
+$edits = Get-Content (Join-Path $root "src/main/java/net/mcreator/sharks/command/ConfigEdits.java") -Raw
+if ($mod -notmatch "ConfigEdits\.register\(\);" -or
+    $edits -notmatch "addConfig\(new ModConfig\(ModConfig\.Type\.SERVER, DwurdySharksConfig\.SPEC, mod\)") {
     Fail "DwurdySharksMod does not register SERVER config"
 }
 
