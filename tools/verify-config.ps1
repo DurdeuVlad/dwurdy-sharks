@@ -4,7 +4,7 @@ $fail = 0
 function Fail($msg) { Write-Host "FAIL: $msg"; $script:fail = 1 }
 
 $root = Split-Path -Parent $PSScriptRoot
-$src = Join-Path $root "src/main/java/net/mcreator/sharks"
+$src = Join-Path $root "src/main/java/com/dwurdy/sharks"
 
 # 1. Config class exists and uses ModConfigSpec with required keys
 $configPath = Join-Path $src "init/DwurdySharksConfig.java"
@@ -19,7 +19,7 @@ if (($config | Select-String -Pattern '"Enabled"' -AllMatches).Matches.Count -lt
 }
 
 # 2. Config registered on the mod container
-$mod = Get-Content (Join-Path $root "src/main/java/net/mcreator/sharks/DwurdySharksMod.java") -Raw
+$mod = Get-Content (Join-Path $root "src/main/java/com/dwurdy/sharks/DwurdySharksMod.java") -Raw
 if ($mod -notmatch "registerConfig\(ModConfig\.Type\.SERVER, DwurdySharksConfig\.SPEC\)") {
     Fail "DwurdySharksMod does not register SERVER config"
 }

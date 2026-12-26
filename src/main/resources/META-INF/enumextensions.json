@@ -5,7 +5,7 @@
       "name": "DWURDYSHARKS_THALASSOGER",
       "constructor": "(Ljava/util/function/Supplier;[I)V",
       "parameters": {
-        "class": "net/mcreator/sharks/entity/ThalassogerEntity",
+        "class": "com/dwurdy/sharks/entity/ThalassogerEntity",
         "field": "RAIDER_TYPE"
       }
     }

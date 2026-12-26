@@ -1,0 +1,88 @@
+package com.dwurdy.sharks.entity;
+
+import com.dwurdy.sharks.entity.ai.BiteGoal;
+import com.dwurdy.sharks.entity.ai.HuntPreyGoal;
+import com.dwurdy.sharks.entity.ai.OceanGoals;
+import com.dwurdy.sharks.init.DwurdySharksEntityTypeTags;
+import com.dwurdy.sharks.init.DwurdySharksModItems;
+import com.dwurdy.sharks.item.SharkBucketItem;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.animal.Dolphin;
+import net.minecraft.world.entity.animal.Turtle;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import software.bernie.geckolib.animation.AnimationState;
+import software.bernie.geckolib.animation.RawAnimation;
+
+/** The remora, which wants to be close to big sharks but never bites them. */
+public class RemoraEntity extends SmallFish {
+   private static final BucketSlots BUCKET_SLOTS = new BucketSlots(
+      SynchedEntityData.defineId(RemoraEntity.class, EntityDataSerializers.INT),
+      SynchedEntityData.defineId(RemoraEntity.class, EntityDataSerializers.STRING),
+      SynchedEntityData.defineId(RemoraEntity.class, EntityDataSerializers.INT),
+      SynchedEntityData.defineId(RemoraEntity.class, EntityDataSerializers.STRING));
+
+   public RemoraEntity(EntityType<RemoraEntity> type, Level level) {
+      super(type, level, 1);
+   }
+
+   public static AttributeSupplier.Builder createAttributes() {
+      return OceanAttributes.swimmer(1.05, 4.0, 0.0, 16.0);
+   }
+
+   @Override
+   public String defaultTexture() {
+      return "remora";
+   }
+
+   @Override
+   protected float bodyScale() {
+      return 1.5F;
+   }
+
+   @Override
+   protected void registerGoals() {
+      this.targetSelector.addGoal(1, new HuntPreyGoal(this, DwurdySharksEntityTypeTags.REMORA_TARGETS));
+      // Follows its target the way a hunter does, but can never reach it.
+      this.goalSelector.addGoal(15, new BiteGoal(this, 1.2, 0.0));
+      OceanGoals.roam(this, 17);
+      OceanGoals.watch(this, 19, 6.0F,
+         ShrakEntity.class, TigerSharkEntity.class, MakoSharkEntity.class, BlueSharkEntity.class, NurseSharkEntity.class, Turtle.class,
+         Dolphin.class);
+      this.goalSelector.addGoal(26, new PanicGoal(this, 1.2));
+   }
+
+   @Override
+   protected boolean onRightClick(Player player) {
+      SharkBucketItem.pickUp(this, player, DwurdySharksModItems.REMORA_BUCKET.get());
+      return true;
+   }
+
+   @Override
+   protected void defineSynchedData(SynchedEntityData.Builder builder) {
+      super.defineSynchedData(builder);
+      BUCKET_SLOTS.define(builder, 4);
+   }
+
+   @Override
+   public void addAdditionalSaveData(CompoundTag tag) {
+      super.addAdditionalSaveData(tag);
+      BUCKET_SLOTS.save(this.entityData, tag);
+   }
+
+   @Override
+   public void readAdditionalSaveData(CompoundTag tag) {
+      super.readAdditionalSaveData(tag);
+      BUCKET_SLOTS.load(this.entityData, tag);
+   }
+
+   @Override
+   public RawAnimation movementAnimation(AnimationState<?> state) {
+      return this.isInWaterOrBubble() ? Animations.SWIM : Animations.latchedOrFlopping(this, state);
+   }
+}

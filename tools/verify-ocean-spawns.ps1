@@ -24,7 +24,7 @@ if ($badJson) {
     throw "Non-ocean biomes in spawn modifiers: $(($badJson | ForEach-Object { $_.Name }) -join ', ')"
 }
 
-$entities = Get-Content (Join-Path $root 'src/main/java/net/mcreator/sharks/init/DwurdySharksModEntities.java') -Raw
+$entities = Get-Content (Join-Path $root 'src/main/java/com/dwurdy/sharks/init/DwurdySharksModEntities.java') -Raw
 if ([regex]::Matches($entities, 'event\.register\(').Count -ne 1) {
     throw 'All water spawns must go through registerWaterSpawn, which checks the ocean biome tag.'
 }
