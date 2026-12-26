@@ -16,6 +16,8 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
@@ -37,6 +39,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ThreadedLevelLightEngine;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
@@ -105,6 +108,7 @@ final class BehaviourRecorder {
    private static final long SEED = 42L;
    private static final int FIRST_ID = 1_000_000_000;
    private static final long TIME = 100_000L;
+   private static final long NOON = 6_000L;
 
    private final ServerLevel level;
    private final Vec3 water;
@@ -135,6 +139,9 @@ final class BehaviourRecorder {
       // Some things happen every so many ticks of the world, and cooldowns are saved as a time.
       long time = this.level.getGameTime();
       ((ServerLevelData)this.level.getLevelData()).setGameTime(TIME);
+      // Sharks swim to the brightest spot they find, so they choose another way at night.
+      long dayTime = this.level.getDayTime();
+      this.setDayTime(NOON);
       NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, atPosition);
       NeoForge.EVENT_BUS.addListener(PlayLevelSoundEvent.AtEntity.class, atEntity);
       try {
@@ -160,6 +167,23 @@ final class BehaviourRecorder {
          NeoForge.EVENT_BUS.unregister(atEntity);
          this.clear();
          ((ServerLevelData)this.level.getLevelData()).setGameTime(time);
+         this.setDayTime(dayTime);
+      }
+   }
+
+   private void setDayTime(long time) {
+      this.level.setDayTime(time);
+      this.level.updateSkyBrightness();
+   }
+
+   /** Light is worked out on another thread. Blocks placed by the situation before may still be waiting for it. */
+   private void settleLight() {
+      ThreadedLevelLightEngine light = this.level.getChunkSource().getLightEngine();
+      CompletableFuture<?> done = light.waitForPendingTasks(BlockPos.containing(this.water).getX() >> 4, BlockPos.containing(this.water).getZ() >> 4);
+      while (!done.isDone()) {
+         // A wake-up that arrives while the light thread finishes its last round is lost, so this asks until it answers.
+         light.tryScheduleUpdate();
+         LockSupport.parkNanos(20_000L);
       }
    }
 
@@ -853,6 +877,7 @@ final class BehaviourRecorder {
 
    private String outcome(Situation situation) {
       this.clear();
+      this.settleLight();
       this.sounds.clear();
       this.placed = 0;
       this.level.random.setSeed(SEED);
