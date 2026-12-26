@@ -470,9 +470,10 @@ final class BehaviourRecorder {
          this.passEffectTime(cow, 1);
          report.add("left " + effectNames(cow));
       });
-      // Minecraft keeps effects in no fixed order, so what the leaving shark adds may or may not outlast the same tick.
+      // Minecraft keeps effects in no fixed order, so the wound the leaving shark adds may hurt once before the sealing closes it.
       this.happens("sealing takes a parasite off", report -> {
          LivingEntity cow = this.place(EntityType.COW, this.land);
+         cow.setInvulnerable(true);
          cow.addEffect(effect("parasite", 195, 0));
          cow.addEffect(effect("sealing", 195, 0));
          this.passEffectTime(cow, 2);
