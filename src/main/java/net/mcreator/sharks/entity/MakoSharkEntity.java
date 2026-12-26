@@ -15,7 +15,7 @@ import net.mcreator.sharks.procedures.MakoSharkEntityIsHurtProcedure;
 import net.mcreator.sharks.procedures.MakoSharkOnEntityTickUpdateProcedure;
 import net.mcreator.sharks.procedures.MakoSharkOnInitialEntitySpawnProcedure;
 import net.mcreator.sharks.procedures.MakoSharkRightClickedOnEntityProcedure;
-import net.mcreator.sharks.procedures.MakoSharkThisEntityKillsAnotherOneProcedure;
+import net.mcreator.sharks.procedures.SharkLootProcedure;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -165,11 +165,11 @@ public class MakoSharkEntity extends PathfinderMob implements GeoEntity {
          e -> e.getType().is(DwurdySharksEntityTypeTags.MAKO_SHARK_PREY)));
       this.targetSelector.addGoal(34, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(MakoSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(MakoSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(MakoSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(MakoSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(34, new TemptGoal(this, 1.0, Ingredient.of(new ItemLike[]{(ItemLike)DwurdySharksModItems.FISH_BUCKET.get()}), false));
@@ -239,7 +239,7 @@ public class MakoSharkEntity extends PathfinderMob implements GeoEntity {
 
    public void awardKillScore(Entity entity, int score, DamageSource damageSource) {
       super.awardKillScore(entity, score, damageSource);
-      MakoSharkThisEntityKillsAnotherOneProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ());
+      SharkLootProcedure.dropKillTrophy(this, entity, damageSource);
    }
 
    public void baseTick() {

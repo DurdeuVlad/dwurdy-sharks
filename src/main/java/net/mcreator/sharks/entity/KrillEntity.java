@@ -3,7 +3,6 @@ package net.mcreator.sharks.entity;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksBiomeTags;
 import net.mcreator.sharks.init.DwurdySharksConfig;
-import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.procedures.StopRidingBoatProcedure;
 import net.mcreator.sharks.procedures.KrillOnEntityTickUpdateProcedure;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -13,7 +12,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
@@ -34,8 +32,6 @@ import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
 import net.minecraft.world.entity.ai.goal.TryFindWaterGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.Blocks;
@@ -133,11 +129,6 @@ public class KrillEntity extends PathfinderMob implements GeoEntity {
       this.goalSelector.addGoal(6, new AvoidEntityGoal(this, NurseSharkEntity.class, 6.0F, 1.0, 1.2));
       this.goalSelector.addGoal(7, new AvoidEntityGoal(this, LivingEntity.class, 6.0F, 1.0, 1.2));
       this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
-   }
-
-   protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource source, boolean recentlyHitIn) {
-      super.dropCustomDeathLoot(serverLevel, source, recentlyHitIn);
-      this.spawnAtLocation(new ItemStack((ItemLike)DwurdySharksModItems.KRILL_ITEM.get()));
    }
 
    public SoundEvent getAmbientSound() {

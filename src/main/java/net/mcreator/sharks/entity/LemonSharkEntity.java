@@ -169,11 +169,11 @@ public class LemonSharkEntity extends Animal implements GeoEntity {
          e -> e.getType().is(DwurdySharksEntityTypeTags.LEMON_SHARK_PREY)));
       this.targetSelector.addGoal(11, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(LemonSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(LemonSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(LemonSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(LemonSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(12, new TemptGoal(this, 1.0, Ingredient.of(new ItemLike[]{(ItemLike)DwurdySharksModItems.FISH_BUCKET.get()}), false));

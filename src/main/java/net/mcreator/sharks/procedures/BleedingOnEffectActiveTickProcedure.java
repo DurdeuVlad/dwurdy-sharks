@@ -1,6 +1,8 @@
 package net.mcreator.sharks.procedures;
 
+import java.util.List;
 import java.util.Set;
+import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksEntityTypeTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -21,8 +23,6 @@ public final class BleedingOnEffectActiveTickProcedure {
    private static final Set<Item> CHAINMAIL = Set.of(
       Items.CHAINMAIL_HELMET, Items.CHAINMAIL_CHESTPLATE, Items.CHAINMAIL_LEGGINGS, Items.CHAINMAIL_BOOTS);
    private static final String DAMAGE_COOLDOWN_KEY = "dwurdysharks_bleed_until";
-   private static final int DAMAGE_INTERVAL_TICKS = 60;
-   private static final double SCENT_RANGE = 12.0;
 
    private BleedingOnEffectActiveTickProcedure() {
    }
@@ -30,17 +30,18 @@ public final class BleedingOnEffectActiveTickProcedure {
    public static void execute(LivingEntity entity) {
       if (!(entity.level() instanceof ServerLevel level) || !entity.isAlive()
          || entity instanceof Player player && (player.getAbilities().instabuild || player.isSpectator())
-         || isWearingChainmail(entity)) {
+         || isWearingChainmail(entity) || !BleedingGlobalProcedure.canBleed(entity)) {
          return;
       }
-      for (Mob mob : level.getEntitiesOfClass(Mob.class, entity.getBoundingBox().inflate(SCENT_RANGE),
+      int scentRange = DwurdySharksConfig.BLOOD_SCENT_RANGE_BLOCKS.get();
+      for (Mob mob : scentRange <= 0 ? List.<Mob>of() : level.getEntitiesOfClass(Mob.class, entity.getBoundingBox().inflate(scentRange),
          e -> e.getType().is(DwurdySharksEntityTypeTags.SMELLS_BLOOD))) {
          if (!(mob instanceof TamableAnimal tamable && tamable.isTame())) {
             SharkAggroProcedure.considerTarget(mob, entity);
          }
       }
-      if (EntityCooldown.tryStart(entity, DAMAGE_COOLDOWN_KEY, DAMAGE_INTERVAL_TICKS)) {
-         entity.hurt(bleedingDamage(level), 1.0F);
+      if (EntityCooldown.tryStart(entity, DAMAGE_COOLDOWN_KEY, DwurdySharksConfig.ticks(DwurdySharksConfig.BLEEDING_INTERVAL_SECONDS))) {
+         entity.hurt(bleedingDamage(level), DwurdySharksConfig.BLEEDING_DAMAGE_PER_HIT.get().floatValue());
       }
    }
 

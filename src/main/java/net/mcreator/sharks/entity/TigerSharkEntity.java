@@ -163,11 +163,11 @@ public class TigerSharkEntity extends PathfinderMob implements GeoEntity {
          e -> e.getType().is(DwurdySharksEntityTypeTags.TIGER_SHARK_PREY)));
       this.targetSelector.addGoal(13, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(TigerSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(TigerSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(TigerSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(TigerSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(14, new LookAtPlayerGoal(this, WaterAnimal.class, 16.0F));

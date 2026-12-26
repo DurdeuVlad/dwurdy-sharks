@@ -1,5 +1,6 @@
 package net.mcreator.sharks.procedures;
 
+import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,7 +34,7 @@ public class SharkToothClubLivingEntityIsHitWithToolProcedure {
          }
 
          if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING, 240, 1, false, true));
+            BleedingGlobalProcedure.wound(_entity, DwurdySharksConfig.WEAPON_WOUND_SECONDS.get(), 1, false, true);
          }
       }
    }

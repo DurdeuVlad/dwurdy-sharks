@@ -15,7 +15,7 @@ import net.mcreator.sharks.procedures.MegalodonOnEntityTickUpdateProcedure;
 import net.mcreator.sharks.procedures.MegalodonOnInitialEntitySpawnProcedure;
 import net.mcreator.sharks.procedures.MegalodonPlayerCollidesWithThisEntityProcedure;
 import net.mcreator.sharks.procedures.MegalodonRightClickedOnEntityProcedure;
-import net.mcreator.sharks.procedures.MegalodonThisEntityKillsAnotherOneProcedure;
+import net.mcreator.sharks.procedures.SharkLootProcedure;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -161,11 +161,11 @@ public class MegalodonEntity extends PathfinderMob implements GeoEntity {
          e -> e.getType().is(DwurdySharksEntityTypeTags.MEGALODON_PREY)));
       this.targetSelector.addGoal(21, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(MegalodonEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(MegalodonEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(MegalodonEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(MegalodonEntity.this);
          }
       });
       this.goalSelector.addGoal(22, new LookAtPlayerGoal(this, WaterAnimal.class, 16.0F));
@@ -234,7 +234,7 @@ public class MegalodonEntity extends PathfinderMob implements GeoEntity {
 
    public void awardKillScore(Entity entity, int score, DamageSource damageSource) {
       super.awardKillScore(entity, score, damageSource);
-      MegalodonThisEntityKillsAnotherOneProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), entity);
+      SharkLootProcedure.dropKillTrophy(this, entity, damageSource);
    }
 
    public void baseTick() {

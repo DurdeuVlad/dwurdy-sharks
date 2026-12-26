@@ -159,11 +159,11 @@ public class ShrakEntity extends PathfinderMob implements GeoEntity {
          e -> e.getType().is(DwurdySharksEntityTypeTags.GREATWHITESHARK_PREY)));
       this.targetSelector.addGoal(11, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(ShrakEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(ShrakEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(ShrakEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(ShrakEntity.this);
          }
       });
       this.goalSelector.addGoal(12, new LookAtPlayerGoal(this, WaterAnimal.class, 16.0F));
