@@ -19,9 +19,27 @@
 *   **Wild sharks despawn again.** The upstream 1.21 build kept every large shark loaded forever ([issue #7](https://github.com/PaoloBen/BensSharks/issues/7)). Here wild sharks despawn like vanilla water mobs, while tamed, named and bucket-released ones stay.
 *   **Sharks stay in the ocean.** Natural spawns are limited to the `dwurdysharks:shark_spawning_oceans` biome tag, so no more bull sharks in rivers. Datapacks and modded biomes can extend the tag.
 *   **Spawn caps that hold.** Local and whole-dimension caps for large sharks and small fish. A 2,000-attempt spawn storm settled at 8 admitted sharks.
-*   **Tune everything.** `dwurdysharks-server.toml` has per-species spawn switches, damage, speed and max health per species, global multipliers, despawn distance, dryout timing, item eating, aggro range, and an opt-in mode where large sharks ram occupied boats until they break.
+*   **Make it your own, without code.** Every setting can be changed while the server runs with `/dwurdysharks config`, or in one commented file. See below.
 *   **Shader friendly.** Sharks render correctly with shader packs such as Iris.
 *   **Translated:** English, Spanish and Simplified Chinese.
+
+## Customize it
+
+`/dwurdysharks config` lists, explains, changes and resets every setting, in game, from the console or from a command block. It is for operators, or for anyone with the permission `dwurdysharks.config`. Some things you can decide:
+
+*   **Land mines:** spare blocks, change the power and the fuse, or switch them off.
+*   **Danger:** which species hunt players, how hard they bite, and how bleeding works.
+*   **Oceans:** which species spawn, how many, and in which dimensions they never do.
+*   **Every species:** damage, speed and maximum health.
+*   **Taming, feeding and trading:** the chance to tame, the wait between feedings, and the price of the Shark Plush.
+*   **Loot:** what sharks drop, or give you when fed, comes from loot tables, so a datapack can replace it.
+
+The defaults are the normal way to play. The settings are in `dwurdysharks-server.toml`:
+
+| Minecraft | File | What a modpack ships |
+| --- | --- | --- |
+| 26.1.2 and 1.21.1 | <code>config/</code> | the same file |
+| 1.20.1 | <code>serverconfig/</code> inside the world folder | <code>defaultconfigs/dwurdysharks-server.toml</code> |
 
 ## Game rules
 
