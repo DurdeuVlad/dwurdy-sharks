@@ -8,6 +8,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import net.mcreator.sharks.DwurdySharksMod;
 import net.minecraft.core.BlockPos;
@@ -41,6 +42,7 @@ public class BehaviourGameTests {
    /** Part of the wall, two blocks from {@link #WATER}. */
    private static final BlockPos LAMP = CORNER.offset(0, 2, 2);
    private static final int CHUNKS = 2;
+   private static final int LOGGED_DIFFERENCES = 20;
 
    @GameTest(template = "dwurdysharksgametests.pool", batch = "behaviour", timeoutTicks = 3000)
    public static void behavesLikeTheRecord(GameTestHelper helper) {
@@ -76,6 +78,7 @@ public class BehaviourGameTests {
          throw new UncheckedIOException(e);
       }
       String section = "";
+      List<String> differences = new ArrayList<>();
       for (int i = 0; i < Math.max(now.size(), expected.size()); i++) {
          String is = i < now.size() ? now.get(i) : "(end)";
          String was = i < expected.size() ? expected.get(i) : "(end)";
@@ -83,8 +86,13 @@ public class BehaviourGameTests {
             section = is;
          }
          if (!is.equals(was)) {
-            helper.fail("line " + (i + 1) + " in " + section + " was <" + was + "> and is now <" + is + ">, see " + written.toAbsolutePath());
+            differences.add("line " + (i + 1) + " in " + section + " was <" + was + "> and is now <" + is + ">");
          }
+      }
+      // The log is all that is left of a run on GitHub, so it has to say enough to find the cause.
+      differences.stream().limit(LOGGED_DIFFERENCES).forEach(DwurdySharksMod.LOGGER::error);
+      if (!differences.isEmpty()) {
+         helper.fail(differences.size() + " lines differ from the record, first " + differences.getFirst() + ", see " + written.toAbsolutePath());
       }
    }
 
