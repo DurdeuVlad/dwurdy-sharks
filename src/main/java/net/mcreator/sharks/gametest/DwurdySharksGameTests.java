@@ -14,13 +14,14 @@ import net.mcreator.sharks.DwurdySharksMod;
 import net.mcreator.sharks.entity.BullSharkEntity;
 import net.mcreator.sharks.entity.NurseSharkEntity;
 import net.mcreator.sharks.entity.WhaleSharkEntity;
+import net.mcreator.sharks.entity.behavior.EatDroppedFood;
+import net.mcreator.sharks.entity.behavior.BoatRamming;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksModGameRules;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.mcreator.sharks.init.DwurdySharksBiomeTags;
 import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksEntityTypeTags;
-import net.mcreator.sharks.procedures.FollowIfTamedProcedure;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -208,7 +209,7 @@ public class DwurdySharksGameTests {
       shark.tame(owner);
       helper.runAtTickTime(3L, () -> {
          shark.getNavigation().stop();
-         FollowIfTamedProcedure.execute(level, shark.getX(), shark.getY(), shark.getZ(), shark);
+         shark.followOwner();
          helper.assertTrue(shark.getNavigation().getPath() == null, "tamed shark pathed toward owner standing on land");
 
          BlockPos waterPos = helper.absolutePos(new BlockPos(3, 2, 4));
@@ -220,11 +221,11 @@ public class DwurdySharksGameTests {
          );
          helper.assertTrue(
             !level.getEntitiesOfClass(Player.class, net.minecraft.world.phys.AABB.ofSize(shark.position(), 64.0, 64.0, 64.0), e -> true).isEmpty(),
-            "no player found in the procedure's 64-block AABB"
+            "no player found in the 64-block AABB"
          );
          helper.assertTrue(shark.isInWaterOrBubble(), "shark itself is not in water after ticking");
          shark.getNavigation().stop();
-         FollowIfTamedProcedure.execute(level, shark.getX(), shark.getY(), shark.getZ(), shark);
+         shark.followOwner();
          helper.assertTrue(shark.getNavigation().getPath() != null, "tamed shark did not path toward owner in water");
          helper.succeed();
       });
@@ -925,21 +926,19 @@ public class DwurdySharksGameTests {
       apple.setNoGravity(true);
       level.addFreshEntity(apple);
       try {
-         // Drive the procedure directly across every (tickCount + id) % 10 phase instead
+         // Drive the behaviour directly across every (tickCount + id) % 10 phase instead
          // of relying on entity tick timing — deterministic regardless of chunk ticking.
          DwurdySharksConfig.ITEM_EATING_ENABLED.set(false);
          for (int i = 0; i <= 10; i++) {
             shark.tickCount = i;
-            net.mcreator.sharks.procedures.EatDroppedItemProcedure.execute(level,
-               shark.getX(), shark.getY(), shark.getZ(), shark);
+            EatDroppedFood.tick(shark);
          }
          helper.assertTrue(apple.isAlive(),
             "dropped apple was eaten while itemEatingEnabled=false");
          DwurdySharksConfig.ITEM_EATING_ENABLED.set(true);
          for (int i = 0; i <= 10; i++) {
             shark.tickCount = i;
-            net.mcreator.sharks.procedures.EatDroppedItemProcedure.execute(level,
-               shark.getX(), shark.getY(), shark.getZ(), shark);
+            EatDroppedFood.tick(shark);
          }
          helper.assertTrue(!apple.isAlive(),
             "dropped apple survived direct eat calls next to an eater shark with itemEatingEnabled=true");
@@ -972,8 +971,7 @@ public class DwurdySharksGameTests {
          DwurdySharksConfig.SHARKS_ATTACK_BOATS.set(false);
          for (int i = 0; i <= 20; i++) {
             shark.tickCount = i;
-            net.mcreator.sharks.procedures.SharkAttackBoatProcedure.execute(level,
-               shark.getX(), shark.getY(), shark.getZ(), shark);
+            BoatRamming.tick(shark);
          }
          helper.assertTrue(boat.isAlive() && boat.getDamage() <= 0.0F,
             "occupied boat was damaged while sharksAttackBoats=false");
@@ -1005,13 +1003,12 @@ public class DwurdySharksGameTests {
       try {
          DwurdySharksConfig.SHARKS_ATTACK_BOATS.set(true);
          shark.tickCount = -shark.getId();
-         net.mcreator.sharks.procedures.SharkAttackBoatProcedure.execute(level,
-            shark.getX(), shark.getY(), shark.getZ(), shark);
+         BoatRamming.tick(shark);
          helper.assertTrue(boat.getDamage() > 0.0F,
-            "execute() at an aligned tick phase did not damage an occupied boat with sharksAttackBoats=true");
+            "tick() at an aligned tick phase did not damage an occupied boat with sharksAttackBoats=true");
          int calls = 0;
          while (boat.isAlive() && calls++ < 40) {
-            net.mcreator.sharks.procedures.SharkAttackBoatProcedure.checkBoatAttack(level, shark);
+            BoatRamming.ram(shark, true);
          }
          helper.assertTrue(!boat.isAlive(), "occupied boat survived " + calls + " direct ram calls");
          helper.succeed();
@@ -1039,7 +1036,7 @@ public class DwurdySharksGameTests {
       try {
          DwurdySharksConfig.SHARKS_ATTACK_BOATS.set(true);
          for (int i = 0; i < 10; i++) {
-            net.mcreator.sharks.procedures.SharkAttackBoatProcedure.checkBoatAttack(level, shark);
+            BoatRamming.ram(shark, true);
          }
          helper.assertTrue(boat.isAlive() && boat.getDamage() <= 0.0F,
             "unoccupied boat was attacked with sharksAttackBoats=true");
@@ -1072,7 +1069,7 @@ public class DwurdySharksGameTests {
       try {
          DwurdySharksConfig.SHARKS_ATTACK_BOATS.set(true);
          for (int i = 0; i < 10; i++) {
-            net.mcreator.sharks.procedures.SharkAttackBoatProcedure.checkBoatAttack(level, shark);
+            BoatRamming.ram(shark, true);
          }
          helper.assertTrue(boat.isAlive() && boat.getDamage() <= 0.0F,
             "tamed shark attacked an occupied boat with sharksAttackBoats=true");
@@ -1104,7 +1101,7 @@ public class DwurdySharksGameTests {
       try {
          DwurdySharksConfig.SHARKS_ATTACK_BOATS.set(true);
          for (int i = 0; i < 10 && chestBoat.isAlive(); i++) {
-            net.mcreator.sharks.procedures.SharkAttackBoatProcedure.checkBoatAttack(level, shark);
+            BoatRamming.ram(shark, true);
          }
          helper.assertTrue(chestBoat.getDamage() > 0.0F || !chestBoat.isAlive(),
             "occupied chest boat was never damaged with sharksAttackBoats=true");

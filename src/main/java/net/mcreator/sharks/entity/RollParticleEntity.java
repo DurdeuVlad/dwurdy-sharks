@@ -1,23 +1,23 @@
 package net.mcreator.sharks.entity;
 
+import java.util.List;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.AreaEffectCloud;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.AbstractArrow;
@@ -26,205 +26,152 @@ import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class RollParticleEntity extends PathfinderMob implements GeoEntity {
-   public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(RollParticleEntity.class, EntityDataSerializers.BOOLEAN);
-   public static final EntityDataAccessor<String> ANIMATION = SynchedEntityData.defineId(RollParticleEntity.class, EntityDataSerializers.STRING);
-   public static final EntityDataAccessor<String> TEXTURE = SynchedEntityData.defineId(RollParticleEntity.class, EntityDataSerializers.STRING);
-   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-   private boolean swinging;
+/** The ball a {@link GreaterAxodileEntity} rides while it rolls. It is gone as soon as nobody rides it, or soon after it touches water. */
+public class RollParticleEntity extends PathfinderMob implements OceanAnimal {
+   private static final AnimalVisuals.Slots SLOTS = new AnimalVisuals.Slots(
+      SynchedEntityData.defineId(RollParticleEntity.class, EntityDataSerializers.BOOLEAN),
+      SynchedEntityData.defineId(RollParticleEntity.class, EntityDataSerializers.STRING),
+      SynchedEntityData.defineId(RollParticleEntity.class, EntityDataSerializers.STRING));
+
+   private final AnimalVisuals visuals = new AnimalVisuals(this, SLOTS);
+   private static final RawAnimation ROLL = Animations.loop("roll");
+   private static final List<ResourceKey<DamageType>> IMMUNE_TO = List.of(
+      DamageTypes.IN_FIRE, DamageTypes.FALL, DamageTypes.CACTUS, DamageTypes.DROWN, DamageTypes.LIGHTNING_BOLT, DamageTypes.EXPLOSION,
+      DamageTypes.PLAYER_EXPLOSION, DamageTypes.TRIDENT, DamageTypes.FALLING_ANVIL, DamageTypes.DRAGON_BREATH, DamageTypes.WITHER,
+      DamageTypes.WITHER_SKULL, NeoForgeMod.POISON_DAMAGE);
+   private static final int TICKS_AFTER_WATER = 60;
    private int waterTicks;
-   private boolean lastloop;
-   private long lastSwing;
-   public String animationprocedure = "empty";
-   String prevAnim = "empty";
 
-   public RollParticleEntity(EntityType<RollParticleEntity> type, Level world) {
-      super(type, world);
+   public RollParticleEntity(EntityType<RollParticleEntity> type, Level level) {
+      super(type, level);
       this.xpReward = 0;
       this.setNoAi(true);
-         }
+   }
 
-   protected void defineSynchedData(Builder builder) {
+   public static AttributeSupplier.Builder createAttributes() {
+      return OceanAttributes.walker(0.3, 0.0, 0.0, 64.0)
+         .add(Attributes.STEP_HEIGHT, 4.6)
+         .add(Attributes.KNOCKBACK_RESISTANCE, 4.0)
+         .add(Attributes.ATTACK_KNOCKBACK, 2.5);
+   }
+
+   @Override
+   public AnimalVisuals visuals() {
+      return this.visuals;
+   }
+
+   @Override
+   public String defaultTexture() {
+      return "rollparticle";
+   }
+
+   @Override
+   protected void defineSynchedData(SynchedEntityData.Builder builder) {
       super.defineSynchedData(builder);
-      builder.define(SHOOT, false);
-      builder.define(ANIMATION, "undefined");
-      builder.define(TEXTURE, "rollparticle");
+      SLOTS.define(builder, this.defaultTexture());
    }
 
-   public void setTexture(String texture) {
-      this.entityData.set(TEXTURE, texture);
+   @Override
+   public void addAdditionalSaveData(CompoundTag tag) {
+      super.addAdditionalSaveData(tag);
+      this.visuals.save(tag);
    }
 
-   public String getTexture() {
-      return (String)this.entityData.get(TEXTURE);
+   @Override
+   public void readAdditionalSaveData(CompoundTag tag) {
+      super.readAdditionalSaveData(tag);
+      this.visuals.load(tag);
    }
 
-   protected void registerGoals() {
-      super.registerGoals();
+   @Override
+   public void tick() {
+      this.visuals.tick();
+      super.tick();
    }
 
-   public void playStepSound(BlockPos pos, BlockState blockIn) {
-      this.playSound((SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.minecart.riding")), 0.15F, 1.0F);
-   }
-
-   public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.minecart.riding"));
-   }
-
-   public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.minecart.riding"));
-   }
-
-   public boolean hurt(DamageSource source, float amount) {
-      if (source.is(DamageTypes.IN_FIRE)) {
-         return false;
-      } else if (source.getDirectEntity() instanceof AbstractArrow) {
-         return false;
-      } else if (source.getDirectEntity() instanceof Player) {
-         return false;
-      } else if (source.getDirectEntity() instanceof ThrownPotion
-         || source.getDirectEntity() instanceof AreaEffectCloud
-         || source.typeHolder().is(NeoForgeMod.POISON_DAMAGE)) {
-         return false;
-      } else if (source.is(DamageTypes.FALL)) {
-         return false;
-      } else if (source.is(DamageTypes.CACTUS)) {
-         return false;
-      } else if (source.is(DamageTypes.DROWN)) {
-         return false;
-      } else if (source.is(DamageTypes.LIGHTNING_BOLT)) {
-         return false;
-      } else if (source.is(DamageTypes.EXPLOSION) || source.is(DamageTypes.PLAYER_EXPLOSION)) {
-         return false;
-      } else if (source.is(DamageTypes.TRIDENT)) {
-         return false;
-      } else if (source.is(DamageTypes.FALLING_ANVIL)) {
-         return false;
-      } else if (source.is(DamageTypes.DRAGON_BREATH)) {
-         return false;
-      } else {
-         return !source.is(DamageTypes.WITHER) && !source.is(DamageTypes.WITHER_SKULL) ? super.hurt(source, amount) : false;
-      }
-   }
-
-   public boolean ignoreExplosion(Explosion explosion) {
-      return true;
-   }
-
-   public boolean fireImmune() {
-      return true;
-   }
-
-   public void addAdditionalSaveData(CompoundTag compound) {
-      super.addAdditionalSaveData(compound);
-      compound.putString("Texture", this.getTexture());
-   }
-
-   public void readAdditionalSaveData(CompoundTag compound) {
-      super.readAdditionalSaveData(compound);
-      if (compound.contains("Texture")) {
-         this.setTexture(compound.getString("Texture"));
-      }
-   }
-
-   public void baseTick() {
-      super.baseTick();
-      if (!this.isVehicle() && !this.level().isClientSide()) {
-         this.discard();
-      } else if (!this.level().isClientSide() && (this.waterTicks > 0 || this.isInWaterOrBubble()) && ++this.waterTicks >= 60) {
-         this.discard();
-      }
-   }
-
-   public EntityDimensions getDefaultDimensions(Pose pose) {
-      return super.getDefaultDimensions(pose).scale(0.1F);
-   }
-
-   public boolean isPushable() {
-      return false;
-   }
-
-   protected void doPush(Entity entityIn) {
-   }
-
-   protected void pushEntities() {
-   }
-
+   @Override
    public void aiStep() {
       super.aiStep();
       this.updateSwingTime();
    }
 
-   public static void init(RegisterSpawnPlacementsEvent event) {
-   }
-
-   public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {
-      net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder builder = Mob.createMobAttributes();
-      builder = builder.add(Attributes.MOVEMENT_SPEED, 0.3);
-      builder = builder.add(Attributes.MAX_HEALTH, 0.0);
-      builder = builder.add(Attributes.ARMOR, 0.0);
-      builder = builder.add(Attributes.ATTACK_DAMAGE, 0.0);
-      builder = builder.add(Attributes.FOLLOW_RANGE, 64.0);
-      builder = builder.add(Attributes.STEP_HEIGHT, 4.6);
-      builder = builder.add(Attributes.KNOCKBACK_RESISTANCE, 4.0);
-      return builder.add(Attributes.ATTACK_KNOCKBACK, 2.5);
-   }
-
-   private PlayState movementPredicate(AnimationState event) {
-      return this.animationprocedure.equals("empty") ? event.setAndContinue(RawAnimation.begin().thenLoop("roll")) : PlayState.STOP;
-   }
-
-   private PlayState procedurePredicate(AnimationState event) {
-      if (!this.animationprocedure.equals("empty") && event.getController().getAnimationState() == State.STOPPED
-         || !this.animationprocedure.equals(this.prevAnim) && !this.animationprocedure.equals("empty")) {
-         if (!this.animationprocedure.equals(this.prevAnim)) {
-            event.getController().forceAnimationReset();
-         }
-
-         event.getController().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
-         if (event.getController().getAnimationState() == State.STOPPED) {
-            this.animationprocedure = "empty";
-            event.getController().forceAnimationReset();
-         }
-      } else if (this.animationprocedure.equals("empty")) {
-         this.prevAnim = "empty";
-         return PlayState.STOP;
-      }
-
-      this.prevAnim = this.animationprocedure;
-      return PlayState.CONTINUE;
-   }
-
-   public String getSyncedAnimation() {
-      return (String)this.entityData.get(ANIMATION);
-   }
-
-   public void setAnimation(String animation) {
-      // Already idle: resending "empty" every tick would only produce entity data packets.
-      if ("empty".equals(animation) && "empty".equals(this.animationprocedure) && "undefined".equals(this.getSyncedAnimation())) {
+   @Override
+   public void baseTick() {
+      super.baseTick();
+      if (this.level().isClientSide()) {
          return;
       }
-
-      this.entityData.set(ANIMATION, animation);
+      if (this.waterTicks > 0 || this.isInWaterOrBubble()) {
+         this.waterTicks++;
+      }
+      if (!this.isVehicle() || this.waterTicks >= TICKS_AFTER_WATER) {
+         this.discard();
+      }
    }
 
-   public void registerControllers(ControllerRegistrar data) {
-      data.add(new AnimationController(this, "movement", 4, this::movementPredicate));
-      data.add(new AnimationController(this, "procedure", 4, this::procedurePredicate));
+   /** Players, projectiles and most accidents can not hurt it, so that nobody stops the roll by breaking the ball. */
+   @Override
+   public boolean hurt(DamageSource source, float amount) {
+      Entity direct = source.getDirectEntity();
+      if (direct instanceof AbstractArrow || direct instanceof Player || direct instanceof ThrownPotion || direct instanceof AreaEffectCloud) {
+         return false;
+      }
+      return IMMUNE_TO.stream().noneMatch(source::is) && super.hurt(source, amount);
    }
 
-   public AnimatableInstanceCache getAnimatableInstanceCache() {
-      return this.cache;
+   @Override
+   public boolean ignoreExplosion(Explosion explosion) {
+      return true;
+   }
+
+   @Override
+   public boolean fireImmune() {
+      return true;
+   }
+
+   @Override
+   protected EntityDimensions getDefaultDimensions(Pose pose) {
+      return super.getDefaultDimensions(pose).scale(0.1F);
+   }
+
+   @Override
+   public boolean isPushable() {
+      return false;
+   }
+
+   @Override
+   protected void doPush(Entity other) {
+   }
+
+   @Override
+   protected void pushEntities() {
+   }
+
+   @Override
+   protected void playStepSound(BlockPos pos, BlockState state) {
+      this.playSound(SoundEvents.MINECART_RIDING, 0.15F, 1.0F);
+   }
+
+   @Override
+   protected SoundEvent getHurtSound(DamageSource source) {
+      return SoundEvents.MINECART_RIDING;
+   }
+
+   @Override
+   protected SoundEvent getDeathSound() {
+      return SoundEvents.MINECART_RIDING;
+   }
+
+   @Override
+   public RawAnimation movementAnimation(AnimationState<?> state) {
+      return ROLL;
+   }
+
+   @Override
+   public boolean hasBiteAnimation() {
+      return false;
    }
 }

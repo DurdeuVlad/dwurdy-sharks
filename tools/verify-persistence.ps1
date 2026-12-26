@@ -2,16 +2,15 @@ $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent $PSScriptRoot
 $entityDir = Join-Path $root 'src/main/java/net/mcreator/sharks/entity'
-$land = Get-Content (Join-Path $entityDir 'LandSharkEntity.java') -Raw
-$nurse = Get-Content (Join-Path $entityDir 'NurseSharkEntity.java') -Raw
-
-foreach ($source in @($land, $nurse)) {
-    if ($source -notmatch 'removeWhenFarAway\s*\([^)]*\)\s*\{\s*return\s+!this\.isTame\(\);') {
-        throw 'Tamable shark despawn guard is missing or no longer tame-aware.'
-    }
+$tameable = Get-Content (Join-Path $entityDir 'TameableShark.java') -Raw
+if ($tameable -notmatch 'removeWhenFarAway\s*\([^)]*\)\s*\{\s*return\s+!this\.isTame\(\);') {
+    throw 'Tamable shark despawn guard is missing or no longer tame-aware.'
+}
+foreach ($name in @('LandSharkEntity', 'NurseSharkEntity')) {
+    if ((Get-Content (Join-Path $entityDir "$name.java") -Raw) -notmatch 'extends TameableShark') { throw "$name must extend TameableShark." }
 }
 
-$persistenceCalls = Get-ChildItem $entityDir -Filter '*.java' -File |
+$persistenceCalls = Get-ChildItem $entityDir -Filter '*.java' -File -Recurse |
     Select-String -Pattern 'setPersistenceRequired\s*\('
 if ($persistenceCalls) {
     $paths = ($persistenceCalls | ForEach-Object { $_.Path }) -join ', '

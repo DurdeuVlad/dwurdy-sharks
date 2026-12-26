@@ -4,12 +4,10 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.mcreator.sharks.entity.BlacktipReefSharkEntity;
 import net.mcreator.sharks.entity.model.BlacktipReefSharkModel;
-import net.mcreator.sharks.procedures.BlacktipReefSharkEntityVisualScaleProcedure;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider.Context;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.level.Level;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
@@ -35,11 +33,7 @@ public class BlacktipReefSharkRenderer extends GeoEntityRenderer<BlacktipReefSha
       int packedOverlay,
       int color
    ) {
-      Level world = entity.level();
-      double x = entity.getX();
-      double y = entity.getY();
-      double z = entity.getZ();
-      float scale = (float)BlacktipReefSharkEntityVisualScaleProcedure.execute(entity);
+      float scale = entity.isBaby() ? 0.5F : 1.0F;
       this.scaleHeight = scale;
       this.scaleWidth = scale;
       super.preRender(poseStack, entity, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, color);

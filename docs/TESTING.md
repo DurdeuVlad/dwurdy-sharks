@@ -13,13 +13,9 @@ Run the static regression guards as well:
 
 ```powershell
 pwsh -NoProfile -File tools/verify-persistence.ps1
-pwsh -NoProfile -File tools/verify-spawn-procedures.ps1
-pwsh -NoProfile -File tools/verify-dryout.ps1
 pwsh -NoProfile -File tools/verify-ocean-spawns.ps1
 pwsh -NoProfile -File tools/verify-spawn-caps.ps1
-pwsh -NoProfile -File tools/verify-ai-goals.ps1
-pwsh -NoProfile -File tools/verify-dimensions.ps1
-pwsh -NoProfile -File tools/verify-hot-path.ps1
+pwsh -NoProfile -File tools/verify-performance.ps1
 pwsh -NoProfile -File tools/verify-config.ps1
 ```
 

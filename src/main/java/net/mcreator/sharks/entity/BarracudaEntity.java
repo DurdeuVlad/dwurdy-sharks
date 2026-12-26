@@ -1,364 +1,130 @@
 package net.mcreator.sharks.entity;
 
-import javax.annotation.Nullable;
-import net.mcreator.sharks.init.DwurdySharksModEntities;
+import net.mcreator.sharks.entity.ai.BiteGoal;
+import net.mcreator.sharks.entity.ai.HuntPlayersGoal;
+import net.mcreator.sharks.entity.ai.HuntPreyGoal;
+import net.mcreator.sharks.entity.ai.OceanGoals;
+import net.mcreator.sharks.entity.behavior.BoatRamming;
+import net.mcreator.sharks.entity.behavior.Dryout;
+import net.mcreator.sharks.entity.behavior.EatDroppedFood;
+import net.mcreator.sharks.entity.behavior.Nearby;
 import net.mcreator.sharks.init.DwurdySharksEntityTypeTags;
-import net.mcreator.sharks.init.DwurdySharksBiomeTags;
-import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModItems;
-import net.mcreator.sharks.procedures.SharkAttackBoatProcedure;
-import net.mcreator.sharks.procedures.StopRidingBoatProcedure;
-import net.mcreator.sharks.procedures.BarracudaSprintProcedure;
-import net.mcreator.sharks.procedures.BarracudaEatProcedure;
-import net.mcreator.sharks.procedures.AggressiveSharksProcedureProcedure;
-import net.mcreator.sharks.procedures.BarracudaEntityIsHurtProcedure;
-import net.mcreator.sharks.procedures.BarracudaOnEntityTickUpdateProcedure;
-import net.mcreator.sharks.procedures.BarracudaOnInitialEntitySpawnProcedure;
+import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.mcreator.sharks.item.SharkBucketItem;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
-import net.minecraft.network.syncher.EntityDataSerializers;
-import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
-import net.minecraft.world.DifficultyInstance;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.PathfinderMob;
-import net.minecraft.world.entity.Pose;
-import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.SpawnPlacementTypes;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.control.MoveControl;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
-import net.minecraft.world.entity.ai.goal.RandomSwimmingGoal;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
-import net.minecraft.world.entity.ai.navigation.WaterBoundPathNavigation;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.levelgen.Heightmap.Types;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.neoforged.neoforge.common.NeoForgeMod;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import net.neoforged.neoforge.fluids.FluidType;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class BarracudaEntity extends PathfinderMob implements GeoEntity {
-   public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(BarracudaEntity.class, EntityDataSerializers.BOOLEAN);
-   public static final EntityDataAccessor<String> ANIMATION = SynchedEntityData.defineId(BarracudaEntity.class, EntityDataSerializers.STRING);
-   public static final EntityDataAccessor<String> TEXTURE = SynchedEntityData.defineId(BarracudaEntity.class, EntityDataSerializers.STRING);
-   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-   private boolean swinging;
-   private boolean lastloop;
-   private long lastSwing;
-   public String animationprocedure = "empty";
-   String prevAnim = "empty";
+/** The barracuda. It bursts forward when prey, or a player it hunts, is near. */
+public class BarracudaEntity extends SwimmingAnimal {
+   private static final int BURST_INTERVAL_TICKS = 10;
+   private static final double FAR_SIDE = 16.0;
+   private static final double MID_SIDE = 12.0;
+   private static final double CLOSE_SIDE = 6.0;
 
-   public BarracudaEntity(EntityType<BarracudaEntity> type, Level world) {
-      super(type, world);
-      this.xpReward = 2;
-      this.setNoAi(false);
-      this.setPathfindingMalus(PathType.WATER, 0.0F);
-      this.moveControl = new MoveControl(this) {
-         public void tick() {
-            if (BarracudaEntity.this.isInWater()) {
-               BarracudaEntity.this.setDeltaMovement(BarracudaEntity.this.getDeltaMovement().add(0.0, 0.005, 0.0));
-            }
-
-            if (this.operation == Operation.MOVE_TO && !BarracudaEntity.this.getNavigation().isDone()) {
-               double dx = this.wantedX - BarracudaEntity.this.getX();
-               double dy = this.wantedY - BarracudaEntity.this.getY();
-               double dz = this.wantedZ - BarracudaEntity.this.getZ();
-               float f = (float)(Mth.atan2(dz, dx) * (180.0 / Math.PI)) - 90.0F;
-               float f1 = (float)(this.speedModifier * BarracudaEntity.this.getAttribute(Attributes.MOVEMENT_SPEED).getValue());
-               BarracudaEntity.this.setYRot(this.rotlerp(BarracudaEntity.this.getYRot(), f, 10.0F));
-               BarracudaEntity.this.yBodyRot = BarracudaEntity.this.getYRot();
-               BarracudaEntity.this.yHeadRot = BarracudaEntity.this.getYRot();
-               if (BarracudaEntity.this.isInWater()) {
-                  BarracudaEntity.this.setSpeed((float)BarracudaEntity.this.getAttribute(Attributes.MOVEMENT_SPEED).getValue());
-                  float f2 = -((float)(Mth.atan2(dy, (float)Math.sqrt(dx * dx + dz * dz)) * (180.0 / Math.PI)));
-                  f2 = Mth.clamp(Mth.wrapDegrees(f2), -85.0F, 85.0F);
-                  BarracudaEntity.this.setXRot(this.rotlerp(BarracudaEntity.this.getXRot(), f2, 5.0F));
-                  float f3 = Mth.cos(BarracudaEntity.this.getXRot() * (float) (Math.PI / 180.0));
-                  BarracudaEntity.this.setZza(f3 * f1);
-                  BarracudaEntity.this.setYya((float)(f1 * dy));
-               } else {
-                  BarracudaEntity.this.setSpeed(f1 * 0.05F);
-               }
-            } else {
-               BarracudaEntity.this.setSpeed(0.0F);
-               BarracudaEntity.this.setYya(0.0F);
-               BarracudaEntity.this.setZza(0.0F);
-            }
-         }
-      };
+   public BarracudaEntity(EntityType<BarracudaEntity> type, Level level) {
+      super(type, level, 2);
    }
 
-   protected void defineSynchedData(Builder builder) {
-      super.defineSynchedData(builder);
-      builder.define(SHOOT, false);
-      builder.define(ANIMATION, "undefined");
-      builder.define(TEXTURE, "barracuda");
+   public static AttributeSupplier.Builder createAttributes() {
+      return OceanAttributes.swimmer(1.25, 8.0, 6.0, 16.0);
    }
 
-   public void setTexture(String texture) {
-      this.entityData.set(TEXTURE, texture);
+   @Override
+   public String defaultTexture() {
+      return "barracuda";
    }
 
-   public String getTexture() {
-      return (String)this.entityData.get(TEXTURE);
+   @Override
+   protected float bodyScale() {
+      return 1.2F;
    }
 
-   protected PathNavigation createNavigation(Level world) {
-      return new WaterBoundPathNavigation(this, world);
-   }
-
+   @Override
    protected void registerGoals() {
-      super.registerGoals();
-      this.goalSelector.addGoal(1, new AvoidEntityGoal(this, MakoSharkEntity.class, 16.0F, 1.0, 1.0));
-      this.targetSelector.addGoal(3, new HurtByTargetGoal(this, new Class[0]));
-      this.goalSelector
-         .addGoal(
-            4,
-            new MeleeAttackGoal(this, 1.0, false) {
-               protected boolean canPerformAttack(LivingEntity entity) {
-                  return this.isTimeToAttack()
-                     && this.mob.distanceToSqr(entity) < this.mob.getBbWidth() * this.mob.getBbWidth() + entity.getBbWidth()
-                     && this.mob.getSensing().hasLineOfSight(entity);
-               }
-            }
-         );
-      this.targetSelector.addGoal(5, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, true,
-         e -> e.getType().is(DwurdySharksEntityTypeTags.BARRACUDA_PREY)));
-      this.targetSelector.addGoal(16, new NearestAttackableTargetGoal(this, Player.class, true, true) {
-         public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BarracudaEntity.this);
-         }
-
-         public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BarracudaEntity.this);
-         }
-      });
-      this.goalSelector.addGoal(16, new AvoidEntityGoal(this, AxodileEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(17, new AvoidEntityGoal(this, BaskingSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(18, new AvoidEntityGoal(this, BlacktipReefSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(19, new AvoidEntityGoal(this, BlueSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(20, new AvoidEntityGoal(this, BonnetheadSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(21, new AvoidEntityGoal(this, BullSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(22, new AvoidEntityGoal(this, GreaterAxodileEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(23, new AvoidEntityGoal(this, GreenlandSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(24, new AvoidEntityGoal(this, LandSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(25, new AvoidEntityGoal(this, LemonSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(26, new AvoidEntityGoal(this, MegalodonEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(27, new AvoidEntityGoal(this, NurseSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(28, new AvoidEntityGoal(this, ShrakEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(29, new AvoidEntityGoal(this, TigerSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(30, new AvoidEntityGoal(this, WhaleSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(31, new AvoidEntityGoal(this, WhitetipSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(32, new RandomSwimmingGoal(this, 1.0, 40));
+      OceanGoals.flee(this, 1, 16.0F, 1.0, 1.0, MakoSharkEntity.class);
+      this.targetSelector.addGoal(3, new HurtByTargetGoal(this));
+      this.goalSelector.addGoal(4, new BiteGoal(this, 1.0));
+      this.targetSelector.addGoal(5, new HuntPreyGoal(this, DwurdySharksEntityTypeTags.BARRACUDA_PREY));
+      this.targetSelector.addGoal(16, new HuntPlayersGoal(this));
+      OceanGoals.flee(this, 16, 6.0F, 1.0, 1.2,
+         AxodileEntity.class, BaskingSharkEntity.class, BlacktipReefSharkEntity.class, BlueSharkEntity.class, BonnetheadSharkEntity.class,
+         BullSharkEntity.class, GreaterAxodileEntity.class, GreenlandSharkEntity.class, LandSharkEntity.class, LemonSharkEntity.class,
+         MegalodonEntity.class, NurseSharkEntity.class, ShrakEntity.class, TigerSharkEntity.class, WhaleSharkEntity.class,
+         WhitetipSharkEntity.class);
+      OceanGoals.roam(this, 32);
    }
 
-   public SoundEvent getAmbientSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.ambient"));
+   @Override
+   protected void behave() {
+      Dryout.tick(this);
+      this.moveOnLand();
+      EatDroppedFood.tickPicky(this, food -> !food.is(DwurdySharksModItems.RAW_BARRACUDA.get()) && !food.is(DwurdySharksModItems.COOKED_BARRACUDA.get()));
+      this.burstForward();
+      BoatRamming.tick(this);
    }
 
-   public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.hurt"));
-   }
-
-   public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.tropical_fish.death"));
-   }
-
-   public boolean hurt(DamageSource source, float amount) {
-      BarracudaEntityIsHurtProcedure.execute();
-      Entity immediatesourceentity = source.getDirectEntity();
-      return super.hurt(source, amount);
-   }
-
-   public SpawnGroupData finalizeSpawn(ServerLevelAccessor world, DifficultyInstance difficulty, MobSpawnType reason, @Nullable SpawnGroupData livingdata) {
-      SpawnGroupData retval = super.finalizeSpawn(world, difficulty, reason, livingdata);
-      BarracudaOnInitialEntitySpawnProcedure.execute(world, this.getX(), this.getY(), this.getZ(), this);
-      return retval;
-   }
-
-   public void addAdditionalSaveData(CompoundTag compound) {
-      super.addAdditionalSaveData(compound);
-      compound.putString("Texture", this.getTexture());
-   }
-
-   public void readAdditionalSaveData(CompoundTag compound) {
-      super.readAdditionalSaveData(compound);
-      if (compound.contains("Texture")) {
-         this.setTexture(compound.getString("Texture"));
+   private void moveOnLand() {
+      if (!this.isInWaterOrBubble()) {
+         this.setAnimation(this.hasEffect(DwurdySharksModMobEffects.FRENZY) && !this.isInWaterRainOrBubble() ? "sprint" : "land");
       }
    }
 
-   public InteractionResult mobInteract(Player sourceentity, InteractionHand hand) {
-      ItemStack itemstack = sourceentity.getItemInHand(hand);
-      InteractionResult retval = InteractionResult.sidedSuccess(this.level().isClientSide());
-      super.mobInteract(sourceentity, hand);
-      double x = this.getX();
-      double y = this.getY();
-      double z = this.getZ();
-      Level world = this.level();
-      SharkBucketItem.pickUp(this, sourceentity, DwurdySharksModItems.BARRACUDA_BUCKET.get());
-      return retval;
-   }
-
-   public void baseTick() {
-      super.baseTick();
-      BarracudaOnEntityTickUpdateProcedure.execute(this.level(), this);
-      BarracudaEatProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
-      BarracudaSprintProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
-      SharkAttackBoatProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), this);
-      StopRidingBoatProcedure.execute(this);
-   }
-
-   public EntityDimensions getDefaultDimensions(Pose pose) {
-      return super.getDefaultDimensions(pose).scale(1.2F);
-   }
-
-   public boolean canDrownInFluidType(FluidType type) {
-      return false;
-   }
-
-   public boolean checkSpawnObstruction(LevelReader world) {
-      return world.isUnobstructed(this);
-   }
-
-   public boolean isPushedByFluid() {
-      return false;
-   }
-
-   public void aiStep() {
-      super.aiStep();
-      this.updateSwingTime();
-   }
-
-   public static void init(RegisterSpawnPlacementsEvent event) {
-      event.register(
-         (EntityType)DwurdySharksModEntities.BARRACUDA.get(),
-         SpawnPlacementTypes.IN_WATER,
-         Types.MOTION_BLOCKING_NO_LEAVES,
-         (entityType, world, reason, pos, random) -> world.getBlockState(pos).is(Blocks.WATER) && world.getBlockState(pos.above()).is(Blocks.WATER)
-            && (!DwurdySharksConfig.OCEAN_ONLY.get() || world.getBiome(pos).is(DwurdySharksBiomeTags.SHARK_SPAWNING_OCEANS)),
-         net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent.Operation.REPLACE
-      );
-   }
-
-   public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {
-      net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder builder = Mob.createMobAttributes();
-      builder = builder.add(Attributes.MOVEMENT_SPEED, 1.25);
-      builder = builder.add(Attributes.MAX_HEALTH, 8.0);
-      builder = builder.add(Attributes.ARMOR, 0.0);
-      builder = builder.add(Attributes.ATTACK_DAMAGE, 6.0);
-      builder = builder.add(Attributes.FOLLOW_RANGE, 16.0);
-      builder = builder.add(Attributes.STEP_HEIGHT, 0.6);
-      return builder.add(NeoForgeMod.SWIM_SPEED, 1.25);
-   }
-
-   private PlayState movementPredicate(AnimationState event) {
-      if (!this.animationprocedure.equals("empty")) {
-         return PlayState.STOP;
-      } else if ((event.isMoving() || !(event.getLimbSwingAmount() > -0.15F) || !(event.getLimbSwingAmount() < 0.15F)) && !this.isSprinting()) {
-         return event.setAndContinue(RawAnimation.begin().thenLoop("swim"));
-      } else if (this.isInWaterOrBubble()) {
-         return event.setAndContinue(RawAnimation.begin().thenLoop("idle"));
-      } else {
-         return this.isSprinting()
-            ? event.setAndContinue(RawAnimation.begin().thenLoop("sprint"))
-            : event.setAndContinue(RawAnimation.begin().thenLoop("land"));
-      }
-   }
-
-   private PlayState attackingPredicate(AnimationState event) {
-      double d1 = this.getX() - this.xOld;
-      double d0 = this.getZ() - this.zOld;
-      float velocity = (float)Math.sqrt(d1 * d1 + d0 * d0);
-      if (this.getAttackAnim(event.getPartialTick()) > 0.0F && !this.swinging) {
-         this.swinging = true;
-         this.lastSwing = this.level().getGameTime();
-      }
-
-      if (this.swinging && this.lastSwing + 7L <= this.level().getGameTime()) {
-         this.swinging = false;
-      }
-
-      if (this.swinging && event.getController().getAnimationState() == State.STOPPED) {
-         event.getController().forceAnimationReset();
-         return event.setAndContinue(RawAnimation.begin().thenPlay("bite"));
-      } else {
-         return PlayState.CONTINUE;
-      }
-   }
-
-   private PlayState procedurePredicate(AnimationState event) {
-      if (!this.animationprocedure.equals("empty") && event.getController().getAnimationState() == State.STOPPED
-         || !this.animationprocedure.equals(this.prevAnim) && !this.animationprocedure.equals("empty")) {
-         if (!this.animationprocedure.equals(this.prevAnim)) {
-            event.getController().forceAnimationReset();
-         }
-
-         event.getController().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
-         if (event.getController().getAnimationState() == State.STOPPED) {
-            this.animationprocedure = "empty";
-            event.getController().forceAnimationReset();
-         }
-      } else if (this.animationprocedure.equals("empty")) {
-         this.prevAnim = "empty";
-         return PlayState.STOP;
-      }
-
-      this.prevAnim = this.animationprocedure;
-      return PlayState.CONTINUE;
-   }
-
-   public String getSyncedAnimation() {
-      return (String)this.entityData.get(ANIMATION);
-   }
-
-   public void setAnimation(String animation) {
-      // Already idle: resending "empty" every tick would only produce entity data packets.
-      if ("empty".equals(animation) && "empty".equals(this.animationprocedure) && "undefined".equals(this.getSyncedAnimation())) {
+   private void burstForward() {
+      if (!Nearby.isTurnOf(this, BURST_INTERVAL_TICKS) || !this.isInWaterOrBubble()) {
          return;
       }
-
-      this.entityData.set(ANIMATION, animation);
+      if (this.isExcited()) {
+         this.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.FRENZY, 60, 2, true, false));
+         this.setAnimation("sprint");
+      } else {
+         this.setAnimation(AnimalVisuals.REST);
+         this.removeEffect(DwurdySharksModMobEffects.FRENZY);
+      }
    }
 
-   public void registerControllers(ControllerRegistrar data) {
-      data.add(new AnimationController(this, "movement", 4, this::movementPredicate));
-      data.add(new AnimationController(this, "attacking", 4, this::attackingPredicate));
-      data.add(new AnimationController(this, "procedure", 4, this::procedurePredicate));
+   /** Three tags say what excites a barracuda from close by, from further away and from the edge of its sight. */
+   private boolean isExcited() {
+      Player victim = this.getTarget() instanceof Player player && !player.getAbilities().instabuild && player.isInWaterOrBubble() ? player : null;
+      for (LivingEntity other : this.level().getEntitiesOfClass(LivingEntity.class, Nearby.cube(this, FAR_SIDE), other -> other != this)) {
+         EntityType<?> type = other.getType();
+         if (type.is(DwurdySharksEntityTypeTags.BARRACUDA_FRENZY_CLOSE)) {
+            if (this.isWithin(other, CLOSE_SIDE)) {
+               return true;
+            }
+         } else if (type.is(DwurdySharksEntityTypeTags.BARRACUDA_FRENZY_MID)) {
+            if (this.isWithin(other, MID_SIDE)) {
+               return true;
+            }
+         } else if (type.is(DwurdySharksEntityTypeTags.BARRACUDA_FRENZY_FAR)) {
+            return true;
+         }
+         if (victim != null && other instanceof Player) {
+            return true;
+         }
+      }
+      return false;
    }
 
-   public AnimatableInstanceCache getAnimatableInstanceCache() {
-      return this.cache;
+   private boolean isWithin(LivingEntity other, double side) {
+      return other.getBoundingBox().intersects(Nearby.cube(this, side));
+   }
+
+   @Override
+   protected boolean onRightClick(Player player) {
+      SharkBucketItem.pickUp(this, player, DwurdySharksModItems.BARRACUDA_BUCKET.get());
+      return true;
+   }
+
+   @Override
+   public RawAnimation movementAnimation(AnimationState<?> state) {
+      return Animations.swimOrIdle(this, state, Animations.SWIM);
    }
 }

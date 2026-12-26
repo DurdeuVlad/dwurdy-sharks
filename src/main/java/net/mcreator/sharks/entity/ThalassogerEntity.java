@@ -1,100 +1,67 @@
 package net.mcreator.sharks.entity;
 
-import java.util.EnumSet;
-import javax.annotation.Nullable;
-import net.mcreator.sharks.init.DwurdySharksModEntities;
+import net.mcreator.sharks.entity.ai.HuntPreyGoal;
+import net.mcreator.sharks.entity.ai.OceanGoals;
 import net.mcreator.sharks.init.DwurdySharksEntityTypeTags;
-import net.mcreator.sharks.procedures.ThalassogerOnEntityTickUpdateProcedure;
-import net.mcreator.sharks.procedures.ThalassogerThisEntityKillsAnotherOneProcedure;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.network.syncher.SynchedEntityData.Builder;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.AvoidEntityGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
-import net.minecraft.world.entity.ai.goal.Goal.Flag;
+import net.minecraft.world.entity.ai.goal.RangedAttackGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.RangedAttackMob;
-import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.entity.raid.Raid.RaiderType;
+import net.minecraft.world.entity.raid.Raider;
 import net.minecraft.world.level.Level;
 import net.neoforged.fml.common.asm.enumextension.EnumProxy;
-import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
-import software.bernie.geckolib.animatable.GeoEntity;
-import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
-import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
-import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
-import software.bernie.geckolib.animation.AnimatableManager.ControllerRegistrar;
-import software.bernie.geckolib.animation.AnimationController.State;
-import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class ThalassogerEntity extends Raider implements RangedAttackMob, GeoEntity {
-   public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(ThalassogerEntity.class, EntityDataSerializers.BOOLEAN);
-   public static final EntityDataAccessor<String> ANIMATION = SynchedEntityData.defineId(ThalassogerEntity.class, EntityDataSerializers.STRING);
-   public static final EntityDataAccessor<String> TEXTURE = SynchedEntityData.defineId(ThalassogerEntity.class, EntityDataSerializers.STRING);
-   public static final EnumProxy<RaiderType> RAIDER_TYPE = new EnumProxy(
-      RaiderType.class, new Object[]{DwurdySharksModEntities.THALASSOGER, new int[]{0, 0, 1, 3, 3, 5, 5, 5}}
-   );
-   private final AnimatableInstanceCache cache = GeckoLibUtil.createInstanceCache(this);
-   private boolean swinging;
-   private boolean lastloop;
-   private long lastSwing;
-   public String animationprocedure = "empty";
-   String prevAnim = "empty";
+/** The thalassoger, a raider that sends magic seeker sharks after its victims. */
+public class ThalassogerEntity extends Raider implements RangedAttackMob, OceanAnimal {
+   /** Named in META-INF/enumextensions.json: how many of them come with each wave of a raid. */
+   public static final EnumProxy<RaiderType> RAIDER_TYPE = new EnumProxy<>(
+      RaiderType.class, DwurdySharksModEntities.THALASSOGER, new int[]{0, 0, 1, 3, 3, 5, 5, 5});
+   private static final AnimalVisuals.Slots SLOTS = new AnimalVisuals.Slots(
+      SynchedEntityData.defineId(ThalassogerEntity.class, EntityDataSerializers.BOOLEAN),
+      SynchedEntityData.defineId(ThalassogerEntity.class, EntityDataSerializers.STRING),
+      SynchedEntityData.defineId(ThalassogerEntity.class, EntityDataSerializers.STRING));
 
-   public ThalassogerEntity(EntityType<ThalassogerEntity> type, Level world) {
-      super(type, world);
+   private final AnimalVisuals visuals = new AnimalVisuals(this, SLOTS);
+   private static final RawAnimation CAST = Animations.loop("cast");
+
+   public ThalassogerEntity(EntityType<ThalassogerEntity> type, Level level) {
+      super(type, level);
       this.xpReward = 4;
-      this.setNoAi(false);
    }
 
-   protected void defineSynchedData(Builder builder) {
-      super.defineSynchedData(builder);
-      builder.define(SHOOT, false);
-      builder.define(ANIMATION, "undefined");
-      builder.define(TEXTURE, "thalassoger");
+   public static AttributeSupplier.Builder createAttributes() {
+      return OceanAttributes.walker(0.3, 20.0, 3.0, 16.0).add(Attributes.KNOCKBACK_RESISTANCE, 0.1);
    }
 
-   public void setTexture(String texture) {
-      this.entityData.set(TEXTURE, texture);
-   }
-
-   public String getTexture() {
-      return (String)this.entityData.get(TEXTURE);
-   }
-
+   @Override
    protected void registerGoals() {
       super.registerGoals();
-      this.targetSelector.addGoal(1, new HurtByTargetGoal(this, new Class[0]));
+      this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
       this.goalSelector.addGoal(2, new RandomStrollGoal(this, 0.8));
       this.goalSelector.addGoal(3, new RandomLookAroundGoal(this));
-      this.goalSelector.addGoal(4, new AvoidEntityGoal(this, MegalodonEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(5, new AvoidEntityGoal(this, ShrakEntity.class, 6.0F, 1.0, 1.2));
-      this.goalSelector.addGoal(6, new AvoidEntityGoal(this, TigerSharkEntity.class, 6.0F, 1.0, 1.2));
-      this.targetSelector.addGoal(7, new NearestAttackableTargetGoal<>(this, LivingEntity.class, 10, true, true,
-         e -> e.getType().is(DwurdySharksEntityTypeTags.THALASSOGER_PREY)));
+      OceanGoals.flee(this, 4, 6.0F, 1.0, 1.2, MegalodonEntity.class, ShrakEntity.class, TigerSharkEntity.class);
+      this.targetSelector.addGoal(7, new HuntPreyGoal(this, DwurdySharksEntityTypeTags.THALASSOGER_PREY));
       this.goalSelector.addGoal(12, new FloatGoal(this));
-      this.goalSelector.addGoal(1, new ThalassogerEntity.RangedAttackGoal(this, 1.25, 80, 24.0F) {
+      this.goalSelector.addGoal(1, new RangedAttackGoal(this, 1.25, 80, 24.0F) {
+         /** Vanilla would still walk up to a victim that is no longer the target. */
          @Override
          public boolean canContinueToUse() {
             return this.canUse();
@@ -102,219 +69,107 @@ public class ThalassogerEntity extends Raider implements RangedAttackMob, GeoEnt
       });
    }
 
-   public SoundEvent getAmbientSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.illusioner.ambient"));
+   @Override
+   public AnimalVisuals visuals() {
+      return this.visuals;
    }
 
-   public SoundEvent getHurtSound(DamageSource ds) {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.illusioner.hurt"));
+   @Override
+   public String defaultTexture() {
+      return "thalassoger";
    }
 
-   public SoundEvent getDeathSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.illusioner.death"));
+   @Override
+   protected void defineSynchedData(SynchedEntityData.Builder builder) {
+      super.defineSynchedData(builder);
+      SLOTS.define(builder, this.defaultTexture());
    }
 
-   public SoundEvent getCelebrateSound() {
-      return (SoundEvent)BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.evoker.celebrate"));
+   @Override
+   public void addAdditionalSaveData(CompoundTag tag) {
+      super.addAdditionalSaveData(tag);
+      this.visuals.save(tag);
    }
 
-   public void addAdditionalSaveData(CompoundTag compound) {
-      super.addAdditionalSaveData(compound);
-      compound.putString("Texture", this.getTexture());
+   @Override
+   public void readAdditionalSaveData(CompoundTag tag) {
+      super.readAdditionalSaveData(tag);
+      this.visuals.load(tag);
    }
 
-   public void readAdditionalSaveData(CompoundTag compound) {
-      super.readAdditionalSaveData(compound);
-      if (compound.contains("Texture")) {
-         this.setTexture(compound.getString("Texture"));
-      }
+   @Override
+   public void tick() {
+      this.visuals.tick();
+      super.tick();
    }
 
-   public void awardKillScore(Entity entity, int score, DamageSource damageSource) {
-      super.awardKillScore(entity, score, damageSource);
-      ThalassogerThisEntityKillsAnotherOneProcedure.execute(entity);
-   }
-
-   public void baseTick() {
-      super.baseTick();
-      ThalassogerOnEntityTickUpdateProcedure.execute();
-   }
-
-   public EntityDimensions getDefaultDimensions(Pose pose) {
-      return super.getDefaultDimensions(pose).scale(1.0F);
-   }
-
-   public void performRangedAttack(LivingEntity target, float flval) {
-      this.setAnimation("shoot");
-      SeekerSharkProjectileEntity.shoot(this, target);
-   }
-
+   @Override
    public void aiStep() {
       super.aiStep();
       this.updateSwingTime();
    }
 
-   public static void init(RegisterSpawnPlacementsEvent event) {
+   @Override
+   public void performRangedAttack(LivingEntity target, float power) {
+      this.setAnimation("shoot");
+      SeekerSharkProjectileEntity.shoot(this, target);
    }
 
-   public void applyRaidBuffs(ServerLevel serverLevel, int num, boolean logic) {
+   @Override
+   public boolean hurt(DamageSource source, float amount) {
+      if (!this.level().isClientSide() && this.isAlive() && !this.isInvulnerableTo(source)) {
+         this.setAnimation("hurt");
+      }
+      return super.hurt(source, amount);
    }
 
-   public static net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder createAttributes() {
-      net.minecraft.world.entity.ai.attributes.AttributeSupplier.Builder builder = Mob.createMobAttributes();
-      builder = builder.add(Attributes.MOVEMENT_SPEED, 0.3);
-      builder = builder.add(Attributes.MAX_HEALTH, 20.0);
-      builder = builder.add(Attributes.ARMOR, 0.0);
-      builder = builder.add(Attributes.ATTACK_DAMAGE, 3.0);
-      builder = builder.add(Attributes.FOLLOW_RANGE, 16.0);
-      builder = builder.add(Attributes.STEP_HEIGHT, 0.6);
-      return builder.add(Attributes.KNOCKBACK_RESISTANCE, 0.1);
-   }
-
-   private PlayState movementPredicate(AnimationState event) {
-      if (!this.animationprocedure.equals("empty")) {
-         return PlayState.STOP;
-      } else if ((event.isMoving() || !(event.getLimbSwingAmount() > -0.15F) || !(event.getLimbSwingAmount() < 0.15F)) && !this.isAggressive()) {
-         return event.setAndContinue(RawAnimation.begin().thenLoop("walk"));
-      } else {
-         return this.isAggressive() && event.isMoving()
-            ? event.setAndContinue(RawAnimation.begin().thenLoop("cast"))
-            : event.setAndContinue(RawAnimation.begin().thenLoop("idle"));
+   @Override
+   public void awardKillScore(Entity victim, int score, DamageSource source) {
+      super.awardKillScore(victim, score, source);
+      if (victim instanceof ThalassogerEntity other) {
+         other.setAnimation(AnimalVisuals.REST);
       }
    }
 
-   private PlayState procedurePredicate(AnimationState event) {
-      if (!this.animationprocedure.equals("empty") && event.getController().getAnimationState() == State.STOPPED
-         || !this.animationprocedure.equals(this.prevAnim) && !this.animationprocedure.equals("empty")) {
-         if (!this.animationprocedure.equals(this.prevAnim)) {
-            event.getController().forceAnimationReset();
-         }
-
-         event.getController().setAnimation(RawAnimation.begin().thenPlay(this.animationprocedure));
-         if (event.getController().getAnimationState() == State.STOPPED) {
-            this.animationprocedure = "empty";
-            event.getController().forceAnimationReset();
-         }
-      } else if (this.animationprocedure.equals("empty")) {
-         this.prevAnim = "empty";
-         return PlayState.STOP;
-      }
-
-      this.prevAnim = this.animationprocedure;
-      return PlayState.CONTINUE;
+   @Override
+   public void applyRaidBuffs(ServerLevel level, int wave, boolean unused) {
    }
 
-   public String getSyncedAnimation() {
-      return (String)this.entityData.get(ANIMATION);
+   @Override
+   protected SoundEvent getAmbientSound() {
+      return SoundEvents.ILLUSIONER_AMBIENT;
    }
 
-   public void setAnimation(String animation) {
-      // Already idle: resending "empty" every tick would only produce entity data packets.
-      if ("empty".equals(animation) && "empty".equals(this.animationprocedure) && "undefined".equals(this.getSyncedAnimation())) {
-         return;
-      }
-
-      this.entityData.set(ANIMATION, animation);
+   @Override
+   protected SoundEvent getHurtSound(DamageSource source) {
+      return SoundEvents.ILLUSIONER_HURT;
    }
 
-   public void registerControllers(ControllerRegistrar data) {
-      data.add(new AnimationController(this, "movement", 3, this::movementPredicate));
-      data.add(new AnimationController(this, "procedure", 3, this::procedurePredicate));
+   @Override
+   protected SoundEvent getDeathSound() {
+      return SoundEvents.ILLUSIONER_DEATH;
    }
 
-   public AnimatableInstanceCache getAnimatableInstanceCache() {
-      return this.cache;
+   @Override
+   public SoundEvent getCelebrateSound() {
+      return SoundEvents.EVOKER_CELEBRATE;
    }
 
-   public class RangedAttackGoal extends Goal {
-      private final Mob mob;
-      private final RangedAttackMob rangedAttackMob;
-      @Nullable
-      private LivingEntity target;
-      private int attackTime = -1;
-      private final double speedModifier;
-      private int seeTime;
-      private final int attackIntervalMin;
-      private final int attackIntervalMax;
-      private final float attackRadius;
-      private final float attackRadiusSqr;
-
-      public RangedAttackGoal(RangedAttackMob p_25768_, double p_25769_, int p_25770_, float p_25771_) {
-         this(p_25768_, p_25769_, p_25770_, p_25770_, p_25771_);
+   @Override
+   public RawAnimation movementAnimation(AnimationState<?> state) {
+      if (this.isAggressive()) {
+         return state.isMoving() ? CAST : Animations.IDLE;
       }
+      return Animations.isMoving(state) ? Animations.WALK : Animations.IDLE;
+   }
 
-      public RangedAttackGoal(RangedAttackMob p_25773_, double p_25774_, int p_25775_, int p_25776_, float p_25777_) {
-         if (!(p_25773_ instanceof LivingEntity)) {
-            throw new IllegalArgumentException("ArrowAttackGoal requires Mob implements RangedAttackMob");
-         } else {
-            this.rangedAttackMob = p_25773_;
-            this.mob = (Mob)p_25773_;
-            this.speedModifier = p_25774_;
-            this.attackIntervalMin = p_25775_;
-            this.attackIntervalMax = p_25776_;
-            this.attackRadius = p_25777_;
-            this.attackRadiusSqr = p_25777_ * p_25777_;
-            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-         }
-      }
+   @Override
+   public int animationBlendTicks() {
+      return 3;
+   }
 
-      public boolean canUse() {
-         LivingEntity livingentity = this.mob.getTarget();
-         if (livingentity != null && livingentity.isAlive()) {
-            this.target = livingentity;
-            return true;
-         } else {
-            return false;
-         }
-      }
-
-      public boolean canContinueToUse() {
-         return this.canUse() || this.target.isAlive() && !this.mob.getNavigation().isDone();
-      }
-
-      public void stop() {
-         this.target = null;
-         this.seeTime = 0;
-         this.attackTime = -1;
-         ((ThalassogerEntity)this.rangedAttackMob).entityData.set(ThalassogerEntity.SHOOT, false);
-      }
-
-      public boolean requiresUpdateEveryTick() {
-         return true;
-      }
-
-      public void tick() {
-         double d0 = this.mob.distanceToSqr(this.target.getX(), this.target.getY(), this.target.getZ());
-         boolean flag = this.mob.getSensing().hasLineOfSight(this.target);
-         if (flag) {
-            this.seeTime++;
-         } else {
-            this.seeTime = 0;
-         }
-
-         if (!(d0 > this.attackRadiusSqr) && this.seeTime >= 5) {
-            this.mob.getNavigation().stop();
-         } else {
-            this.mob.getNavigation().moveTo(this.target, this.speedModifier);
-         }
-
-         this.mob.getLookControl().setLookAt(this.target, 30.0F, 30.0F);
-         if (--this.attackTime == 0) {
-            if (!flag) {
-               ((ThalassogerEntity)this.rangedAttackMob).entityData.set(ThalassogerEntity.SHOOT, false);
-               return;
-            }
-
-            ((ThalassogerEntity)this.rangedAttackMob).entityData.set(ThalassogerEntity.SHOOT, true);
-            float f = (float)Math.sqrt(d0) / this.attackRadius;
-            float f1 = Mth.clamp(f, 0.1F, 1.0F);
-            this.rangedAttackMob.performRangedAttack(this.target, f1);
-            this.attackTime = Mth.floor(f * (this.attackIntervalMax - this.attackIntervalMin) + this.attackIntervalMin);
-         } else if (this.attackTime < 0) {
-            this.attackTime = Mth.floor(Mth.lerp(Math.sqrt(d0) / this.attackRadius, this.attackIntervalMin, this.attackIntervalMax));
-         } else {
-            ((ThalassogerEntity)this.rangedAttackMob).entityData.set(ThalassogerEntity.SHOOT, false);
-         }
-      }
+   @Override
+   public boolean hasBiteAnimation() {
+      return false;
    }
 }
