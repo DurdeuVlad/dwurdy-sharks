@@ -39,7 +39,7 @@ The defaults are the normal way to play. The settings are in `dwurdysharks-serve
 | Minecraft | File | What a modpack ships |
 | --- | --- | --- |
 | 26.1.2 and 1.21.1 | <code>config/</code> | the same file |
-| 1.20.1 | <code>&lt;world&gt;/serverconfig/</code> | <code>defaultconfigs/dwurdysharks-server.toml</code> |
+| 1.20.1 | <code>serverconfig/</code> inside the world folder | <code>defaultconfigs/dwurdysharks-server.toml</code> |
 
 ## Game rules
 
