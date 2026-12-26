@@ -8,8 +8,8 @@ Everything on this page can be changed in two ways, without touching code:
    is saved.
 
 **Modpack makers:** put your own `defaultconfigs/dwurdysharks-server.toml` into the pack. Forge copies it
-into every new world. Keys you leave out get their default. A value that doesn't fit is replaced by its
-default, with a warning in the log.
+into every new world. Keys you leave out get their default. A number that is too high or too low becomes
+the nearest one allowed, anything else that doesn't fit goes back to its default. The log warns about it.
 
 Every default is how the mod has always played, so an update changes nothing by itself.
 
