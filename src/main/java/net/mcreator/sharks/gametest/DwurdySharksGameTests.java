@@ -749,7 +749,7 @@ public class DwurdySharksGameTests {
          tamed.moveTo(4.5, 70.0, 0.5, 0.0F, 0.0F);
          tamed.setInvulnerable(true);
          nether.addFreshEntity(tamed);
-         ServerPlayer player = placePlayer(nether, 200.5, 70.0, 0.5);
+         ServerPlayer player = survivalPlayerAt(nether, 200.5, 70.0, 0.5);
          tamed.tame(player);
          helper.assertTrue(SharkDespawnProcedure.isDespawnEligible(wild), "fresh wild shark not despawn-eligible");
          helper.assertTrue(!SharkDespawnProcedure.isDespawnEligible(tamed), "tamed shark passed despawn eligibility");
@@ -1261,7 +1261,7 @@ public class DwurdySharksGameTests {
          farShark.moveTo(0.5, 70.0, 200.5, 0.0F, 0.0F);
          farShark.setInvulnerable(true);
          nether.addFreshEntity(farShark);
-         ServerPlayer player = placePlayer(nether, 0.5, 70.0, 0.5);
+         ServerPlayer player = survivalPlayerAt(nether, 0.5, 70.0, 0.5);
          SharkDespawnProcedure.checkHardDespawn(nearShark);
          helper.assertTrue(!nearShark.isRemoved(), "shark discarded while a player was within the despawn distance");
          SharkDespawnProcedure.checkHardDespawn(farShark);
@@ -1369,12 +1369,16 @@ public class DwurdySharksGameTests {
    }
 
    private static void fillTestBiome(GameTestHelper helper, ResourceKey<Biome> key) {
+      fillTestBiome(helper, key, helper.getBounds());
+   }
+
+   static void fillTestBiome(GameTestHelper helper, ResourceKey<Biome> key, AABB volume) {
       ServerLevel level = helper.getLevel();
       Holder.Reference<Biome> biome = level.registryAccess().registryOrThrow(Registries.BIOME).getHolderOrThrow(key);
       // Biome reads jitter +-1 quart (~4 blocks) around the query position, so the fill
       // must extend past the test volume; fill() rejects unloaded chunks, so pull the
       // expanded region into memory first.
-      AABB bounds = helper.getBounds().inflate(8.0D);
+      AABB bounds = volume.inflate(8.0D);
       BlockPos min = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);
       BlockPos max = BlockPos.containing(bounds.maxX - 1.0D, bounds.maxY - 1.0D, bounds.maxZ - 1.0D);
       for (int cx = min.getX() >> 4; cx <= max.getX() >> 4; cx++) {
@@ -1422,7 +1426,7 @@ public class DwurdySharksGameTests {
 
    static ServerPlayer placeSurvivalPlayer(GameTestHelper helper, int x, int y, int z) {
       BlockPos pos = helper.absolutePos(new BlockPos(x, y, z));
-      return placePlayer(helper.getLevel(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
+      return survivalPlayerAt(helper.getLevel(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
    }
 
    /**
@@ -1439,7 +1443,7 @@ public class DwurdySharksGameTests {
       return desktopMs * Math.max(1.0, scale);
    }
 
-   private static ServerPlayer placePlayer(ServerLevel level, double x, double y, double z) {
+   static ServerPlayer survivalPlayerAt(ServerLevel level, double x, double y, double z) {
       CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "gametest-player"), false);
       ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
          @Override
