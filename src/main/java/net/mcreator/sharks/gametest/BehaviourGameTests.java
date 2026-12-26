@@ -14,6 +14,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -35,25 +36,34 @@ public class BehaviourGameTests {
     * record is made at the centre of the world instead, high above the ground and far from the other tests' pools.
     */
    private static final BlockPos CORNER = new BlockPos(0, 40, 0);
+   private static final BlockPos WATER = CORNER.offset(2, 2, 2);
+   private static final BlockPos LAND = CORNER.offset(2, 7, 2);
+   /** Part of the wall, two blocks from {@link #WATER}. */
+   private static final BlockPos LAMP = CORNER.offset(0, 2, 2);
    private static final int CHUNKS = 2;
 
    @GameTest(template = "dwurdysharksgametests.pool", batch = "behaviour", timeoutTicks = 3000)
    public static void behavesLikeTheRecord(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       loadChunks(level, true);
-      helper.runAfterDelay(40, () -> {
+      helper.startSequence().thenIdle(40).thenExecute(() -> {
          DwurdySharksGameTests.fillTestBiome(helper, Biomes.OCEAN, new AABB(CORNER).expandTowards(8.0, 8.0, 8.0));
          build(level, Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState());
+         level.setBlockAndUpdate(LAMP, Blocks.SEA_LANTERN.defaultBlockState());
+      }).thenWaitUntil(() -> {
+         // Light is worked out on another thread, and some animals only spawn where it is bright.
+         helper.assertTrue(level.getBrightness(LightLayer.BLOCK, WATER) == 13 && level.getBrightness(LightLayer.SKY, WATER) == 0,
+            "the light in the tank is not settled");
+      }).thenExecute(() -> {
          List<String> now;
          try {
-            now = new BehaviourRecorder(level, CORNER.offset(2, 2, 2), CORNER.offset(2, 7, 2)).record();
+            now = new BehaviourRecorder(level, WATER, LAND).record();
          } finally {
             build(level, Blocks.AIR.defaultBlockState(), Blocks.AIR.defaultBlockState());
             loadChunks(level, false);
          }
          compare(helper, now);
-         helper.succeed();
-      });
+      }).thenSucceed();
    }
 
    private static void compare(GameTestHelper helper, List<String> now) {
