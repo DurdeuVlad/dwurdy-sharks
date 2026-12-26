@@ -34,9 +34,8 @@ public final class SharksCommandPermissions {
    }
 
    /**
-    * The list of commands a joining player gets first is built before permission mods know the player, and they refuse
-    * such a question by throwing, which would end the login. Until then only the operator level counts, so whoever may
-    * use the command by permission alone gets the list once more here.
+    * The list of commands a joining player gets first is built before permission mods are certain to know the player.
+    * Until then only the operator level counts, so whoever has a different answer by permission gets the list again.
     */
    @SubscribeEvent(priority = EventPriority.LOWEST)
    public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
@@ -46,11 +45,15 @@ public final class SharksCommandPermissions {
    }
 
    static boolean mayConfigure(CommandSourceStack source) {
-      if (source.getEntity() instanceof ServerPlayer player && player.isAddedToLevel()) {
+      if (source.getEntity() instanceof ServerPlayer player && isOnline(player)) {
          // The second half is a command block or the console acting "as" a player who is no operator.
          return PermissionAPI.getPermission(player, CONFIG) || OPERATOR.check(source.permissions()) && !isOperator(player);
       }
       return OPERATOR.check(source.permissions());
+   }
+
+   private static boolean isOnline(ServerPlayer player) {
+      return player.level().getServer().getPlayerList().getPlayer(player.getUUID()) != null;
    }
 
    private static boolean isOperator(ServerPlayer player) {
