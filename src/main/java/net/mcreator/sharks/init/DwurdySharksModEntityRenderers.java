@@ -1,74 +1,73 @@
 package net.mcreator.sharks.init;
 
+import java.util.function.Supplier;
+import java.util.function.UnaryOperator;
+import net.mcreator.sharks.client.model.ModelShapes;
+import net.mcreator.sharks.client.renderer.AnimalRenderer;
 import net.mcreator.sharks.client.renderer.AnimatedBlockRenderer;
-import net.mcreator.sharks.client.renderer.AxodileRenderer;
-import net.mcreator.sharks.client.renderer.BarracudaRenderer;
-import net.mcreator.sharks.client.renderer.BaskingSharkRenderer;
-import net.mcreator.sharks.client.renderer.BlacktipReefSharkRenderer;
-import net.mcreator.sharks.client.renderer.BlueSharkRenderer;
-import net.mcreator.sharks.client.renderer.BonnetheadSharkRenderer;
-import net.mcreator.sharks.client.renderer.BullSharkRenderer;
-import net.mcreator.sharks.client.renderer.CookiecutterSharkRenderer;
-import net.mcreator.sharks.client.renderer.GreaterAxodileRenderer;
-import net.mcreator.sharks.client.renderer.GreenlandSharkRenderer;
-import net.mcreator.sharks.client.renderer.KrillRenderer;
-import net.mcreator.sharks.client.renderer.LandSharkRenderer;
-import net.mcreator.sharks.client.renderer.LemonSharkRenderer;
-import net.mcreator.sharks.client.renderer.MakoSharkRenderer;
-import net.mcreator.sharks.client.renderer.MegalodonRenderer;
-import net.mcreator.sharks.client.renderer.NurseSharkRenderer;
-import net.mcreator.sharks.client.renderer.PilotFishRenderer;
-import net.mcreator.sharks.client.renderer.RemoraRenderer;
-import net.mcreator.sharks.client.renderer.RollParticleRenderer;
-import net.mcreator.sharks.client.renderer.SeekerSharkProjectileRenderer;
-import net.mcreator.sharks.client.renderer.SeekingArrowRenderer;
-import net.mcreator.sharks.client.renderer.ShrakRenderer;
-import net.mcreator.sharks.client.renderer.ThalassogerRenderer;
-import net.mcreator.sharks.client.renderer.TigerSharkRenderer;
-import net.mcreator.sharks.client.renderer.WhaleSharkRenderer;
-import net.mcreator.sharks.client.renderer.WhitetipSharkRenderer;
+import net.mcreator.sharks.client.renderer.HomingProjectileRenderer;
+import net.mcreator.sharks.entity.OceanAnimal;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.fml.common.EventBusSubscriber.Bus;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderers;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
-@EventBusSubscriber(
-   bus = Bus.MOD,
-   value = {Dist.CLIENT}
-)
-public class DwurdySharksModEntityRenderers {
+/** Which renderer draws what. */
+@EventBusSubscriber(modid = "dwurdysharks", bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class DwurdySharksModEntityRenderers {
+   private DwurdySharksModEntityRenderers() {
+   }
+
    @SubscribeEvent
-   public static void registerEntityRenderers(RegisterRenderers event) {
+   public static void registerShapes(EntityRenderersEvent.RegisterLayerDefinitions event) {
+      event.registerLayerDefinition(ModelShapes.SEEKING_ARROW, ModelShapes::seekingArrow);
+      event.registerLayerDefinition(ModelShapes.SEEKER_SHARK, ModelShapes::seekerShark);
+      event.registerLayerDefinition(ModelShapes.JAGGED_ARMOR, ModelShapes::jaggedArmor);
+   }
+
+   @SubscribeEvent
+   public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
       event.registerBlockEntityRenderer(DwurdySharksModBlockEntities.LAND_MINE.get(), context -> new AnimatedBlockRenderer("landmine", "landminedefault"));
       event.registerBlockEntityRenderer(DwurdySharksModBlockEntities.LAND_MINE_PRIMED.get(), context -> new AnimatedBlockRenderer("landmineprimed", "landminedefault"));
       event.registerBlockEntityRenderer(DwurdySharksModBlockEntities.SHARK_PLUSH_BLOCK.get(), context -> new AnimatedBlockRenderer("blahaj", "blahaj"));
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.GREATWHITESHARK.get(), ShrakRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.NURSE_SHARK.get(), NurseSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.REMORA.get(), RemoraRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.TIGER_SHARK.get(), TigerSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.AXODILE.get(), AxodileRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.BLUE_SHARK.get(), BlueSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.BONNETHEAD_SHARK.get(), BonnetheadSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.MAKO_SHARK.get(), MakoSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.COOKIECUTTER_SHARK.get(), CookiecutterSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.BLACKTIP_REEF_SHARK.get(), BlacktipReefSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.BASKING_SHARK.get(), BaskingSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.BULL_SHARK.get(), BullSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.MEGALODON.get(), MegalodonRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.LAND_SHARK.get(), LandSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.LEMON_SHARK.get(), LemonSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.THALASSOGER.get(), ThalassogerRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.SEEKER_SHARK_PROJECTILE.get(), SeekerSharkProjectileRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.KRILL.get(), KrillRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.WHALE_SHARK.get(), WhaleSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.SEEKING_ARROW.get(), SeekingArrowRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.PILOT_FISH.get(), PilotFishRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.GREATER_AXODILE.get(), GreaterAxodileRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.ROLL_PARTICLE.get(), RollParticleRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.GREENLAND_SHARK.get(), GreenlandSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.WHITETIP_SHARK.get(), WhitetipSharkRenderer::new);
-      event.registerEntityRenderer((EntityType)DwurdySharksModEntities.BARRACUDA.get(), BarracudaRenderer::new);
+
+      event.registerEntityRenderer(DwurdySharksModEntities.SEEKER_SHARK_PROJECTILE.get(), context -> new HomingProjectileRenderer(context, ModelShapes.SEEKER_SHARK, "seekershark"));
+      event.registerEntityRenderer(DwurdySharksModEntities.SEEKING_ARROW.get(), context -> new HomingProjectileRenderer(context, ModelShapes.SEEKING_ARROW, "seekingarrow"));
+
+      animal(event, DwurdySharksModEntities.GREATWHITESHARK, "greatwhite");
+      animal(event, DwurdySharksModEntities.NURSE_SHARK, "nurse_shark");
+      animal(event, DwurdySharksModEntities.REMORA, "remora");
+      animal(event, DwurdySharksModEntities.TIGER_SHARK, "tiger_shark");
+      animal(event, DwurdySharksModEntities.AXODILE, "axodile", renderer -> renderer.head("Head"));
+      animal(event, DwurdySharksModEntities.BLUE_SHARK, "blueshark");
+      animal(event, DwurdySharksModEntities.BONNETHEAD_SHARK, "bonnethead_shark");
+      animal(event, DwurdySharksModEntities.MAKO_SHARK, "makoshark");
+      animal(event, DwurdySharksModEntities.COOKIECUTTER_SHARK, "cookiecutter", renderer -> renderer.glow("cookiering"));
+      animal(event, DwurdySharksModEntities.BLACKTIP_REEF_SHARK, "blacktip_reef_shark");
+      animal(event, DwurdySharksModEntities.BASKING_SHARK, "baskingshark");
+      animal(event, DwurdySharksModEntities.BULL_SHARK, "bull_shark");
+      animal(event, DwurdySharksModEntities.MEGALODON, "megalodon", renderer -> renderer.shadow(3.0F).staysUprightInDeath());
+      animal(event, DwurdySharksModEntities.LAND_SHARK, "land_shark", renderer -> renderer.head("Head"));
+      animal(event, DwurdySharksModEntities.LEMON_SHARK, "lemon");
+      animal(event, DwurdySharksModEntities.THALASSOGER, "thalassoger", renderer -> renderer.head("head").scale(0.93F));
+      animal(event, DwurdySharksModEntities.KRILL, "krill", renderer -> renderer.shadow(0.25F));
+      animal(event, DwurdySharksModEntities.WHALE_SHARK, "whaleshark");
+      animal(event, DwurdySharksModEntities.PILOT_FISH, "pilot_fish", renderer -> renderer.shadow(0.25F));
+      animal(event, DwurdySharksModEntities.GREATER_AXODILE, "greateraxodile", renderer -> renderer.head("Head").shadow(1.0F));
+      animal(event, DwurdySharksModEntities.ROLL_PARTICLE, "roll_particle", renderer -> renderer.head("Head").shadow(0.1F).scale(0.1F).glow("rollparticle"));
+      animal(event, DwurdySharksModEntities.GREENLAND_SHARK, "greenlandshark");
+      animal(event, DwurdySharksModEntities.WHITETIP_SHARK, "whitetip");
+      animal(event, DwurdySharksModEntities.BARRACUDA, "barracuda");
+   }
+
+   private static <T extends LivingEntity & OceanAnimal> void animal(EntityRenderersEvent.RegisterRenderers event, Supplier<EntityType<T>> type, String model) {
+      animal(event, type, model, renderer -> renderer);
+   }
+
+   private static <T extends LivingEntity & OceanAnimal> void animal(EntityRenderersEvent.RegisterRenderers event, Supplier<EntityType<T>> type, String model,
+      UnaryOperator<AnimalRenderer<T>> look) {
+      event.registerEntityRenderer(type.get(), context -> look.apply(new AnimalRenderer<>(context, model)));
    }
 }
