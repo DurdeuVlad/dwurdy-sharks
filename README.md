@@ -142,6 +142,7 @@ Dwurdy Sharks is maintained by the community as a respectful continuation of **B
 - Original repository: [PaoloBen/BensSharks](https://github.com/PaoloBen/BensSharks)
 - Original Modrinth page: [Ben's Sharks](https://modrinth.com/mod/bens-sharks)
 - Original CurseForge page: [Ben's Sharks](https://www.curseforge.com/minecraft/mc-mods/bens-sharks)
+- Made with **[MCreator](https://mcreator.net/)**: Ben's Sharks was created with it, and Dwurdy Sharks still builds on that code (the `net.mcreator.sharks` package). The fork is maintained by hand.
 
 ## License
 
