@@ -35,7 +35,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.Pose;
@@ -165,11 +164,11 @@ public class BullSharkEntity extends PathfinderMob implements GeoEntity {
          (e, level) -> e.is(DwurdySharksEntityTypeTags.BULL_SHARK_PREY)));
       this.targetSelector.addGoal(40, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BullSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BullSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BullSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BullSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(41, new LookAtPlayerGoal(this, WaterAnimal.class, 16.0F));

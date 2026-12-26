@@ -36,7 +36,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -65,7 +64,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -184,11 +182,11 @@ public class BlacktipReefSharkEntity extends Animal implements GeoEntity {
          (e, level) -> e.is(DwurdySharksEntityTypeTags.BLACKTIP_REEF_SHARK_PREY)));
       this.targetSelector.addGoal(18, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BlacktipReefSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BlacktipReefSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BlacktipReefSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BlacktipReefSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(18, new LeapAtTargetGoal(this, 0.5F));

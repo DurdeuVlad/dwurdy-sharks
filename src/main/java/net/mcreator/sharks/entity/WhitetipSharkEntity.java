@@ -17,7 +17,6 @@ import net.mcreator.sharks.procedures.WhitetipSharkEntityIsHurtProcedure;
 import net.mcreator.sharks.procedures.WhitetipSharkOnEntityTickUpdateProcedure;
 import net.mcreator.sharks.procedures.WhitetipSharkOnInitialEntitySpawnProcedure;
 import net.mcreator.sharks.procedures.WhitetipSharkPlayerCollidesWithThisEntityProcedure;
-import net.mcreator.sharks.procedures.WhitetipSharkThisEntityKillsAnotherOneProcedure;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -69,6 +68,7 @@ import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar;
 import com.geckolib.util.GeckoLibUtil;
+import net.mcreator.sharks.procedures.SharkLootProcedure;
 
 public class WhitetipSharkEntity extends PathfinderMob implements GeoEntity {
    public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(WhitetipSharkEntity.class, EntityDataSerializers.BOOLEAN);
@@ -158,11 +158,11 @@ public class WhitetipSharkEntity extends PathfinderMob implements GeoEntity {
          (e, level) -> e.is(DwurdySharksEntityTypeTags.WHITETIP_SHARK_PREY)));
       this.targetSelector.addGoal(24, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(WhitetipSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(WhitetipSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(WhitetipSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(WhitetipSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(25, new LookAtPlayerGoal(this, BlacktipReefSharkEntity.class, 32.0F));
@@ -217,7 +217,7 @@ public class WhitetipSharkEntity extends PathfinderMob implements GeoEntity {
 
    public void awardKillScore(Entity entity, DamageSource damageSource) {
       super.awardKillScore(entity, damageSource);
-      WhitetipSharkThisEntityKillsAnotherOneProcedure.execute(this.level(), this.getX(), this.getY(), this.getZ(), entity, this);
+      SharkLootProcedure.dropKillTrophy(this, entity, damageSource);
    }
 
    public void baseTick() {

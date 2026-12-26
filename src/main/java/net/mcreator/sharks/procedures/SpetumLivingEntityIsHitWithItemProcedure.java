@@ -1,11 +1,11 @@
 package net.mcreator.sharks.procedures;
 
 import javax.annotation.Nullable;
+import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
@@ -36,7 +36,7 @@ public class SpetumLivingEntityIsHitWithItemProcedure {
                   entity.hurt(new DamageSource(world.holderOrThrow(DamageTypes.GENERIC)), 2.5F);
                }
             } else if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING, 240, 0, true, false));
+               BleedingGlobalProcedure.wound(_entity, DwurdySharksConfig.WEAPON_WOUND_SECONDS.get(), 0, true, false);
             }
          }
       }

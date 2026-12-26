@@ -2,6 +2,7 @@ package net.mcreator.sharks.procedures;
 
 import javax.annotation.Nullable;
 import net.mcreator.sharks.entity.CookiecutterSharkEntity;
+import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -25,7 +26,7 @@ public class CookieGlobalProcedure {
    }
 
    private static void execute(@Nullable Event event, Entity entity, Entity sourceentity) {
-      if (entity != null && sourceentity != null) {
+      if (entity != null && sourceentity != null && DwurdySharksConfig.PARASITE_ENABLED.get()) {
          if (entity instanceof LivingEntity
             && !(entity instanceof CookiecutterSharkEntity)
             && !(entity instanceof LivingEntity _livEnt2 && _livEnt2.hasEffect(DwurdySharksModMobEffects.PARASITE))
@@ -37,7 +38,8 @@ public class CookieGlobalProcedure {
                   && _livEnt5.hasEffect(DwurdySharksModMobEffects.SEALING)
             )) {
             if (entity instanceof LivingEntity _entity && !_entity.level().isClientSide()) {
-               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.PARASITE, 200, 0, true, false));
+               _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.PARASITE,
+                  DwurdySharksConfig.ticks(DwurdySharksConfig.PARASITE_ATTACHED_SECONDS), 0, true, false));
             }
 
             if (!sourceentity.level().isClientSide()) {

@@ -73,6 +73,7 @@ import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animatable.manager.AnimatableManager.ControllerRegistrar;
 import com.geckolib.util.GeckoLibUtil;
+import net.mcreator.sharks.init.DwurdySharksConfig;
 
 public class LandSharkEntity extends TamableAnimal implements GeoEntity {
    public static final EntityDataAccessor<Boolean> SHOOT = SynchedEntityData.defineId(LandSharkEntity.class, EntityDataSerializers.BOOLEAN);
@@ -542,9 +543,11 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
                retval = super.mobInteract(sourceentity, hand);
             }
          }
+      } else if (this.isFood(itemstack) && !DwurdySharksConfig.TAMING_ENABLED.get()) {
+         retval = InteractionResult.PASS;
       } else if (this.isFood(itemstack)) {
          this.usePlayerItem(sourceentity, hand, itemstack);
-         if (this.random.nextInt(3) == 0 && !EventHooks.onAnimalTame(this, sourceentity)) {
+         if (this.random.nextInt(DwurdySharksConfig.TAMING_CHANCE_ONE_IN.get()) == 0 && !EventHooks.onAnimalTame(this, sourceentity)) {
             this.tame(sourceentity);
             this.level().broadcastEntityEvent(this, (byte)7);
          } else {
