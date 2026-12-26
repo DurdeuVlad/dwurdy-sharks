@@ -2,6 +2,9 @@ package net.mcreator.sharks.procedures;
 
 import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -32,6 +35,21 @@ public final class ConfigAttributeProcedure {
       if (event.loadedFromDisk()) {
          LegacyFrenzyRepairProcedure.repairMob(living);
       }
+      apply(living);
+   }
+
+   /** Brings the animals that are already in the world in line with the config. */
+   public static void applyToLoaded(MinecraftServer server) {
+      for (ServerLevel level : server.getAllLevels()) {
+         for (Entity entity : level.getAllEntities()) {
+            if (entity instanceof LivingEntity living && DwurdySharksConfig.isModEntity(living.getType())) {
+               apply(living);
+            }
+         }
+      }
+   }
+
+   private static void apply(LivingEntity living) {
       applySpeed(living);
       applyHealth(living);
       applyAggroRange(living);
@@ -57,14 +75,20 @@ public final class ConfigAttributeProcedure {
          return;
       }
       double override = DwurdySharksConfig.healthOverride(living.getType());
-      if (override <= 0.0) {
-         health.removeModifier(HEALTH_MODIFIER_ID);
+      double wanted = override <= 0.0 ? 0.0 : override - health.getBaseValue();
+      AttributeModifier present = health.getModifier(HEALTH_MODIFIER_ID);
+      if ((present == null ? 0.0 : present.amount()) == wanted) {
          return;
       }
-      health.addOrUpdateTransientModifier(
-         new AttributeModifier(HEALTH_MODIFIER_ID, override - health.getBaseValue(), AttributeModifier.Operation.ADD_VALUE));
-      if (living.getHealth() > living.getMaxHealth()) {
-         living.setHealth(living.getMaxHealth());
+      float before = living.getMaxHealth();
+      // Saved with the animal: without it the game would cut its health down to the normal maximum on every load.
+      health.removeModifier(HEALTH_MODIFIER_ID);
+      if (wanted != 0.0) {
+         health.addPermanentModifier(new AttributeModifier(HEALTH_MODIFIER_ID, wanted, AttributeModifier.Operation.ADD_VALUE));
+      }
+      if (living.isAlive() && before > 0.0F) {
+         // A healthy animal stays healthy and a hurt one stays as hurt as it was.
+         living.setHealth(living.getHealth() / before * living.getMaxHealth());
       }
    }
 

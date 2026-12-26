@@ -2,6 +2,7 @@ package net.mcreator.sharks.entity;
 
 import java.util.List;
 import javax.annotation.Nullable;
+import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.procedures.IfSittingProcedure;
 import net.mcreator.sharks.procedures.IfTamedProcedure;
@@ -549,9 +550,11 @@ public class LandSharkEntity extends TamableAnimal implements GeoEntity {
                retval = super.mobInteract(sourceentity, hand);
             }
          }
+      } else if (this.isFood(itemstack) && !DwurdySharksConfig.TAMING_ENABLED.get()) {
+         retval = InteractionResult.PASS;
       } else if (this.isFood(itemstack)) {
          this.usePlayerItem(sourceentity, hand, itemstack);
-         if (this.random.nextInt(3) == 0 && !EventHooks.onAnimalTame(this, sourceentity)) {
+         if (this.random.nextInt(DwurdySharksConfig.TAMING_CHANCE_ONE_IN.get()) == 0 && !EventHooks.onAnimalTame(this, sourceentity)) {
             this.tame(sourceentity);
             this.level().broadcastEntityEvent(this, (byte)7);
          } else {

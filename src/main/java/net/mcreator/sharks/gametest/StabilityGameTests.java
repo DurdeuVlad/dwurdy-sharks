@@ -321,7 +321,7 @@ public class StabilityGameTests {
       LandMineProcedure.trigger(helper.getLevel(), helper.absolutePos(pos));
       helper.assertBlockPresent(DwurdySharksModBlocks.LAND_MINE_PRIMED.get(), pos);
       helper.assertTrue(DwurdySharksMod.getPendingServerWork() == queued, "the fuse still depends on unsaved queued work");
-      helper.runAfterDelay(LandMineProcedure.FUSE_TICKS + 3L, () -> {
+      helper.runAfterDelay(DwurdySharksConfig.LAND_MINE_FUSE_TICKS.get() + 3L, () -> {
          helper.assertBlockNotPresent(DwurdySharksModBlocks.LAND_MINE_PRIMED.get(), pos);
          helper.succeed();
       });

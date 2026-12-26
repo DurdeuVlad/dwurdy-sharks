@@ -33,7 +33,7 @@ Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github
 
 ## Download
 
-The latest release is **Dwurdy Sharks 1.5.2** for Minecraft 26.1.2 (NeoForge) and Minecraft 1.21.1 (NeoForge), and **1.5.1** for Minecraft 1.20.1 (Forge), which does not need the 1.5.2 fix. Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
+The latest release is **Dwurdy Sharks 1.6.0** for Minecraft 26.1.2 (NeoForge), 1.21.1 (NeoForge) and 1.20.1 (Forge). Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
 
 | Target | Status |
 | --- | --- |
@@ -61,6 +61,10 @@ Dwurdy Sharks keeps the original content and compatibility surface while restori
 - **Buckets behave like vanilla fish buckets**, including in dispensers, and remember health and name tags.
 - **Clearer in game**: item tooltips say what to do with each odd item, recipes unlock in the recipe book, and singleplayer worlds get an in-game settings screen.
 - Full list: [release notes](docs/releases/v1.5.0-mc1.21.1.md). For Minecraft 26.1.2, also read [what is different there](https://github.com/DurdeuVlad/dwurdy-sharks/blob/ver/26.1.2/docs/releases/v1.5.1-mc26.1.2.md).
+
+### 🎛️ Make it your own
+
+Over 130 settings, and `/dwurdysharks config` to change them in game or from the console without a restart. Turn off block damage from land mines, bleeding, taming or feeding, choose which species spawn or hunt players, and set damage, speed and health per species. What sharks drop and give is in loot tables. All of it, with defaults: [config guide](docs/CONFIG.md).
 
 ### 🎣 Feed the sharks
 

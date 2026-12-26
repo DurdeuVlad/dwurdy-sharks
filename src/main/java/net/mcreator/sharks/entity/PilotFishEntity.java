@@ -17,7 +17,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.network.syncher.SynchedEntityData.Builder;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.world.DifficultyInstance;
@@ -47,7 +46,6 @@ import net.minecraft.world.entity.animal.Dolphin;
 import net.minecraft.world.entity.animal.Turtle;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -155,11 +153,6 @@ public class PilotFishEntity extends PathfinderMob implements GeoEntity {
       this.goalSelector.addGoal(24, new LookAtPlayerGoal(this, Turtle.class, 6.0F));
       this.goalSelector.addGoal(25, new LookAtPlayerGoal(this, Dolphin.class, 6.0F));
       this.goalSelector.addGoal(26, new PanicGoal(this, 1.2));
-   }
-
-   protected void dropCustomDeathLoot(ServerLevel serverLevel, DamageSource source, boolean recentlyHitIn) {
-      super.dropCustomDeathLoot(serverLevel, source, recentlyHitIn);
-      this.spawnAtLocation(new ItemStack((ItemLike)DwurdySharksModItems.RAW_PILOT_FISH.get()));
    }
 
    public SoundEvent getAmbientSound() {

@@ -1,6 +1,7 @@
 package net.mcreator.sharks.init;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -30,6 +31,33 @@ public final class DwurdySharksConfig {
    public static final ModConfigSpec.BooleanValue SHARKS_ATTACK_BOATS;
    public static final ModConfigSpec.DoubleValue AGGRO_FOLLOW_RANGE_MULTIPLIER;
    public static final ModConfigSpec.IntValue HARD_DESPAWN_DISTANCE_BLOCKS;
+   public static final ModConfigSpec.ConfigValue<List<? extends String>> BLOCKED_DIMENSIONS;
+   public static final ModConfigSpec.BooleanValue MOBS_BREAK_BLOCKS;
+   public static final ModConfigSpec.BooleanValue LAND_MINE_ENABLED;
+   public static final ModConfigSpec.BooleanValue LAND_MINE_BREAKS_BLOCKS;
+   public static final ModConfigSpec.DoubleValue LAND_MINE_POWER;
+   public static final ModConfigSpec.IntValue LAND_MINE_FUSE_TICKS;
+   public static final ModConfigSpec.BooleanValue BLEEDING_ENABLED;
+   public static final ModConfigSpec.BooleanValue PLAYERS_BLEED;
+   public static final ModConfigSpec.DoubleValue BLEEDING_DAMAGE_PER_HIT;
+   public static final ModConfigSpec.IntValue BLEEDING_INTERVAL_SECONDS;
+   public static final ModConfigSpec.IntValue BLOOD_SCENT_RANGE_BLOCKS;
+   public static final ModConfigSpec.IntValue BITE_WOUND_SECONDS;
+   public static final ModConfigSpec.IntValue REFLECTED_WOUND_SECONDS;
+   public static final ModConfigSpec.IntValue WEAPON_WOUND_SECONDS;
+   public static final ModConfigSpec.IntValue JAWS_WOUND_SECONDS;
+   public static final ModConfigSpec.BooleanValue PARASITE_ENABLED;
+   public static final ModConfigSpec.IntValue PARASITE_ATTACHED_SECONDS;
+   public static final ModConfigSpec.BooleanValue FEEDING_ENABLED;
+   public static final ModConfigSpec.IntValue FEEDING_COOLDOWN_SECONDS;
+   public static final ModConfigSpec.IntValue NURSE_SHARK_COOLDOWN_SECONDS;
+   public static final ModConfigSpec.IntValue FEEDING_BONUS_DURATION_PERCENT;
+   public static final ModConfigSpec.BooleanValue TAMING_ENABLED;
+   public static final ModConfigSpec.IntValue TAMING_CHANCE_ONE_IN;
+   public static final ModConfigSpec.IntValue HOMING_RANGE_BLOCKS;
+   public static final ModConfigSpec.BooleanValue PLUSH_TRADE_ENABLED;
+   public static final ModConfigSpec.IntValue PLUSH_TRADE_EMERALDS;
+   private static final Map<String, ModConfigSpec.BooleanValue> HUNTS_PLAYERS = new HashMap<>();
    private static final Map<String, ModConfigSpec.BooleanValue> SPECIES_FLAGS = new HashMap<>();
    private static final Map<String, ModConfigSpec.DoubleValue> SPECIES_DAMAGE_MULTIPLIERS = new HashMap<>();
    private static final Map<String, ModConfigSpec.DoubleValue> SPECIES_HEALTH_OVERRIDES = new HashMap<>();
@@ -42,13 +70,20 @@ public final class DwurdySharksConfig {
       "roll_particle", "thalassoger", "tiger_shark", "whale_shark", "whitetip_shark"
    };
 
+   /** The species that hunt players once the aggression game rule is on. */
+   static final String[] PLAYER_HUNTERS = {
+      "barracuda", "blacktip_reef_shark", "blue_shark", "bonnethead_shark", "bull_shark", "cookiecutter_shark",
+      "greatwhiteshark", "greenland_shark", "lemon_shark", "mako_shark", "megalodon", "nurse_shark", "tiger_shark",
+      "whitetip_shark"
+   };
+
    static {
       ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
       builder.comment(
          "Dwurdy Sharks server configuration. Gamerules remain the per-world runtime knobs (caps, aggression);",
          "this file holds global balance, defaults, and master toggles. Where a value exists in both places,",
-         "a gamerule value of -1 means 'inherit this config'. Edits take effect on /reload or restart for",
-         "new spawn checks and new damage applications; attribute changes apply to entities on next join."
+         "a gamerule value of -1 means 'inherit this config'. Edits take effect as soon as the file is saved.",
+         "The same settings can be changed in game or from the console with /dwurdysharks config."
       );
       CONFIG_VERSION = builder
          .comment("Schema version of this file. Managed by the mod; do not edit. If the file carries a newer",
@@ -63,6 +98,10 @@ public final class DwurdySharksConfig {
          .comment("True restricts water spawn predicates to biomes in the dwurdysharks:shark_spawning_oceans biome tag.",
             "False restores the pre-1.4.0 behavior of spawning in any water body (rivers, swamps, etc).")
          .define("oceanOnly", true);
+      BLOCKED_DIMENSIONS = builder
+         .comment("Dimensions where no dwurdysharks species spawns naturally, for example [\"minecraft:overworld\"].",
+            "\"*\" means every dimension. Manual spawns still work. Default: empty.")
+         .defineListAllowEmpty("blockedDimensions", List.of(), () -> "minecraft:overworld", DwurdySharksConfig::isDimensionEntry);
       builder.comment("Per-species natural spawn toggles. False cancels natural spawns of that species only.").push("species");
       for (String species : SPECIES_KEYS) {
          SPECIES_FLAGS.put(species, builder.define(species + "Enabled", true));
@@ -113,7 +152,7 @@ public final class DwurdySharksConfig {
          "x speciesMultiplier.").push("movement");
       SHARK_SPEED_MULTIPLIER = builder
          .comment("Global multiplier applied to every mod entity's movement speed (1.0 = unchanged).",
-            "Range: 0-100. Applied to entities when they join; existing entities pick up changes on rejoin.")
+            "Range: 0-100. Applies at once, also to entities that are already loaded.")
          .defineInRange("sharkSpeedMultiplier", 1.0, 0.0, 100.0);
       builder.comment("Per-species speed multipliers, stacked with sharkSpeedMultiplier (1.0 = unchanged).").push("speciesMultiplier");
       for (String species : SPECIES_KEYS) {
@@ -141,6 +180,110 @@ public final class DwurdySharksConfig {
          .comment("Multiplier on FOLLOW_RANGE, i.e. how far aggressive sharks notice and chase targets",
             "(1.0 = unchanged). Range: 0.1-10.")
          .defineInRange("aggroFollowRangeMultiplier", 1.0, 0.1, 10.0);
+      MOBS_BREAK_BLOCKS = builder
+         .comment("True (default): axodiles break ice and bonnethead sharks trim tall seagrass, as long as the mobGriefing",
+            "gamerule allows it. False stops only the mobs of this mod and leaves creepers and endermen alone.")
+         .define("mobsBreakBlocks", true);
+      builder.comment("Which species hunt players while the aggression gamerule is on. They always defend themselves.",
+         "With the gamerule off, which is its default, these settings do nothing.").push("huntsPlayers");
+      for (String species : PLAYER_HUNTERS) {
+         HUNTS_PLAYERS.put(species, builder.define(species, true));
+      }
+      builder.pop().pop();
+      builder.comment("The land mine.").push("landMine");
+      LAND_MINE_ENABLED = builder
+         .comment("False: land mines never go off, whatever touches them. They can still be crafted, placed and picked up.")
+         .define("enabled", true);
+      LAND_MINE_BREAKS_BLOCKS = builder
+         .comment("True (default): the explosion breaks blocks. False: it only hurts players and mobs, so nobody can",
+            "damage buildings with it.")
+         .define("breaksBlocks", true);
+      LAND_MINE_POWER = builder
+         .comment("Strength of the explosion (default 3.5). TNT is 4, a creeper is 3.")
+         .defineInRange("power", 3.5, 0.0, 20.0);
+      LAND_MINE_FUSE_TICKS = builder
+         .comment("Ticks between the click and the explosion (default 11, a bit over half a second; 20 ticks = 1 second).")
+         .defineInRange("fuseTicks", 11, 1, 1200);
+      builder.pop();
+      builder.comment("The bleeding effect, from shark bites and from the weapons of this mod.").push("bleeding");
+      BLEEDING_ENABLED = builder
+         .comment("False: nothing bleeds, whatever the source.")
+         .define("enabled", true);
+      PLAYERS_BLEED = builder
+         .comment("False: players never bleed, mobs still do.")
+         .define("playersBleed", true);
+      BLEEDING_DAMAGE_PER_HIT = builder
+         .comment("Damage of each hit in half-hearts (default 1.0).")
+         .defineInRange("damagePerHit", 1.0, 0.0, 1000.0);
+      BLEEDING_INTERVAL_SECONDS = builder
+         .comment("Seconds between two hits (default 3).")
+         .defineInRange("damageIntervalSeconds", 3, 1, 60);
+      BLOOD_SCENT_RANGE_BLOCKS = builder
+         .comment("How far, in blocks, the mobs in the dwurdysharks:smells_blood tag notice someone who bleeds and turn on",
+            "them (default 12). 0 = nobody is drawn by blood.")
+         .defineInRange("scentRangeBlocks", 12, 0, 64);
+      BITE_WOUND_SECONDS = builder
+         .comment("How long a bite of the mobs in the dwurdysharks:causes_bleeding tag, or a hit with a Serrated weapon,",
+            "makes the victim bleed (default 10 seconds). 0 = it doesn't.")
+         .defineInRange("biteSeconds", 10, 0, 3600);
+      REFLECTED_WOUND_SECONDS = builder
+         .comment("How long someone bleeds after hitting an axodile, or a wearer of the full jagged armor, up close",
+            "(default 5 seconds). 0 = they don't.")
+         .defineInRange("reflectedSeconds", 5, 0, 3600);
+      WEAPON_WOUND_SECONDS = builder
+         .comment("How long a hit with the shark tooth club or the spetum makes the victim bleed (default 12 seconds).",
+            "0 = it doesn't.")
+         .defineInRange("weaponSeconds", 12, 0, 3600);
+      JAWS_WOUND_SECONDS = builder
+         .comment("How long a hit by someone with the Jaws effect makes the victim bleed (default 20 seconds). 0 = it doesn't.")
+         .defineInRange("jawsSeconds", 20, 0, 3600);
+      builder.pop();
+      builder.comment("The cookiecutter shark that bites itself onto its victim.").push("parasite");
+      PARASITE_ENABLED = builder
+         .comment("False: cookiecutter sharks bite like any other shark and never attach themselves.")
+         .define("enabled", true);
+      PARASITE_ATTACHED_SECONDS = builder
+         .comment("Seconds a cookiecutter shark stays attached before it lets go by itself (default 10).")
+         .defineInRange("attachedSeconds", 10, 1, 3600);
+      builder.pop();
+      builder.comment("Feeding a wild or tamed shark a bucket of fish or krill for a reward. The items a shark gives are in the",
+         "loot tables dwurdysharks:gameplay/feeding/<species>, which a datapack can replace.").push("feeding");
+      FEEDING_ENABLED = builder
+         .comment("False: sharks take no food from players and give no rewards.")
+         .define("enabled", true);
+      FEEDING_COOLDOWN_SECONDS = builder
+         .comment("Seconds until the same shark can be fed again (default 300 = 5 minutes).")
+         .defineInRange("cooldownSeconds", 300, 0, 86400);
+      NURSE_SHARK_COOLDOWN_SECONDS = builder
+         .comment("The same for the nurse shark, which heals the player (default 30).")
+         .defineInRange("nurseSharkCooldownSeconds", 30, 0, 86400);
+      FEEDING_BONUS_DURATION_PERCENT = builder
+         .comment("Length of the effects a player gets for feeding, in percent of the normal length (default 100).",
+            "0 = no effects.")
+         .defineInRange("bonusDurationPercent", 100, 0, 1000);
+      builder.pop();
+      builder.comment("Taming nurse sharks and land sharks.").push("taming");
+      TAMING_ENABLED = builder
+         .comment("False: they can't be tamed, and refuse the food. Animals that are already tame stay tame.")
+         .define("enabled", true);
+      TAMING_CHANCE_ONE_IN = builder
+         .comment("One feeding in this many tames the animal (default 3). 1 = the first feeding always works.")
+         .defineInRange("chanceOneIn", 3, 1, 1000);
+      builder.pop();
+      builder.comment("The Maelstrom Bow and the Thalassoger.").push("weapons");
+      HOMING_RANGE_BLOCKS = builder
+         .comment("How far, in blocks, the arrow of the Maelstrom Bow and the Thalassoger's seeker shark look for a target",
+            "(default 15). 0 = they fly straight.")
+         .defineInRange("homingRangeBlocks", 15, 0, 64);
+      builder.pop();
+      builder.comment("The shark plushie sold by expert shepherds. Changes apply to villagers that learn the trade from now on.")
+         .push("sharkPlushTrade");
+      PLUSH_TRADE_ENABLED = builder
+         .comment("False: shepherds don't offer it.")
+         .define("enabled", true);
+      PLUSH_TRADE_EMERALDS = builder
+         .comment("Price in emeralds (default 29).")
+         .defineInRange("emeralds", 29, 1, 64);
       builder.pop();
       builder.comment("Despawn control for wild mod entities.").push("despawn");
       HARD_DESPAWN_DISTANCE_BLOCKS = builder
@@ -151,6 +294,28 @@ public final class DwurdySharksConfig {
          .defineInRange("hardDespawnDistanceBlocks", 128, 16, 512);
       builder.pop();
       SPEC = builder.build();
+   }
+
+   private static boolean isDimensionEntry(Object entry) {
+      return entry instanceof String text && (text.equals("*") || !text.isEmpty() && ResourceLocation.tryParse(text) != null);
+   }
+
+   public static boolean isDimensionBlocked(ResourceLocation dimension) {
+      for (String entry : BLOCKED_DIMENSIONS.get()) {
+         if (entry.equals("*") || dimension.equals(ResourceLocation.tryParse(entry))) {
+            return true;
+         }
+      }
+      return false;
+   }
+
+   public static boolean huntsPlayers(@Nullable EntityType<?> type) {
+      ModConfigSpec.BooleanValue flag = HUNTS_PLAYERS.get(speciesKey(type));
+      return flag == null || flag.get();
+   }
+
+   public static int ticks(ModConfigSpec.IntValue seconds) {
+      return seconds.get() * 20;
    }
 
    public static boolean isModEntity(@Nullable EntityType<?> type) {

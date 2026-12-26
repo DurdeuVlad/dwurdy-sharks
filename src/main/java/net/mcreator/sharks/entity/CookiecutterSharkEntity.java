@@ -156,11 +156,11 @@ public class CookiecutterSharkEntity extends PathfinderMob implements GeoEntity 
          e -> e.getType().is(DwurdySharksEntityTypeTags.COOKIECUTTER_SHARK_PREY)));
       this.targetSelector.addGoal(25, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(CookiecutterSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(CookiecutterSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(CookiecutterSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(CookiecutterSharkEntity.this);
          }
       });
       this.goalSelector

@@ -17,12 +17,14 @@ import net.mcreator.sharks.init.DwurdySharksModSounds;
 import net.mcreator.sharks.init.DwurdySharksModTabs;
 import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.item.SharkBucketItem;
+import net.mcreator.sharks.procedures.ConfigAttributeProcedure;
 import net.mcreator.sharks.network.DwurdySharksModVariables;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tuple;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -37,6 +39,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent.Post;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -57,6 +60,13 @@ public class DwurdySharksMod {
             && DwurdySharksConfig.CONFIG_VERSION.get() > DwurdySharksConfig.CURRENT_CONFIG_VERSION) {
             LOGGER.warn("dwurdysharks-server.toml has configVersion {} but this build understands {}; unknown keys are ignored.",
                DwurdySharksConfig.CONFIG_VERSION.get(), DwurdySharksConfig.CURRENT_CONFIG_VERSION);
+         }
+      });
+      modEventBus.addListener((net.neoforged.fml.event.config.ModConfigEvent.Reloading event) -> {
+         // Fires for a command and for a hand-edited file, the latter on the thread that watches the file.
+         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+         if (event.getConfig().getSpec() == DwurdySharksConfig.SPEC && server != null) {
+            server.execute(() -> ConfigAttributeProcedure.applyToLoaded(server));
          }
       });
       DwurdySharksModSounds.REGISTRY.register(modEventBus);

@@ -2,6 +2,7 @@ package net.mcreator.sharks.procedures;
 
 import javax.annotation.Nullable;
 import net.mcreator.sharks.entity.CookiecutterSharkEntity;
+import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.minecraft.core.BlockPos;
@@ -37,7 +38,7 @@ public class ParasiteApplyProcedure {
    }
 
    private static void execute(@Nullable Event event, LevelAccessor world, Entity entity, Entity sourceentity) {
-      if (entity != null && sourceentity != null) {
+      if (entity != null && sourceentity != null && DwurdySharksConfig.PARASITE_ENABLED.get()) {
          if (!(entity instanceof CookiecutterSharkEntity)) {
             if ((sourceentity instanceof LivingEntity _livEnt ? _livEnt.getMainHandItem() : ItemStack.EMPTY).getItem()
                   != DwurdySharksModItems.COOKIECUTTER_SHARK_LIVE.get()
@@ -81,7 +82,8 @@ public class ParasiteApplyProcedure {
                   }
 
                   if (entity instanceof LivingEntity _entityx && !_entityx.level().isClientSide()) {
-                     _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.PARASITE, 200, 0, true, false));
+                     _entityx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.PARASITE,
+                  DwurdySharksConfig.ticks(DwurdySharksConfig.PARASITE_ATTACHED_SECONDS), 0, true, false));
                   }
                }
             } else {
@@ -119,7 +121,8 @@ public class ParasiteApplyProcedure {
                }
 
                if (entity instanceof LivingEntity _entityxx && !_entityxx.level().isClientSide()) {
-                  _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.PARASITE, 200, 0, true, false));
+                  _entityxx.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.PARASITE,
+                  DwurdySharksConfig.ticks(DwurdySharksConfig.PARASITE_ATTACHED_SECONDS), 0, true, false));
                }
             }
          }
