@@ -1,82 +1,82 @@
 [
  {
   "file": "01-megalodon.jpg",
-  "title": "Meet the Megalodon",
-  "description": "The biggest predator in the ocean. Its bite has its own damage setting, and armor bypass is optional."
+  "title": "Swim faster",
+  "description": "A Megalodon, with a diver for scale. It is the biggest of 23 sea creatures in this mod."
  },
  {
-  "file": "02-reef.jpg",
-  "title": "Life on the reef",
-  "description": "Blacktip, Lemon and Bonnethead sharks share the reef with Nurse Sharks resting on the bottom."
+  "file": "02-boat.jpg",
+  "title": "You may need a bigger boat",
+  "description": "Large sharks can ram boats until they break, if the server owner turns that on."
  },
  {
-  "file": "03-greatwhite.jpg",
-  "title": "Great White",
-  "description": "The classic predator. Hunts other sea life and fights back hard when hurt."
+  "file": "03-shipwreck.jpg",
+  "title": "Now shipwrecks have guards",
+  "description": "A Tiger Shark, a Bull Shark and an Oceanic Whitetip around the wreck."
  },
  {
-  "file": "04-whaleshark.jpg",
-  "title": "Gentle giants",
-  "description": "The Whale Shark cruises with Pilot Fish and Remora. Filter feeders never attack players."
+  "file": "04-greatwhite.jpg",
+  "title": "Great White Shark",
+  "description": "The classic. A Mako Shark swims behind it."
  },
  {
-  "file": "05-basking.jpg",
-  "title": "Basking Sharks eat krill",
-  "description": "Krill swarms feed the filter feeders and the fish that hunt them."
+  "file": "05-whaleshark.jpg",
+  "title": "Whale Shark, the gentle giant",
+  "description": "It travels with Pilot Fish and Remoras, and it never attacks you."
  },
  {
-  "file": "06-lineup.jpg",
-  "title": "23 creatures, one mod",
-  "description": "Great White, Tiger, Bull, Mako, Blue, Oceanic Whitetip, Lemon, Nurse, Greenland, Megalodon and many more."
+  "file": "06-reef.jpg",
+  "title": "A reef full of sharks",
+  "description": "Blacktip Reef Shark, Lemon Shark, Bonnethead Shark and Nurse Shark."
  },
  {
-  "file": "07-greenland.jpg",
-  "title": "Greenland Shark under the ice",
-  "description": "Cold and frozen oceans get their own shark."
+  "file": "07-landshark.jpg",
+  "title": "This one walks",
+  "description": "Raise a Land Shark from an egg you feed to a Megalodon."
  },
  {
-  "file": "08-axodile.jpg",
-  "title": "Axodiles",
-  "description": "The Axodile and the Greater Axodile lurk at the water's edge."
+  "file": "08-greenland.jpg",
+  "title": "Something under the ice",
+  "description": "Cold oceans have the Greenland Shark."
  },
  {
-  "file": "09-landshark.jpg",
-  "title": "Land Shark",
-  "description": "A shark that lives on land and burrows under the sand."
+  "file": "09-school.jpg",
+  "title": "Look up",
+  "description": "A school of sharks passes over the reef."
  },
  {
-  "file": "10-barracuda.jpg",
-  "title": "Barracuda",
-  "description": "Fast hunters that sprint through schools of krill and pilot fish."
+  "file": "10-basking.jpg",
+  "title": "Basking Shark chasing krill",
+  "description": "Krill feed the giants, and small fish feed the hunters. The ocean has its own food chain."
  },
  {
-  "file": "11-aggressive.jpg",
-  "title": "Want danger? Turn it on",
-  "description": "/gamerule dwurdySharksAggressiveSharks true makes big predators hunt players. Off by default."
+  "file": "11-barracuda.jpg",
+  "title": "Barracudas on the hunt",
+  "description": "Fast and always in a hurry. Here they are after krill."
  },
  {
-  "file": "12-boat.jpg",
-  "title": "Sharks that sink boats",
-  "description": "Opt in with sharksAttackBoats and large sharks ram occupied boats until they break."
+  "file": "12-axodile.jpg",
+  "title": "Axodiles on the beach",
+  "description": "The Axodile and the Greater Axodile like it where the water meets the sand."
  },
  {
   "file": "13-armor.jpg",
-  "title": "Shark-tooth gear",
-  "description": "Jagged armor, the Shark Tooth Club, Megalodon Tooth, Spetum, Maelstrom Bow and the Land Mine."
+  "title": "Wear the shark",
+  "description": "Jagged armor and the Shark Tooth Club."
  },
  {
-  "file": "14-food.jpg",
-  "title": "Cook the catch",
-  "description": "Shark fin soup, krill noodles, krill cake, cellophane noodles, fish broth, cooked barracuda and more."
+  "file": "14-gear.jpg",
+  "title": "Everything a shark hunter needs",
+  "description": "Shark Tooth Club, Spetum, Maelstrom Bow with homing arrows, Megalodon Tooth and a Land Mine."
  },
  {
-  "file": "15-plush.jpg",
-  "title": "Shark Plush",
-  "description": "A shark plushie to decorate your base."
+  "file": "15-food.jpg",
+  "title": "Cook what you catch",
+  "description": "Shark fin soup without real fins, krill noodles, krill cake, barracuda and two very soft plushes."
  },
  {
-  "file": "16-tab.jpg",
-  "title": "Everything in one tab",
-  "description": "Spawn eggs, buckets, gear, food and the plush, all in the Dwurdy Sharks creative tab."
+  "file": "16-megaface.jpg",
+  "title": "Too close",
+  "description": "Sharks leave you alone by default. One game rule makes them hunt players."
  }
 ]
