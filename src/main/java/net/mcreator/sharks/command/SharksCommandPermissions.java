@@ -3,8 +3,10 @@ package net.mcreator.sharks.command;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.server.permission.PermissionAPI;
 import net.neoforged.neoforge.server.permission.events.PermissionGatherEvent;
 import net.neoforged.neoforge.server.permission.nodes.PermissionNode;
@@ -19,7 +21,7 @@ public final class SharksCommandPermissions {
    /** {@code dwurdysharks.config}: read and change the settings of this mod. */
    public static final PermissionNode<Boolean> CONFIG = new PermissionNode<>(
       ResourceLocation.fromNamespaceAndPath("dwurdysharks", "config"), PermissionTypes.BOOLEAN,
-      (player, id, context) -> player != null && player.hasPermissions(OPERATOR));
+      (player, id, context) -> player != null && isOperator(player));
 
    private SharksCommandPermissions() {
    }
@@ -29,11 +31,27 @@ public final class SharksCommandPermissions {
       event.addNodes(CONFIG);
    }
 
+   /**
+    * The list of commands a joining player gets first is built before permission mods know the player, and they refuse
+    * such a question by throwing, which would end the login. Until then only the operator level counts, so whoever may
+    * use the command by permission alone gets the list once more here.
+    */
+   @SubscribeEvent(priority = EventPriority.LOWEST)
+   public static void onPlayerLoggedIn(PlayerEvent.PlayerLoggedInEvent event) {
+      if (event.getEntity() instanceof ServerPlayer player && PermissionAPI.getPermission(player, CONFIG) != isOperator(player)) {
+         player.server.getCommands().sendCommands(player);
+      }
+   }
+
    static boolean mayConfigure(CommandSourceStack source) {
-      if (source.getEntity() instanceof ServerPlayer player) {
+      if (source.getEntity() instanceof ServerPlayer player && player.isAddedToLevel()) {
          // The second half is a command block or the console acting "as" a player who is no operator.
-         return PermissionAPI.getPermission(player, CONFIG) || source.hasPermission(OPERATOR) && !player.hasPermissions(OPERATOR);
+         return PermissionAPI.getPermission(player, CONFIG) || source.hasPermission(OPERATOR) && !isOperator(player);
       }
       return source.hasPermission(OPERATOR);
+   }
+
+   private static boolean isOperator(ServerPlayer player) {
+      return player.hasPermissions(OPERATOR);
    }
 }
