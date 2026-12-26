@@ -1,5 +1,6 @@
 package net.mcreator.sharks.init;
 
+import net.mcreator.sharks.client.renderer.AnimatedBlockRenderer;
 import net.mcreator.sharks.client.renderer.AxodileRenderer;
 import net.mcreator.sharks.client.renderer.BarracudaRenderer;
 import net.mcreator.sharks.client.renderer.BaskingSharkRenderer;
@@ -40,6 +41,9 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent.RegisterRenderer
 public class DwurdySharksModEntityRenderers {
    @SubscribeEvent
    public static void registerEntityRenderers(RegisterRenderers event) {
+      event.registerBlockEntityRenderer(DwurdySharksModBlockEntities.LAND_MINE.get(), context -> new AnimatedBlockRenderer("landmine", "landminedefault"));
+      event.registerBlockEntityRenderer(DwurdySharksModBlockEntities.LAND_MINE_PRIMED.get(), context -> new AnimatedBlockRenderer("landmineprimed", "landminedefault"));
+      event.registerBlockEntityRenderer(DwurdySharksModBlockEntities.SHARK_PLUSH_BLOCK.get(), context -> new AnimatedBlockRenderer("blahaj", "blahaj"));
       event.registerEntityRenderer((EntityType)DwurdySharksModEntities.GREATWHITESHARK.get(), ShrakRenderer::new);
       event.registerEntityRenderer((EntityType)DwurdySharksModEntities.NURSE_SHARK.get(), NurseSharkRenderer::new);
       event.registerEntityRenderer((EntityType)DwurdySharksModEntities.REMORA.get(), RemoraRenderer::new);

@@ -15,10 +15,10 @@ import net.mcreator.sharks.init.DwurdySharksModBlocks;
 import net.mcreator.sharks.init.DwurdySharksModEntities;
 import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
-import net.mcreator.sharks.procedures.ConfigAttributeProcedure;
-import net.mcreator.sharks.procedures.LandMineProcedure;
+import net.mcreator.sharks.entity.behavior.ConfiguredAttributes;
+import net.mcreator.sharks.block.LandMine;
 import net.mcreator.sharks.entity.behavior.SharkLoot;
-import net.mcreator.sharks.procedures.SharkToothClubLivingEntityIsHitWithToolProcedure;
+import net.mcreator.sharks.item.SharkToothClubItem;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -237,21 +237,21 @@ public class CustomizationGameTests {
       helper.setBlock(wall, Blocks.DIRT);
       with(helper, Map.of("landMine.enabled", "false"), () -> {
          helper.setBlock(pos, DwurdySharksModBlocks.LAND_MINE.get());
-         LandMineProcedure.trigger(level, helper.absolutePos(pos));
+         LandMine.trigger(level, helper.absolutePos(pos));
          helper.assertBlockPresent(DwurdySharksModBlocks.LAND_MINE.get(), pos);
          helper.setBlock(pos, DwurdySharksModBlocks.LAND_MINE_PRIMED.get());
-         LandMineProcedure.detonate(level, helper.absolutePos(pos));
+         LandMine.detonate(level, helper.absolutePos(pos));
          helper.assertBlockPresent(DwurdySharksModBlocks.LAND_MINE.get(), pos);
          helper.assertBlockPresent(Blocks.DIRT, wall);
       });
       with(helper, Map.of("landMine.breaksBlocks", "false"), () -> {
          Cow cow = spawn(helper, EntityType.COW);
-         LandMineProcedure.detonate(level, helper.absolutePos(pos));
+         LandMine.detonate(level, helper.absolutePos(pos));
          helper.assertBlockPresent(Blocks.DIRT, wall);
          helper.assertTrue(cow.getHealth() < cow.getMaxHealth(), "the explosion hurt nobody");
          cow.discard();
       });
-      LandMineProcedure.detonate(level, helper.absolutePos(pos));
+      LandMine.detonate(level, helper.absolutePos(pos));
       helper.assertBlockNotPresent(Blocks.DIRT, wall);
       helper.succeed();
    }
@@ -261,7 +261,7 @@ public class CustomizationGameTests {
       Cow cow = spawn(helper, EntityType.COW);
       Runnable club = () -> {
          cow.removeAllEffects();
-         SharkToothClubLivingEntityIsHitWithToolProcedure.execute(helper.getLevel(), 0.0, 0.0, 0.0, cow);
+         SharkToothClubItem.strike(cow);
       };
       club.run();
       helper.assertTrue(wound(cow) == 240, "the club wounds for " + wound(cow) + " ticks instead of 240");
@@ -431,7 +431,7 @@ public class CustomizationGameTests {
       BullSharkEntity loaded = spawn(helper, DwurdySharksModEntities.BULL_SHARK.get());
       float normal = loaded.getMaxHealth();
       with(helper, Map.of("damage.speciesHealth.bull_shark", String.valueOf(normal * 4.0F)), () -> {
-         ConfigAttributeProcedure.applyToLoaded(helper.getLevel().getServer());
+         ConfiguredAttributes.applyToLoaded(helper.getLevel().getServer());
          helper.assertTrue(loaded.getMaxHealth() == normal * 4.0F && loaded.getHealth() == normal * 4.0F,
             "a loaded shark has " + loaded.getHealth() + " of " + loaded.getMaxHealth());
          BullSharkEntity fresh = spawn(helper, DwurdySharksModEntities.BULL_SHARK.get());
@@ -446,7 +446,7 @@ public class CustomizationGameTests {
          helper.assertTrue(reloaded.getHealth() == normal * 3.0F, "after loading the shark has " + reloaded.getHealth() + " instead of " + normal * 3.0F);
          reloaded.discard();
       });
-      ConfigAttributeProcedure.applyToLoaded(helper.getLevel().getServer());
+      ConfiguredAttributes.applyToLoaded(helper.getLevel().getServer());
       helper.assertTrue(loaded.getMaxHealth() == normal && loaded.getHealth() == normal, "the override stayed after a reset");
       loaded.discard();
       helper.succeed();

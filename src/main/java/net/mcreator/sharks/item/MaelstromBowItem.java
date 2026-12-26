@@ -1,64 +1,79 @@
 package net.mcreator.sharks.item;
 
 import net.mcreator.sharks.entity.SeekingArrowEntity;
-import net.mcreator.sharks.procedures.MaelstromBowCanUseRangedItemProcedure;
-import net.mcreator.sharks.procedures.MaelstromBowRangedItemShootsProjectileProcedure;
-import net.mcreator.sharks.procedures.MaelstromBowRightclickedProcedure;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.AbstractArrow.Pickup;
 import net.minecraft.world.item.BowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.item.Item.Properties;
 import net.minecraft.world.level.Level;
 
+/** A bow whose arrows find their target. It takes ordinary arrows. */
 public class MaelstromBowItem extends Item {
+   private static final int USE_DURATION_TICKS = 99_999;
+   private static final float MIN_POWER = 0.1F;
+
    public MaelstromBowItem() {
       super(new Properties().durability(500).rarity(Rarity.RARE));
    }
 
-   public UseAnim getUseAnimation(ItemStack itemstack) {
+   @Override
+   public UseAnim getUseAnimation(ItemStack stack) {
       return UseAnim.BOW;
    }
 
+   @Override
    public int getEnchantmentValue() {
       return 10;
    }
 
-   public int getUseDuration(ItemStack itemstack, LivingEntity livingEntity) {
-      return 99999;
+   @Override
+   public int getUseDuration(ItemStack stack, LivingEntity user) {
+      return USE_DURATION_TICKS;
    }
 
-   public InteractionResultHolder<ItemStack> use(Level world, Player entity, InteractionHand hand) {
-      InteractionResultHolder<ItemStack> ar = InteractionResultHolder.fail(entity.getItemInHand(hand));
-      if (MaelstromBowCanUseRangedItemProcedure.execute(entity)) {
-         ar = InteractionResultHolder.success(entity.getItemInHand(hand));
-         entity.startUsingItem(hand);
+   private static boolean hasArrow(Player player) {
+      return player.getAbilities().instabuild || player.getInventory().contains(new ItemStack(Items.ARROW));
+   }
+
+   @Override
+   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+      if (level instanceof ServerLevel serverLevel) {
+         serverLevel.sendParticles(ParticleTypes.GLOW_SQUID_INK, player.getX(), player.getY() + 1.5, player.getZ(), 1, 0.0, 0.0, 0.0, 0.075);
+         level.playSound(null, player.blockPosition(), SoundEvents.CONDUIT_AMBIENT_SHORT, SoundSource.NEUTRAL, 2.0F, 1.0F);
       }
-
-      MaelstromBowRightclickedProcedure.execute(world, entity);
-      return ar;
+      if (!hasArrow(player)) {
+         return InteractionResultHolder.fail(player.getItemInHand(hand));
+      }
+      player.startUsingItem(hand);
+      return InteractionResultHolder.success(player.getItemInHand(hand));
    }
 
-   public void releaseUsing(ItemStack itemstack, Level world, LivingEntity entity, int time) {
-      if (!world.isClientSide() && entity instanceof ServerPlayer player) {
-         float pullingPower = BowItem.getPowerForTime(this.getUseDuration(itemstack, player) - time);
-         if (pullingPower < 0.1) {
-            return;
-         }
-
-         if (player.getAbilities().instabuild || MaelstromBowCanUseRangedItemProcedure.execute(player)) {
-            SeekingArrowEntity projectile = SeekingArrowEntity.shoot(world, entity, world.getRandom(), pullingPower);
-            projectile.pickup = Pickup.DISALLOWED;
-            itemstack.hurtAndBreak(1, entity, LivingEntity.getSlotForHand(entity.getUsedItemHand()));
-            MaelstromBowRangedItemShootsProjectileProcedure.execute(world, entity);
-         }
+   @Override
+   public void releaseUsing(ItemStack bow, Level level, LivingEntity user, int ticksLeft) {
+      if (!(user instanceof ServerPlayer player)) {
+         return;
+      }
+      float power = BowItem.getPowerForTime(this.getUseDuration(bow, player) - ticksLeft);
+      if (power < MIN_POWER || !hasArrow(player)) {
+         return;
+      }
+      SeekingArrowEntity.shoot(player, power);
+      bow.hurtAndBreak(1, player, LivingEntity.getSlotForHand(player.getUsedItemHand()));
+      if (!player.getAbilities().instabuild) {
+         player.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.ARROW), 1, player.inventoryMenu.getCraftSlots());
+         player.serverLevel().sendParticles(ParticleTypes.GLOW_SQUID_INK, player.getX(), player.getY(), player.getZ(), 3, 0.25, 0.25, 0.25, 0.25);
+         player.serverLevel().sendParticles(ParticleTypes.GLOW_SQUID_INK, player.getX(), player.getY(), player.getZ(), 3, 1.0, 1.0, 1.0, 0.5);
       }
    }
 }

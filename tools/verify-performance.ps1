@@ -14,9 +14,8 @@ $entityFiles = Get-ChildItem $entityDir -Filter '*.java' -File -Recurse
 if ($entityFiles.Count -lt 40) { Fail "only $($entityFiles.Count) source files under $entityDir, so this script looks in the wrong place" }
 
 # 1. A listener for the tick of every entity in the world runs for cows and arrows too. Animals tick in their own class.
-$allowed = @('BleedingImmunityProcedure.java', 'IfWearingArmorProcedure.java', 'SharkDespawnProcedure.java')
 Get-ChildItem $src -Filter '*.java' -File -Recurse |
-    Where-Object { (Read-Source $_) -match 'EntityTickEvent' -and $allowed -notcontains $_.Name } |
+    Where-Object { (Read-Source $_) -match 'EntityTickEvent' } |
     ForEach-Object { Fail "$($_.Name) listens to the tick of every entity" }
 
 # 2. Prey lists are entity type tags searched once by HuntPreyGoal, not one goal per species.
@@ -27,9 +26,10 @@ $entityFiles | Where-Object { (Read-Source $_) -match 'new NearestAttackableTarg
 $entityFiles | Where-Object { (Read-Source $_) -match 'refreshDimensions\(' } |
     ForEach-Object { Fail "$($_.Name) recomputes its dimensions" }
 
-# 4. A behaviour that searches the surroundings takes turns. GuardianAlarm runs once, when an animal spawns.
+# 4. A behaviour that searches the surroundings takes turns. GuardianAlarm and SpawnLimits run once, when an
+#    animal spawns.
 Get-ChildItem (Join-Path $entityDir 'behavior') -Filter '*.java' -File |
-    Where-Object { @('Nearby.java', 'GuardianAlarm.java') -notcontains $_.Name } |
+    Where-Object { @('Nearby.java', 'GuardianAlarm.java', 'SpawnLimits.java') -notcontains $_.Name } |
     Where-Object { $s = Read-Source $_; $s -match 'getEntitiesOfClass|Nearby\.closest' -and $s -notmatch 'Nearby\.isTurnOf' } |
     ForEach-Object { Fail "$($_.Name) searches on every tick" }
 
