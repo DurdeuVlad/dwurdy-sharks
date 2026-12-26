@@ -1,6 +1,7 @@
 package net.mcreator.sharks.command;
 
 import com.electronwill.nightconfig.core.CommentedConfig;
+import com.electronwill.nightconfig.core.file.CommentedFileConfig;
 import com.electronwill.nightconfig.core.file.FileConfig;
 import com.electronwill.nightconfig.core.file.FileNotFoundAction;
 import com.electronwill.nightconfig.core.file.FileWatcher;
@@ -8,7 +9,9 @@ import com.electronwill.nightconfig.core.io.ParsingException;
 import com.electronwill.nightconfig.toml.TomlParser;
 import java.io.IOException;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.attribute.FileTime;
+import java.util.function.Function;
 import javax.annotation.Nullable;
 import net.mcreator.sharks.DwurdySharksMod;
 import net.mcreator.sharks.init.DwurdySharksConfig;
@@ -18,18 +21,40 @@ import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.ModContainer;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.config.ConfigFileTypeHandler;
+import net.minecraftforge.fml.config.ModConfig;
 
 /**
  * Settings changed while the server runs, by command or by editing the file. Everything happens on the server thread.
  *
  * <p>Forge reads a changed file on a thread of its own, and empties the config before it fills it again. A command
  * that saves in that moment writes a half empty file, and every setting that is missing goes back to its default.
- * So Forge no longer watches this file; the server looks for a newer one itself, once a second.
+ * The same can happen on the first start after an update, while Forge adds the new settings to the file.
+ * So Forge never watches this file; the server looks for a newer one itself, once a second.
  */
 @EventBusSubscriber
 public final class ConfigEdits {
    private static final int CHECK_INTERVAL_TICKS = 20;
+   /** The file watcher keeps the first watch of a file, so the one that Forge adds after reading it has no effect. */
+   private static final ConfigFileTypeHandler UNWATCHED = new ConfigFileTypeHandler() {
+      @Override
+      public Function<ModConfig, CommentedFileConfig> reader(Path folder) {
+         Function<ModConfig, CommentedFileConfig> reader = super.reader(folder);
+         return config -> {
+            Path path = folder.resolve(config.getFileName());
+            try {
+               FileWatcher.defaultInstance().setWatch(path, () -> {
+               });
+            } catch (IOException e) {
+               DwurdySharksMod.LOGGER.warn("Forge also watches {}, which can reset settings on a busy server", path, e);
+            }
+            return reader.apply(config);
+         };
+      }
+   };
    @Nullable
    private static FileConfig file;
    @Nullable
@@ -41,20 +66,22 @@ public final class ConfigEdits {
    private ConfigEdits() {
    }
 
+   /** Registers the settings like {@link ModLoadingContext#registerConfig}, but Forge does not watch their file. */
+   public static void register() {
+      ModContainer mod = ModLoadingContext.get().getActiveContainer();
+      mod.addConfig(new ModConfig(ModConfig.Type.SERVER, DwurdySharksConfig.SPEC, mod) {
+         @Override
+         public ConfigFileTypeHandler getHandler() {
+            return UNWATCHED;
+         }
+      });
+   }
+
    /** Called when the config of a world was loaded. On a client that joined a server there is no file. */
-   public static void watch(Object config) {
-      file = null;
+   public static void loaded(@Nullable Object config) {
+      file = config instanceof FileConfig fileConfig ? fileConfig : null;
       known = null;
       candidate = null;
-      if (config instanceof FileConfig loaded) {
-         try {
-            FileWatcher.defaultInstance().setWatch(loaded.getNioPath(), () -> {
-            });
-            file = loaded;
-         } catch (IOException e) {
-            DwurdySharksMod.LOGGER.warn("Edits of {} count only after a restart", loaded.getNioPath(), e);
-         }
-      }
    }
 
    /** Counts at once; Forge writes the file along with it. */
@@ -82,7 +109,7 @@ public final class ConfigEdits {
 
    @SubscribeEvent
    public static void onServerStopped(ServerStoppedEvent event) {
-      watch(null);
+      loaded(null);
       changed = false;
    }
 
@@ -107,6 +134,11 @@ public final class ConfigEdits {
    private static void reload() {
       try {
          CommentedConfig edited = new TomlParser().parse(file.getNioPath(), FileNotFoundAction.THROW_ERROR);
+         if (edited.isEmpty()) {
+            // An editor empties the file before it fills it, and on a busy server that can take a while.
+            DwurdySharksMod.LOGGER.warn("{} is empty, the settings stay as they were", file.getNioPath());
+            return;
+         }
          DwurdySharksConfig.SPEC.correct(edited, (action, path, wrong, corrected) -> DwurdySharksMod.LOGGER.warn(
             "{} in {} does not fit and was set to {}", String.join(".", path), file.getNioPath(), corrected), null);
          file.load();

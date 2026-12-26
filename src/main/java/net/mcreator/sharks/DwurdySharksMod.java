@@ -30,9 +30,7 @@ import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
-import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
-import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
@@ -57,12 +55,12 @@ public class DwurdySharksMod {
    public DwurdySharksMod() {
       MinecraftForge.EVENT_BUS.register(this);
       IEventBus modEventBus = FMLJavaModLoadingContext.get().getModEventBus();
-      ModLoadingContext.get().registerConfig(ModConfig.Type.SERVER, DwurdySharksConfig.SPEC);
+      ConfigEdits.register();
       modEventBus.addListener((ModConfigEvent.Loading event) -> {
          if (event.getConfig().getSpec() != DwurdySharksConfig.SPEC) {
             return;
          }
-         ConfigEdits.watch(event.getConfig().getConfigData());
+         ConfigEdits.loaded(event.getConfig().getConfigData());
          if (DwurdySharksConfig.CONFIG_VERSION.get() > DwurdySharksConfig.CURRENT_CONFIG_VERSION) {
             LOGGER.warn("dwurdysharks-server.toml has configVersion {} but this build understands {}; unknown keys are ignored.",
                DwurdySharksConfig.CONFIG_VERSION.get(), DwurdySharksConfig.CURRENT_CONFIG_VERSION);
