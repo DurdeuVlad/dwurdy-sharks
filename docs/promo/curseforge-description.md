@@ -4,6 +4,8 @@
 
 > **Credit where it's due:** Dwurdy Sharks is an independent maintenance fork of [Ben's Sharks](https://github.com/PaoloBen/BensSharks) by benndevs / PaoloBen. It is not the original project and is not endorsed by its author. Please support the original on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/bens-sharks) and [Modrinth](https://modrinth.com/mod/bens-sharks).
 
+> **Made with MCreator:** Ben's Sharks was created with [MCreator](https://mcreator.net/), and Dwurdy Sharks still builds on that code. We maintain and fix the code by hand.
+
 ## A whole ocean of life
 
 *   **Apex predators:** Megalodon, Great White, Tiger, Bull, Mako, Blue, Oceanic Whitetip and Greenland sharks.
