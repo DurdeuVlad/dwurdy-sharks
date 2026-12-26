@@ -2,6 +2,7 @@ package net.mcreator.sharks.procedures;
 
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -16,7 +17,6 @@ import net.minecraft.world.phys.Vec3;
 
 /** Steers a projectile towards one target per tick with a single entity query. */
 public final class HomingProjectileProcedure {
-   private static final double RANGE = 15.0;
    private static final int SOUND_INTERVAL_TICKS = 4;
 
    private HomingProjectileProcedure() {
@@ -45,14 +45,18 @@ public final class HomingProjectileProcedure {
 
    @Nullable
    private static LivingEntity findTarget(ServerLevel level, Projectile projectile, LivingEntity owner, Predicate<LivingEntity> extraFilter) {
+      double range = DwurdySharksConfig.HOMING_RANGE_BLOCKS.get();
+      if (range <= 0.0) {
+         return null;
+      }
       if (owner instanceof Mob mob && mob.getTarget() != null && isValid(mob.getTarget(), owner)
-         && mob.getTarget().distanceToSqr(projectile) <= RANGE * RANGE) {
+         && mob.getTarget().distanceToSqr(projectile) <= range * range) {
          return mob.getTarget();
       }
       Vec3 heading = projectile.getDeltaMovement();
       LivingEntity best = null;
-      double bestDistance = RANGE * RANGE;
-      for (LivingEntity candidate : level.getEntitiesOfClass(LivingEntity.class, projectile.getBoundingBox().inflate(RANGE))) {
+      double bestDistance = range * range;
+      for (LivingEntity candidate : level.getEntitiesOfClass(LivingEntity.class, projectile.getBoundingBox().inflate(range))) {
          double distance = candidate.distanceToSqr(projectile);
          if (distance < bestDistance && isValid(candidate, owner) && extraFilter.test(candidate)
             && candidate.getBoundingBox().getCenter().subtract(projectile.position()).dot(heading) >= 0.0) {

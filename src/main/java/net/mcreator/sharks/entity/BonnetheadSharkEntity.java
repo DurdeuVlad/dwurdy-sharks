@@ -69,7 +69,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.fluids.FluidType;
@@ -180,11 +179,11 @@ public class BonnetheadSharkEntity extends Animal implements GeoEntity {
          e -> e.getType().is(DwurdySharksEntityTypeTags.BONNETHEAD_SHARK_PREY)));
       this.targetSelector.addGoal(12, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BonnetheadSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BonnetheadSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BonnetheadSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BonnetheadSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(12, new LeapAtTargetGoal(this, 0.5F));

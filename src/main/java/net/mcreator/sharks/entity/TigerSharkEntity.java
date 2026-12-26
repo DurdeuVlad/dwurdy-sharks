@@ -61,7 +61,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.fluids.FluidType;
@@ -162,11 +161,11 @@ public class TigerSharkEntity extends PathfinderMob implements GeoEntity {
          e -> e.getType().is(DwurdySharksEntityTypeTags.TIGER_SHARK_PREY)));
       this.targetSelector.addGoal(13, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(TigerSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(TigerSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(TigerSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(TigerSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(14, new LookAtPlayerGoal(this, WaterAnimal.class, 16.0F));

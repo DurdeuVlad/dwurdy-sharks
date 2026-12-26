@@ -63,7 +63,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.level.pathfinder.BlockPathTypes;
-import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.event.entity.SpawnPlacementRegisterEvent;
 import net.minecraftforge.fluids.FluidType;
@@ -165,11 +164,11 @@ public class BlueSharkEntity extends PathfinderMob implements GeoEntity {
          e -> e.getType().is(DwurdySharksEntityTypeTags.BLUE_SHARK_PREY)));
       this.targetSelector.addGoal(9, new NearestAttackableTargetGoal(this, Player.class, true, true) {
          public boolean canUse() {
-            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BlueSharkEntity.this.level());
+            return super.canUse() && AggressiveSharksProcedureProcedure.execute(BlueSharkEntity.this);
          }
 
          public boolean canContinueToUse() {
-            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BlueSharkEntity.this.level());
+            return super.canContinueToUse() && AggressiveSharksProcedureProcedure.execute(BlueSharkEntity.this);
          }
       });
       this.goalSelector.addGoal(9, new TemptGoal(this, 1.0, Ingredient.of(new ItemLike[]{(ItemLike)DwurdySharksModItems.FISH_BUCKET.get()}), false));

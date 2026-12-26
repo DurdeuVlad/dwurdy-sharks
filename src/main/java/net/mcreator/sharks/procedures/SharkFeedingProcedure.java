@@ -2,6 +2,8 @@ package net.mcreator.sharks.procedures;
 
 import java.util.function.BiConsumer;
 import javax.annotation.Nullable;
+import net.mcreator.sharks.init.DwurdySharksConfig;
+import net.mcreator.sharks.init.DwurdySharksModItems;
 import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementProgress;
 import net.minecraft.core.particles.ParticleTypes;
@@ -13,17 +15,18 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 /** Shared "feed the shark, get a reward" interaction. Runs on the server only. */
 public final class SharkFeedingProcedure {
-   public static final int COOLDOWN_TICKS = 6000;
    private static final String FED_UNTIL_TAG = "dwurdysharks_fed_until";
    /** Flag used up to 1.4.1. It got stuck when the server stopped during the cooldown, so it is dropped on sight. */
    private static final String LEGACY_FLAG = "canBeMilked";
@@ -34,13 +37,17 @@ public final class SharkFeedingProcedure {
    /**
     * Feeds {@code shark} if {@code feeder} holds {@code food} in either hand.
     *
+    * @param cooldownSeconds setting that holds the time until the shark can be fed again
     * @param sounds sounds played at the shark
     * @param reward receives the shark and the player once the food was accepted
     * @return true when the food was accepted
     */
-   public static boolean feed(Entity shark, Entity feeder, Item food, int cooldownTicks, @Nullable String advancement,
+   public static boolean feed(Entity shark, Entity feeder, Item food, ForgeConfigSpec.IntValue cooldownSeconds, @Nullable String advancement,
       BiConsumer<LivingEntity, Player> reward, String... sounds) {
       if (!(shark instanceof LivingEntity living) || !(feeder instanceof Player player) || !(shark.level() instanceof ServerLevel level)) {
+         return false;
+      }
+      if (!DwurdySharksConfig.FEEDING_ENABLED.get()) {
          return false;
       }
       InteractionHand hand = handHolding(player, food);
@@ -48,7 +55,7 @@ public final class SharkFeedingProcedure {
          return false;
       }
       shark.getPersistentData().remove(LEGACY_FLAG);
-      if (!EntityCooldown.tryStart(shark, FED_UNTIL_TAG, cooldownTicks)) {
+      if (!EntityCooldown.tryStart(shark, FED_UNTIL_TAG, DwurdySharksConfig.ticks(cooldownSeconds))) {
          player.displayClientMessage(Component.translatable("message.dwurdysharks.feeding_cooldown"), true);
          return false;
       }
@@ -56,8 +63,8 @@ public final class SharkFeedingProcedure {
       player.swing(hand, true);
       if (!player.getAbilities().instabuild) {
          ItemStack held = player.getItemInHand(hand);
-         boolean bucket = held.is(net.mcreator.sharks.init.DwurdySharksModItems.FISH_BUCKET.get())
-            || held.is(net.mcreator.sharks.init.DwurdySharksModItems.KRILL_BUCKET.get());
+         boolean bucket = held.is(DwurdySharksModItems.FISH_BUCKET.get())
+            || held.is(DwurdySharksModItems.KRILL_BUCKET.get());
          held.shrink(1);
          if (bucket) {
             if (held.isEmpty()) {
@@ -72,6 +79,9 @@ public final class SharkFeedingProcedure {
             SoundSource.NEUTRAL, 1.0F, 1.0F);
       }
       reward.accept(living, player);
+      if (food != DwurdySharksModItems.EGG_CAPSULE.get()) {
+         SharkLootProcedure.dropFeedingReward(level, living);
+      }
       level.sendParticles(ParticleTypes.CRIT, shark.getX(), shark.getY(), shark.getZ(), 5, 1.0, 1.0, 1.0, 1.0);
       if (advancement != null && player instanceof ServerPlayer serverPlayer) {
          award(serverPlayer, advancement);
@@ -79,10 +89,12 @@ public final class SharkFeedingProcedure {
       return true;
    }
 
-   public static void drop(Entity shark, ItemStack stack) {
-      ItemEntity item = new ItemEntity(shark.level(), shark.getX(), shark.getY(), shark.getZ(), stack);
-      item.setPickUpDelay(10);
-      shark.level().addFreshEntity(item);
+   /** Gives the player an effect for feeding, for {@code ticks} scaled by the configured percentage. */
+   public static void bonus(Player player, MobEffect effect, int ticks, int amplifier) {
+      int scaled = (int)(ticks * (long)DwurdySharksConfig.FEEDING_BONUS_DURATION_PERCENT.get() / 100L);
+      if (scaled > 0) {
+         player.addEffect(new MobEffectInstance(effect, scaled, amplifier));
+      }
    }
 
    public static void award(ServerPlayer player, String id) {

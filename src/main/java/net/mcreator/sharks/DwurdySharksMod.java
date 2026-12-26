@@ -21,8 +21,10 @@ import net.mcreator.sharks.init.DwurdySharksModMobEffects;
 import net.mcreator.sharks.init.DwurdySharksModPotions;
 import net.mcreator.sharks.init.DwurdySharksModSounds;
 import net.mcreator.sharks.init.DwurdySharksModTabs;
+import net.mcreator.sharks.procedures.ConfigAttributeProcedure;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Tuple;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
@@ -39,6 +41,7 @@ import net.minecraftforge.fml.util.thread.SidedThreadGroups;
 import net.minecraftforge.network.NetworkEvent;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
+import net.minecraftforge.server.ServerLifecycleHooks;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -62,6 +65,13 @@ public class DwurdySharksMod {
             && DwurdySharksConfig.CONFIG_VERSION.get() > DwurdySharksConfig.CURRENT_CONFIG_VERSION) {
             LOGGER.warn("dwurdysharks-server.toml has configVersion {} but this build understands {}; unknown keys are ignored.",
                DwurdySharksConfig.CONFIG_VERSION.get(), DwurdySharksConfig.CURRENT_CONFIG_VERSION);
+         }
+      });
+      modEventBus.addListener((net.minecraftforge.fml.event.config.ModConfigEvent.Reloading event) -> {
+         // Fires for a command and for a hand-edited file, the latter on the thread that watches the file.
+         MinecraftServer server = ServerLifecycleHooks.getCurrentServer();
+         if (event.getConfig().getSpec() == DwurdySharksConfig.SPEC && server != null) {
+            server.execute(() -> ConfigAttributeProcedure.applyToLoaded(server));
          }
       });
       DwurdySharksModSounds.REGISTRY.register(modEventBus);

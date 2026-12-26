@@ -33,7 +33,7 @@ Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github
 
 ## Download
 
-This branch builds **Dwurdy Sharks 1.5.1 for Minecraft 1.20.1 + Forge**. Get the jar (`dwurdysharks-1.5.1+mc1.20.1-forge.jar`) from [CurseForge](https://www.curseforge.com/projects/1693295) (pick the 1.20.1 Forge file) and place it in your instance or server's `mods/` folder together with GeckoLib.
+This branch builds **Dwurdy Sharks 1.6.0 for Minecraft 1.20.1 + Forge**. Get the jar (`dwurdysharks-1.6.0+mc1.20.1-forge.jar`) from [CurseForge](https://www.curseforge.com/projects/1693295) (pick the 1.20.1 Forge file) and place it in your instance or server's `mods/` folder together with GeckoLib.
 
 | Target | Status |
 | --- | --- |
@@ -64,6 +64,10 @@ Dwurdy Sharks keeps the original content and compatibility surface while restori
 - **Buckets behave like vanilla fish buckets**, including in dispensers, and remember health and name tags.
 - **Clearer in game**: item tooltips say what to do with each odd item, and recipes unlock in the recipe book.
 - Full list: [release notes](docs/releases/v1.5.0-mc1.20.1.md).
+
+### 🎛️ Make it your own
+
+Over 130 settings, and `/dwurdysharks config` to change them in game or from the console without a restart. Turn off block damage from land mines, bleeding, taming or feeding, choose which species spawn or hunt players, and set damage, speed and health per species. What sharks drop and give is in loot tables. All of it, with defaults: [config guide](docs/CONFIG.md).
 
 ### 🎣 Feed the sharks
 

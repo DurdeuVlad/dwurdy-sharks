@@ -1,8 +1,8 @@
 package net.mcreator.sharks.procedures;
 
 import javax.annotation.Nullable;
+import net.mcreator.sharks.init.DwurdySharksConfig;
 import net.mcreator.sharks.init.DwurdySharksModMobEffects;
-import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraftforge.eventbus.api.Event;
@@ -30,7 +30,7 @@ public class JawsEffectGlobalProcedure {
             && _livEnt1.hasEffect(DwurdySharksModMobEffects.JAWS.get())
             && entity instanceof LivingEntity _entity
             && !_entity.level().isClientSide()) {
-            _entity.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.BLEEDING.get(), 400, 0, true, false));
+            BleedingGlobalProcedure.wound(_entity, DwurdySharksConfig.JAWS_WOUND_SECONDS.get(), 0, true, false);
          }
       }
    }
