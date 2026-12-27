@@ -1,0 +1,132 @@
+package com.dwurdy.sharks.init;
+
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.entity.EntityType;
+
+public final class DwurdySharksEntityTypeTags {
+   public static final TagKey<EntityType<?>> LARGE_SHARKS = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "large_sharks")
+   );
+   public static final TagKey<EntityType<?>> AMBIENT_FISH = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "ambient_fish")
+   );
+
+   /** Attackers whose bite applies Bleeding. */
+   public static final TagKey<EntityType<?>> CAUSES_BLEEDING = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "causes_bleeding")
+   );
+   /** Wild mobs that turn on whoever is bleeding nearby. */
+   public static final TagKey<EntityType<?>> SMELLS_BLOOD = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "smells_blood")
+   );
+   public static final TagKey<EntityType<?>> AXODILE_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "axodile_prey")
+   );
+   public static final TagKey<EntityType<?>> BARRACUDA_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "barracuda_prey")
+   );
+   public static final TagKey<EntityType<?>> BASKING_SHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "basking_shark_prey")
+   );
+   public static final TagKey<EntityType<?>> BLACKTIP_REEF_SHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "blacktip_reef_shark_prey")
+   );
+   public static final TagKey<EntityType<?>> BLUE_SHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "blue_shark_prey")
+   );
+   public static final TagKey<EntityType<?>> BONNETHEAD_SHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "bonnethead_shark_prey")
+   );
+   public static final TagKey<EntityType<?>> BULL_SHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "bull_shark_prey")
+   );
+   public static final TagKey<EntityType<?>> COOKIECUTTER_SHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "cookiecutter_shark_prey")
+   );
+   public static final TagKey<EntityType<?>> GREATER_AXODILE_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "greater_axodile_prey")
+   );
+   public static final TagKey<EntityType<?>> GREATWHITESHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "greatwhiteshark_prey")
+   );
+   public static final TagKey<EntityType<?>> GREENLAND_SHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "greenland_shark_prey")
+   );
+   public static final TagKey<EntityType<?>> LEMON_SHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "lemon_shark_prey")
+   );
+   public static final TagKey<EntityType<?>> MAKO_SHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "mako_shark_prey")
+   );
+   public static final TagKey<EntityType<?>> MEGALODON_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "megalodon_prey")
+   );
+   public static final TagKey<EntityType<?>> PILOT_FISH_TARGETS = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "pilot_fish_targets")
+   );
+   public static final TagKey<EntityType<?>> REMORA_TARGETS = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "remora_targets")
+   );
+   public static final TagKey<EntityType<?>> THALASSOGER_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "thalassoger_prey")
+   );
+   public static final TagKey<EntityType<?>> TIGER_SHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "tiger_shark_prey")
+   );
+   public static final TagKey<EntityType<?>> WHALE_SHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "whale_shark_prey")
+   );
+   public static final TagKey<EntityType<?>> WHITETIP_SHARK_PREY = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "whitetip_shark_prey")
+   );
+
+   public static final TagKey<EntityType<?>> BARRACUDA_FRENZY_CLOSE = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "barracuda_frenzy_close")
+   );
+   public static final TagKey<EntityType<?>> BARRACUDA_FRENZY_MID = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "barracuda_frenzy_mid")
+   );
+   public static final TagKey<EntityType<?>> BARRACUDA_FRENZY_FAR = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "barracuda_frenzy_far")
+   );
+   public static final TagKey<EntityType<?>> DROPPED_FOOD_EATERS = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "dropped_food_eaters")
+   );
+   public static final TagKey<EntityType<?>> SHARKS = TagKey.create(
+      Registries.ENTITY_TYPE,
+      new ResourceLocation("dwurdysharks", "sharks")
+   );
+
+   private DwurdySharksEntityTypeTags() {
+   }
+}
