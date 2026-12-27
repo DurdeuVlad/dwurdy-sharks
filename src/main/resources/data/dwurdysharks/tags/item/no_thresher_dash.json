@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:boats",
+    "#minecraft:chest_boats",
+    "minecraft:ender_pearl",
+    "minecraft:ender_eye",
+    "minecraft:fishing_rod",
+    "minecraft:firework_rocket",
+    "minecraft:lead"
+  ]
+}

@@ -5,6 +5,7 @@ import com.dwurdy.sharks.entity.behavior.BoatRamming;
 import com.dwurdy.sharks.entity.behavior.Despawn;
 import com.dwurdy.sharks.entity.behavior.Dryout;
 import com.dwurdy.sharks.entity.behavior.EatDroppedFood;
+import com.dwurdy.sharks.entity.behavior.Flopping;
 import com.dwurdy.sharks.entity.behavior.GuardianAlarm;
 import javax.annotation.Nullable;
 import net.minecraft.nbt.CompoundTag;
@@ -35,16 +36,16 @@ import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.fluids.FluidType;
 
-/** A small shark that breeds: the vanilla {@link Animal} with the ways of a {@link SwimmingAnimal}. */
-public abstract class BreedingShark extends Animal implements OceanAnimal {
+/** An animal of the sea that breeds but is not tamed: the vanilla {@link Animal} with the ways of a {@link SwimmingAnimal}. */
+public abstract class BreedingAnimal extends Animal implements OceanAnimal {
    private static final AnimalVisuals.Slots SLOTS = new AnimalVisuals.Slots(
-      SynchedEntityData.defineId(BreedingShark.class, EntityDataSerializers.BOOLEAN),
-      SynchedEntityData.defineId(BreedingShark.class, EntityDataSerializers.STRING),
-      SynchedEntityData.defineId(BreedingShark.class, EntityDataSerializers.STRING));
+      SynchedEntityData.defineId(BreedingAnimal.class, EntityDataSerializers.BOOLEAN),
+      SynchedEntityData.defineId(BreedingAnimal.class, EntityDataSerializers.STRING),
+      SynchedEntityData.defineId(BreedingAnimal.class, EntityDataSerializers.STRING));
 
    private final AnimalVisuals visuals = new AnimalVisuals(this, SLOTS);
 
-   protected BreedingShark(EntityType<? extends BreedingShark> type, Level level, int experience) {
+   protected BreedingAnimal(EntityType<? extends BreedingAnimal> type, Level level, int experience) {
       super(type, level);
       this.xpReward = experience;
       this.setPathfindingMalus(PathType.WATER, 0.0F);
@@ -126,6 +127,7 @@ public abstract class BreedingShark extends Animal implements OceanAnimal {
       super.baseTick();
       if (!this.level().isClientSide()) {
          this.behave();
+         Flopping.tick(this);
          BoatRamming.leaveBoat(this);
       }
    }

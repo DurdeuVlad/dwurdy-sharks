@@ -12,6 +12,10 @@ public final class Bolt {
    private Bolt() {
    }
 
+   public static boolean isRunning(LivingEntity shark) {
+      return shark.hasEffect(MobEffects.DOLPHINS_GRACE);
+   }
+
    public static <T extends LivingEntity & OceanAnimal> void start(T shark, String animation, int amplifier) {
       if (shark.isInWaterOrBubble()) {
          shark.visuals().playFor(animation, DURATION_TICKS);

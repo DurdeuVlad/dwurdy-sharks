@@ -29,7 +29,7 @@ Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github
 
 | 🌊 Deep-sea content | 🛠️ Maintained lifecycle | 🔁 Safe upgrade path |
 | --- | --- | --- |
-| 26 registered marine entity types, shark-tooth gear, armor, plushies, and food | Wild sharks despawn normally; tamed sharks still persist | Opens worlds made with Ben's Sharks |
+| 32 sea creatures, shark-tooth gear, armor, plushies, and food | Wild sharks despawn normally; tamed sharks still persist | Opens worlds made with Ben's Sharks |
 
 ## Download
 
@@ -54,7 +54,15 @@ Dwurdy Sharks keeps the original content and compatibility surface while restori
 
 ## Features
 
-### 🆕 New in 1.5.0
+### 🆕 New in 1.7.0: everything Ben's Sharks 1.3.0 has
+
+- **Eight more animals.** The **angelshark** hides in the sand and digs up treasure for a fish bucket. **Goblin** and **megamouth sharks** rise from the deep at night. **Leopard sharks** can be tamed with raw cod and carried in a bucket. The **thresher shark** whips its prey with its tail, and pays for a fish bucket with charges to dash through the water. **Sawsharks**, **sea lions** that play catch with what you drop, and shoals of **sardines** fill the rest.
+- **Shark minions** hatch from thrown mutated eggs. Tame one with raw cod: it follows and defends you, collects fish, and gives you a fish bucket for an empty one.
+- **Seeking**, a trident enchantment: one throw hits several monsters in a row. The **spetum** lunges, or dashes with Riptide, and the **Maelstrom Bow** takes Power, Punch, Flame and Infinity.
+- **Vortex** from basking sharks pulls items and experience in the water to you. **Mega Mouth** from megamouth sharks lets you eat and drink in one gulp.
+- **Livelier old friends:** makos leap out of the water, axodiles leap on land, greater axodiles roll into you, stranded sharks flop, whale sharks breed, and guardians hunt sharks.
+
+### 🧭 New in 1.5.0
 
 - **Friendlier to modpacks**: pillager outposts and woodland mansions keep their own loot, sharks spawn in modded oceans, and parasites, buckets and hatchlings work even with natural spawns off.
 - **Frenzy fixed**: it no longer permanently changes a player's or shark's swim speed, and worlds damaged by older versions repair themselves.
@@ -64,15 +72,15 @@ Dwurdy Sharks keeps the original content and compatibility surface while restori
 
 ### 🎛️ Make it your own
 
-Over 130 settings, and `/dwurdysharks config` to change them in game or from the console without a restart. Turn off block damage from land mines, bleeding, taming or feeding, choose which species spawn or hunt players, and set damage, speed and health per species. What sharks drop and give is in loot tables. All of it, with defaults: [config guide](docs/CONFIG.md).
+281 settings, and `/dwurdysharks config` to change them in game or from the console without a restart. Turn off block damage from land mines, bleeding, taming or feeding, choose which species spawn or hunt players, and set damage, speed and health per species. What sharks drop and give is in loot tables. All of it, with defaults: [config guide](docs/CONFIG.md).
 
 ### 🎣 Feed the sharks
 
-Killing a shark drops nothing. Craft a **Fish Bucket** (or a **Krill Bucket** for filter feeders) and right-click a shark with it: tiger sharks give teeth, blue sharks give turtle scutes, Greenland sharks give the Tide armor trim, and great whites, makos and Megalodon give powerful effects. Most sharks are hungry again after five minutes.
+Killing a shark drops nothing. Craft a **Fish Bucket** (or a **Krill Bucket** for filter feeders) and right-click a shark with it: tiger sharks give teeth, blue sharks give turtle scutes, Greenland sharks give the Tide armor trim and an axoscute, threshers give dash charges, and great whites, makos, basking sharks, megamouths and Megalodon give powerful effects. Most sharks are hungry again after five minutes.
 
 ### 🦈 A whole ocean of trouble
 
-Explore an expanded marine roster including **Great White**, **Megalodon**, **Basking Shark**, **Axodile**, **Barracuda**, **Krill**, **Land Shark**, and more. The current build registers **26 marine entity types**, including the original mod's living entities and supporting projectile/particle entities.
+Explore an expanded marine roster including **Great White**, **Megalodon**, **Basking Shark**, **Axodile**, **Barracuda**, **Krill**, **Land Shark**, and more: 32 creatures in all, every one of Ben's Sharks 1.3.0.
 
 ### ⚔️ Shark-tooth gear
 
@@ -104,7 +112,7 @@ Dwurdy Sharks 1.7.0 and newer open worlds made with **Ben's Sharks**, on Minecra
 
 **What comes along:** sharks with their names, owners and health, placed blocks and what is inside them, items in chests, inventories, shulker boxes and bundles, enchantments including Serrated, potions and effects, the aggressive sharks game rule, and the advancements of players.
 
-**What is lost:** what we do not have. These are the animals Ben's Sharks added in 1.2.7 and 1.3.0 (angelshark, goblin shark, leopard shark, megamouth shark, sardine, sawshark, sea lion, shark minion and thresher shark) with their spawn eggs, buckets and food, the Seeking enchantment, the Mega Mouth and Vortex effects, and the Silverfish item of 1.2.4, which only creative mode had. Everything around them stays. A few animals had more health in those versions and get ours.
+**What is lost:** only the Silverfish item of 1.2.4, which only creative mode had. A few sharks had more health, damage or speed in Ben's Sharks 1.3.0 and get ours; `/dwurdysharks config set damage.bensSharksStats true` brings those values back.
 
 **Good to know**
 

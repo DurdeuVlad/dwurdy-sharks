@@ -11,6 +11,11 @@ public final class DwurdySharksModSounds {
    public static final DeferredHolder<SoundEvent, SoundEvent> SHARK_CHOMP = sound("shark.chomp");
    public static final DeferredHolder<SoundEvent, SoundEvent> SQUEAK = sound("squeak");
    public static final DeferredHolder<SoundEvent, SoundEvent> CLUB_HIT = sound("club_hit");
+   public static final DeferredHolder<SoundEvent, SoundEvent> SEA_LION_AMBIENT = sound("sea_lion.ambient");
+   public static final DeferredHolder<SoundEvent, SoundEvent> SEA_LION_HURT = sound("sea_lion.hurt");
+   public static final DeferredHolder<SoundEvent, SoundEvent> SEA_LION_DEATH = sound("sea_lion.death");
+   /** A greater axodile that comes down after a leap. */
+   public static final DeferredHolder<SoundEvent, SoundEvent> LANDING_IMPACT = sound("landing_impact");
 
    private DwurdySharksModSounds() {
    }

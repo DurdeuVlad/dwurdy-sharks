@@ -1,7 +1,9 @@
 package com.dwurdy.sharks.entity.behavior;
 
+import com.dwurdy.sharks.DwurdySharksMod;
 import com.dwurdy.sharks.init.DwurdySharksConfig;
 import com.dwurdy.sharks.init.DwurdySharksEntityTypeTags;
+import com.dwurdy.sharks.init.DwurdySharksModEntities;
 import com.dwurdy.sharks.init.DwurdySharksModGameRules;
 import java.util.EnumSet;
 import java.util.Set;
@@ -36,6 +38,15 @@ public final class SpawnLimits {
       boolean manual = spawnType == MobSpawnType.SPAWN_EGG || spawnType == MobSpawnType.COMMAND || spawnType == MobSpawnType.DISPENSER;
       if (!manual && DwurdySharksConfig.isModEntity(type) && (!DwurdySharksConfig.SPAWNING_ENABLED.get() || !DwurdySharksConfig.speciesEnabled(type)
          || DwurdySharksConfig.isDimensionBlocked(event.getLevel().getLevel().dimension().location()))) {
+         cancel(event);
+         return;
+      }
+      if (spawnType == MobSpawnType.EVENT && type == DwurdySharksModEntities.THALASSOGER.get() && !DwurdySharksConfig.THALASSOGERS_IN_RAIDS.get()) {
+         cancel(event);
+         return;
+      }
+      if ((spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION) && DwurdySharksConfig.isModEntity(type)
+         && !DwurdySharksConfig.isSpawnDue(type, event.getLevel().getLevel(), mob.getRandom())) {
          event.setSpawnCancelled(true);
          return;
       }
@@ -85,6 +96,14 @@ public final class SpawnLimits {
       }
       if (globalCount >= globalCap) {
          event.setSpawnCancelled(true);
+      }
+   }
+
+   private static void cancel(FinalizeSpawnEvent event) {
+      event.setSpawnCancelled(true);
+      if (event.getSpawnType() == MobSpawnType.EVENT) {
+         // A raid has already counted this one and would wait for it, so it has to leave properly.
+         DwurdySharksMod.queueServerWork(1, event.getEntity()::discard);
       }
    }
 

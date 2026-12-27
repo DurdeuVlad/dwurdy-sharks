@@ -83,6 +83,6 @@ public class RemoraEntity extends SmallFish {
 
    @Override
    public RawAnimation movementAnimation(AnimationState<?> state) {
-      return this.isInWaterOrBubble() ? Animations.SWIM : Animations.latchedOrFlopping(this, state);
+      return this.isInWaterOrBubble() ? Animations.SWIM : Animations.latchedOrOnLand(this, state, Animations.FLOP);
    }
 }

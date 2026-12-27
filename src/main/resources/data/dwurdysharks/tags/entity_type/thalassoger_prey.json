@@ -5,6 +5,7 @@
     "minecraft:player",
     "minecraft:villager",
     "minecraft:wandering_trader",
-    "dwurdysharks:land_shark"
+    "dwurdysharks:land_shark",
+    "dwurdysharks:shark_minion"
   ]
 }

@@ -34,7 +34,7 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 73 required tests passed` with no `(optional) ... failed` warnings.
+`All 99 required tests passed` with no `(optional) ... failed` warnings.
 
 CI runs the suite on every pull request and before every release, with
 `JAVA_TOOL_OPTIONS="-Dsharks.stress.seconds=15 -Dsharks.tickBudgetScale=3"`:
@@ -44,7 +44,7 @@ lists every property.
 
 ### The behaviour record
 
-`src/main/resources/gametest/behaviour.txt` holds what version 1.6.0 does, as plain text: every id, item, block,
+`src/main/resources/gametest/behaviour.txt` holds what the mod does, as plain text: every id, item, block,
 effect and brewing recipe, and for every animal its numbers, AI goals, saved and synced data, sounds, and what happens
 when it is hurt, fed, touched, left on land or put next to something. The test `behavesLikeTheRecord` writes the same
 text for the code at hand and fails on the first line that differs. Names of the mod's own classes never appear in it,
@@ -57,10 +57,10 @@ Required tests:
 
 | Batch | Covers |
 |---|---|
-| `behaviour` | the whole mod against the behaviour record of 1.6.0 |
+| `behaviour` | the whole mod against the behaviour record |
 | `aggressive_off` / `aggressive_on` / `aggressive_whaleshark` / `aggressive_tamed` | `dwurdySharksAggressiveSharks` gamerule gating; filter feeders never target; tamed sharks never target owner |
 | `tamed_follow` | tamed sharks do not path to an owner standing on land |
-| `spawn_biomes` | `SpawnPlacements.checkSpawnRules` rejects river/swamp/plains, accepts ocean biomes; every biome carrying mod spawn data is in `dwurdysharks:shark_spawning_oceans` |
+| `spawn_biomes` | `SpawnPlacements.checkSpawnRules` rejects river/swamp/plains, accepts ocean biomes; every biome carrying mod spawn data is in `dwurdysharks:shark_spawning_oceans`, or in `dwurdysharks:shallows` for sea lions and leopard sharks |
 | `dryout_once` | dryout effect applies exactly once after the 600-tick delay and counts down; `workQueue` stays flat while beached |
 | `cap` | natural spawns plateau at exactly `dwurdySharksLargeSharkLocalCap=8` out of 40 attempts; cancelled spawns never join the world |
 | `cap_exemptions` | tamed, named, and persistence-required sharks bypass the cap; a 9th wild shark is rejected |
@@ -68,6 +68,7 @@ Required tests:
 | `cap_disabled` | `dwurdySharksLargeSharkLocalCap=0` disables enforcement, 150/150 spawn, heap is reclaimed after despawn+GC |
 | `customization` | every setting can be set and reset by `/dwurdysharks config`, defaults match older versions, each 1.6.0 switch works, loot tables give what was fixed in code before |
 | `bens_sharks` | worlds of Ben's Sharks: every old id finds its successor, old gear, mobs, blocks, game rule and advancements come over |
+| `bens_features` | what came from Ben's Sharks 1.3.0: hiding, digging, dashing, leaping, rolling, minions, Seeking, Vortex, Mega Mouth, spawn chance and time, stats |
 | `despawn` | wild shark despawns past 128 blocks; tamed shark persists |
 
 Optional (timed) stress profiles — each runs at least

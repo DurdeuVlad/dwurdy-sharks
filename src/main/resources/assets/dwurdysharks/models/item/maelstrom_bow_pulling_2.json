@@ -1,0 +1,6 @@
+{
+  "parent": "dwurdysharks:item/maelstrom_bow",
+  "textures": {
+    "layer0": "dwurdysharks:item/maelstrombow3"
+  }
+}
