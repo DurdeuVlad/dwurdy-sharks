@@ -15,6 +15,7 @@ import com.dwurdy.sharks.entity.ThalassogerEntity;
 import com.dwurdy.sharks.entity.ThresherSharkEntity;
 import com.dwurdy.sharks.entity.WhaleSharkEntity;
 import com.dwurdy.sharks.entity.behavior.ConfiguredAttributes;
+import com.dwurdy.sharks.entity.behavior.Stomach;
 import com.dwurdy.sharks.init.DwurdySharksConfig;
 import com.dwurdy.sharks.init.DwurdySharksModEntities;
 import com.dwurdy.sharks.init.DwurdySharksModItems;
@@ -209,10 +210,9 @@ public class BensSharksFeaturesGameTests {
    @SharkTest(batch = BATCH, timeoutTicks = 300)
    public static void seaLionEatsOneFishAtATime(GameTestHelper helper) {
       SeaLionEntity seaLion = helper.spawn(DwurdySharksModEntities.SEA_LION.get(), 2, 2, 2);
-      seaLion.setHealth(1.0F);
       ItemEntity fish = drop(helper, Items.COD, 5, 2.5, 2.0, 2.5);
       helper.succeedWhen(() -> {
-         helper.assertTrue(seaLion.getHealth() > 1.0F, "it ate nothing");
+         helper.assertTrue(Stomach.content(seaLion) > 0.0, "it ate nothing");
          helper.assertTrue(fish.getItem().getCount() == 4, fish.getItem().getCount() + " of 5 fish are left after the first bite");
       });
    }
@@ -278,6 +278,62 @@ public class BensSharksFeaturesGameTests {
    }
 
    /** Minecraft puts a lid of barriers on every test. */
+   @SharkTest(batch = CONFIG_BATCH, timeoutTicks = 300)
+   public static void fullSharkEatsNothingMoreAndSparesAnimals(GameTestHelper helper) {
+      DwurdySharksGameTests.fillPool(helper);
+      BullSharkEntity shark = helper.spawn(DwurdySharksModEntities.BULL_SHARK.get(), 2, 3, 2);
+      shark.setNoAi(true);
+      Mob cow = helper.spawn(EntityType.COW, 1, 3, 1);
+      Mob husk = helper.spawn(EntityType.HUSK, 1, 3, 2);
+      helper.assertTrue(!Stomach.spares(shark, cow), "a hungry shark spares a cow");
+      Stomach.eat(shark, 19.0);
+      helper.assertTrue(!Stomach.isFull(shark), "full with 19 of 20");
+      Stomach.eat(shark, 5.0);
+      helper.assertTrue(Stomach.content(shark) == 20.0, "it holds " + Stomach.content(shark));
+      helper.assertTrue(Stomach.spares(shark, cow) && Stomach.spares(shark, husk), "a full shark hunts for food");
+      shark.setLastHurtByMob(cow);
+      helper.assertTrue(!Stomach.spares(shark, cow), "a full shark does not fight back");
+      ServerPlayer player = DwurdySharksGameTests.placeSurvivalPlayer(helper, 3, 2, 3);
+      helper.assertTrue(!Stomach.spares(shark, player), "a full shark spares players");
+      player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(DwurdySharksModItems.FISH_BUCKET.get()));
+      shark.mobInteract(player, InteractionHand.MAIN_HAND);
+      helper.assertTrue(player.getMainHandItem().is(DwurdySharksModItems.FISH_BUCKET.get()), "a full shark took the bucket");
+      drop(helper, Items.APPLE, 1, 2.5, 3.0, 2.5).setNeverPickUp();
+      helper.runAfterDelay(40, () -> {
+         boolean left = inArena(helper, ItemEntity.class).stream().anyMatch(item -> item.getItem().is(Items.APPLE));
+         DwurdySharksConfig.STOMACH_ENABLED.set(false);
+         boolean spares = Stomach.spares(shark, husk);
+         DwurdySharksConfig.STOMACH_ENABLED.set(true);
+         player.discard();
+         helper.assertTrue(left, "a full shark ate the apple");
+         helper.assertTrue(!spares, "switched off it still spares a husk");
+         helper.succeed();
+      });
+   }
+
+   @SharkTest(batch = CONFIG_BATCH, timeoutTicks = 400)
+   public static void sharksHealFromTheirStomachAndDigest(GameTestHelper helper) {
+      DwurdySharksGameTests.fillPool(helper);
+      BullSharkEntity shark = helper.spawn(DwurdySharksModEntities.BULL_SHARK.get(), 2, 3, 2);
+      shark.setNoAi(true);
+      Stomach.eat(shark, 3.0);
+      float hurt = shark.getMaxHealth() - 5.0F;
+      shark.setHealth(hurt);
+      helper.runAfterDelay(200, () -> {
+         helper.assertTrue(shark.getHealth() == hurt + 3.0F, "3 units healed " + (shark.getHealth() - hurt));
+         helper.assertTrue(Stomach.content(shark) == 0.0, "left over " + Stomach.content(shark));
+         shark.setHealth(shark.getMaxHealth());
+         Stomach.eat(shark, 4.0);
+         DwurdySharksConfig.STOMACH_DIGESTION_TICKS.set(20);
+      });
+      helper.runAfterDelay(250, () -> {
+         double left = Stomach.content(shark);
+         DwurdySharksConfig.STOMACH_DIGESTION_TICKS.set(1200);
+         helper.assertTrue(left == 2.0, "after 50 ticks at 20 per unit it holds " + left + " of 4");
+         helper.succeed();
+      });
+   }
+
    private static void openRoof(GameTestHelper helper) {
       for (int x = 0; x <= 5; x++) {
          for (int z = 0; z <= 5; z++) {

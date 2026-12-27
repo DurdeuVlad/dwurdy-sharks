@@ -13,6 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -52,6 +53,11 @@ public final class SharkFeeding {
          return false;
       }
 
+      boolean meal = food == DwurdySharksModItems.FISH_BUCKET.get() || food == DwurdySharksModItems.KRILL_BUCKET.get();
+      if (meal && shark instanceof Mob mob && Stomach.isFull(mob)) {
+         player.sendOverlayMessage(Component.translatable("message.dwurdysharks.shark_full"));
+         return false;
+      }
       shark.getPersistentData().remove(LEGACY_FLAG);
       if (!EntityCooldown.tryStart(shark, FED_UNTIL_TAG, DwurdySharksConfig.ticks(cooldownSeconds))) {
          player.sendOverlayMessage(Component.translatable("message.dwurdysharks.feeding_cooldown"));
@@ -65,6 +71,9 @@ public final class SharkFeeding {
       }
       for (SoundEvent sound : sounds) {
          level.playSound(null, shark.blockPosition(), sound, SoundSource.NEUTRAL, 1.0F, 1.0F);
+      }
+      if (meal && shark instanceof Mob mob && Stomach.has(mob)) {
+         Stomach.eat(mob, DwurdySharksConfig.STOMACH_BUCKET_FILLS.get());
       }
       reward.run();
       if (food != DwurdySharksModItems.EGG_CAPSULE.get()) {
