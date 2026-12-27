@@ -28,7 +28,7 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 /** Puts every {@link SharkTest} method into the game test registries. Does nothing in a normal game. */
 @EventBusSubscriber(modid = DwurdySharksMod.MODID)
 public final class SharkTestRegistration {
-   private static final List<Class<?>> TEST_CLASSES = List.of(CustomizationGameTests.class, DwurdySharksGameTests.class, StabilityGameTests.class);
+   private static final List<Class<?>> TEST_CLASSES = List.of(BehaviourGameTests.class, CustomizationGameTests.class, DwurdySharksGameTests.class, StabilityGameTests.class);
    private static final Identifier POOL = id("dwurdysharksgametests.pool");
 
    private SharkTestRegistration() {
