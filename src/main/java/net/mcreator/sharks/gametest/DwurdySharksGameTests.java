@@ -1371,12 +1371,16 @@ public class DwurdySharksGameTests {
    }
 
    private static void fillTestBiome(GameTestHelper helper, ResourceKey<Biome> key) {
+      fillTestBiome(helper, key, helper.getBounds());
+   }
+
+   static void fillTestBiome(GameTestHelper helper, ResourceKey<Biome> key, AABB volume) {
       ServerLevel level = helper.getLevel();
       Holder.Reference<Biome> biome = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(key);
       // Biome reads jitter +-1 quart (~4 blocks) around the query position, so the fill
       // must extend past the test volume; fill() rejects unloaded chunks, so pull the
       // expanded region into memory first.
-      AABB bounds = helper.getBounds().inflate(8.0D);
+      AABB bounds = volume.inflate(8.0D);
       BlockPos min = BlockPos.containing(bounds.minX, bounds.minY, bounds.minZ);
       BlockPos max = BlockPos.containing(bounds.maxX - 1.0D, bounds.maxY - 1.0D, bounds.maxZ - 1.0D);
       for (int cx = min.getX() >> 4; cx <= max.getX() >> 4; cx++) {
@@ -1427,7 +1431,7 @@ public class DwurdySharksGameTests {
       return placePlayer(helper.getLevel(), pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5);
    }
 
-   private static ServerPlayer placePlayer(ServerLevel level, double x, double y, double z) {
+   static ServerPlayer placePlayer(ServerLevel level, double x, double y, double z) {
       CommonListenerCookie cookie = CommonListenerCookie.createInitial(new GameProfile(UUID.randomUUID(), "gametest-player"), false);
       ServerPlayer player = new ServerPlayer(level.getServer(), level, cookie.gameProfile(), cookie.clientInformation()) {
          @Override
