@@ -20,6 +20,7 @@ public final class FilterKrill {
    }
 
    public static void tick(Mob animal) {
+      Stomach.tick(animal);
       if (!animal.isAlive() || !Nearby.isTurnOf(animal, INTERVAL_TICKS)) {
          return;
       }
@@ -28,14 +29,18 @@ public final class FilterKrill {
    }
 
    private static void swallow(Mob animal, @Nullable Entity krill) {
-      if (krill == null) {
+      if (krill == null || Stomach.isFull(animal)) {
          return;
       }
       animal.getNavigation().moveTo(krill.getX(), krill.getY(), krill.getZ(), 1.0);
       if (krill.getBoundingBox().intersects(Nearby.cube(animal, REACH_SIDE))) {
          krill.discard();
          animal.level().playSound(null, animal.blockPosition(), SoundEvents.PANDA_BITE, SoundSource.NEUTRAL, 1.0F, 1.0F);
-         animal.setHealth(animal.getHealth() + HEALED_BY_KRILL);
+         if (Stomach.has(animal)) {
+            Stomach.eat(animal, 1.0);
+         } else {
+            animal.setHealth(animal.getHealth() + HEALED_BY_KRILL);
+         }
       }
    }
 }

@@ -121,6 +121,20 @@ bucket-released, and bred entities.
 |---|---|---|---|
 | `hardDespawnDistanceBlocks` | `128` | 16–512 | Wild non-exempt mod entities are discarded when no player is within this distance (128 = vanilla WATER_CREATURE). Vanilla random soft-despawn (32–128) is unchanged, values below ~32 make it unreachable. |
 
+### `[stomach]`
+
+Food fills the stomach of the animals in the tag `dwurdysharks:has_stomach`. A piece of food fills as much as it would
+give a player. The wounds of the animal heal from it, and time empties it.
+
+| Key | Default | Range | Effect |
+|---|---|---|---|
+| `enabled` | `true` | | A full animal eats nothing more, can't be fed, and leaves animals and zombies alone unless they hurt it. It still attacks players. `false`: animals are always hungry, and a meal heals them a little at once, as before 1.7.0. |
+| `size` | `20` | 1–1000 | How much fits in. |
+| `bigSize` | `64` | 1–1000 | The same for the animals of the tag `dwurdysharks:has_big_stomach`, which live on krill. |
+| `bucketFills` | `7.2` | 0–1000 | How much a bucket of fish or krill fills when a player feeds the animal. The third one fills most sharks. |
+| `digestionTicks` | `1200` | 20–1728000 | Ticks until one unit is digested (1200 = 1 minute). |
+| `healingTicks` | `40` | 1–72000 | A wounded animal turns one unit into half a heart every so many ticks. |
+
 ### `[landMine]`
 
 | Key | Default | Range | Effect |
@@ -255,6 +269,7 @@ largeSharkGlobalCap = 50
 | `dwurdysharks:<id>_prey` | entity type | What a species hunts. `guardian_prey` and `dolphin_prey` do the same for guardians and dolphins. |
 | `dwurdysharks:hunts_sea_lions` | entity type | Animals sea lions flee from onto land. |
 | `dwurdysharks:flops_like_a_fish`, `dwurdysharks:flops_when_dry` | entity type | Who flops about out of the water, at once or after 15 seconds. |
+| `dwurdysharks:has_stomach`, `dwurdysharks:has_big_stomach` | entity type | Who can be full, and who among them needs a lot of food. |
 | `dwurdysharks:shark_minion_collects` | item | Fish that shark minions pick up. |
 | `dwurdysharks:no_thresher_dash` | item | Items that never start a dash with thresher charges. |
 | `dwurdysharks:causes_bleeding` | entity type | Attackers whose hit applies Bleeding. |

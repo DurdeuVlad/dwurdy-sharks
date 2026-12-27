@@ -62,6 +62,7 @@ public final class WildlifeHabits {
       private static final int COOLDOWN_TICKS = 20;
       private static final int SEARCH_INTERVAL_TICKS = 10;
       private static final float HEALED = 2.0F;
+      private static final double SNACK_FILLS = 4.0;
       private final Dolphin dolphin;
       private int hungryAt;
       /** Not Nearby.isTurnOf: a goal is asked every other tick, which may always be the wrong ones. */
@@ -76,7 +77,7 @@ public final class WildlifeHabits {
 
       @Override
       public boolean canUse() {
-         if (this.dolphin.tickCount < Math.max(this.hungryAt, this.searchAt) || !DwurdySharksConfig.DOLPHINS_EAT_SARDINES.get()) {
+         if (this.dolphin.tickCount < Math.max(this.hungryAt, this.searchAt) || !DwurdySharksConfig.DOLPHINS_EAT_SARDINES.get() || Stomach.isFull(this.dolphin)) {
             return false;
          }
          this.searchAt = this.dolphin.tickCount + SEARCH_INTERVAL_TICKS;
@@ -109,6 +110,9 @@ public final class WildlifeHabits {
          if (this.dolphin.closerThan(this.snack, REACH)) {
             EatDroppedFood.eatOne(this.dolphin, this.snack);
             this.dolphin.heal(HEALED);
+            if (Stomach.has(this.dolphin)) {
+               Stomach.eat(this.dolphin, SNACK_FILLS);
+            }
             this.hungryAt = this.dolphin.tickCount + COOLDOWN_TICKS;
             this.snack = null;
          }

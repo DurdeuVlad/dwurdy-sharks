@@ -1,0 +1,25 @@
+{
+  "replace": false,
+  "values": [
+    "dwurdysharks:axodile",
+    "dwurdysharks:barracuda",
+    "dwurdysharks:blacktip_reef_shark",
+    "dwurdysharks:blue_shark",
+    "dwurdysharks:bonnethead_shark",
+    "dwurdysharks:bull_shark",
+    "dwurdysharks:goblin_shark",
+    "dwurdysharks:greater_axodile",
+    "dwurdysharks:greenland_shark",
+    "dwurdysharks:lemon_shark",
+    "dwurdysharks:leopard_shark",
+    "dwurdysharks:mako_shark",
+    "dwurdysharks:nurse_shark",
+    "dwurdysharks:sawshark",
+    "dwurdysharks:sea_lion",
+    "dwurdysharks:thresher_shark",
+    "dwurdysharks:tiger_shark",
+    "dwurdysharks:whitetip_shark",
+    "#dwurdysharks:has_big_stomach",
+    "minecraft:dolphin"
+  ]
+}
