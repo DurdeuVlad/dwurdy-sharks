@@ -16,13 +16,9 @@ Run the static regression guards as well:
 
 ```powershell
 pwsh -NoProfile -File tools/verify-persistence.ps1
-pwsh -NoProfile -File tools/verify-spawn-procedures.ps1
-pwsh -NoProfile -File tools/verify-dryout.ps1
 pwsh -NoProfile -File tools/verify-ocean-spawns.ps1
 pwsh -NoProfile -File tools/verify-spawn-caps.ps1
-pwsh -NoProfile -File tools/verify-ai-goals.ps1
-pwsh -NoProfile -File tools/verify-dimensions.ps1
-pwsh -NoProfile -File tools/verify-hot-path.ps1
+pwsh -NoProfile -File tools/verify-performance.ps1
 pwsh -NoProfile -File tools/verify-config.ps1
 ```
 
@@ -32,7 +28,7 @@ complete in-game coverage.
 
 ## GameTest suite
 
-`src/main/java/net/mcreator/sharks/gametest/DwurdySharksGameTests.java`
+`src/main/java/com/dwurdy/sharks/gametest/DwurdySharksGameTests.java`
 registers the full regression + stress suite. Run it with:
 
 ```powershell
@@ -41,7 +37,7 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 62 required tests passed` with no `(optional) ... failed` warnings.
+`All 63 required tests passed` with no `(optional) ... failed` warnings.
 
 CI runs the suite as
 `./gradlew runGameTestServer -PsharksStressSeconds=15 -PsharksTickBudgetScale=3`:

@@ -1,0 +1,36 @@
+package com.dwurdy.sharks.effect;
+
+import net.minecraft.world.item.ItemStack;
+import com.dwurdy.sharks.init.DwurdySharksModEntities;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.effect.MobEffectCategory;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.phys.Vec3;
+
+/** A land shark is about to be born. Milk does not help. Players never see it. */
+public class FertilizedEffect extends HiddenEffect implements HasEnding {
+   public FertilizedEffect() {
+      super(MobEffectCategory.NEUTRAL, 0xFF9656A2);
+   }
+
+   @Override
+   public List<ItemStack> getCurativeItems() {
+      return new ArrayList<>();
+   }
+
+   @Override
+   public void onEnd(LivingEntity entity) {
+      if (entity.level() instanceof ServerLevel level) {
+         Entity shark = DwurdySharksModEntities.LAND_SHARK.get().spawn(level, entity.blockPosition(), MobSpawnType.MOB_SUMMONED);
+         if (shark != null) {
+            shark.setDeltaMovement(Vec3.ZERO);
+         }
+         Parasites.play(entity, SoundEvents.BEEHIVE_EXIT);
+      }
+   }
+}

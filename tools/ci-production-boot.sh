@@ -96,7 +96,7 @@ fi
 if grep -nE '/(ERROR|FATAL)\]' logs/latest.log | grep -viE 'yggdrasil|authlib|minecraftservices|session|realms' ; then
   echo "Error-level log lines found (see above)" >&2; exit 1
 fi
-if grep -nE 'Exception|at net\.mcreator\.sharks' logs/latest.log | grep -viE 'yggdrasil|authlib|minecraftservices|UnknownHost|Tunnel|session' ; then
+if grep -nE 'Exception|at com\.dwurdy\.sharks' logs/latest.log | grep -viE 'yggdrasil|authlib|minecraftservices|UnknownHost|Tunnel|session' ; then
   echo "Exceptions found in the server log (see above)" >&2; exit 1
 fi
 grep -q 'Stopping server' logs/latest.log || { echo "Server did not stop cleanly" >&2; exit 1; }
