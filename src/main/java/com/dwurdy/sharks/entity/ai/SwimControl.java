@@ -48,7 +48,8 @@ public class SwimControl extends MoveControl {
       this.mob.setSpeed((float)baseSpeed);
       float pitch = -((float)(Mth.atan2(dy, (float)Math.sqrt(dx * dx + dz * dz)) * RADIANS_TO_DEGREES));
       pitch = Mth.clamp(Mth.wrapDegrees(pitch), -MAX_PITCH, MAX_PITCH);
-      this.mob.setXRot(this.rotlerp(this.mob.getXRot(), pitch, MAX_PITCH_CHANGE));
+      // Not rotlerp: it answers 342 for -18 degrees, and setXRot makes that 90, which is straight down.
+      this.mob.setXRot(this.rotateTowards(this.mob.getXRot(), pitch, MAX_PITCH_CHANGE));
       this.mob.setZza(Mth.cos(this.mob.getXRot() * Mth.DEG_TO_RAD) * speed);
       this.mob.setYya((float)(speed * dy));
    }

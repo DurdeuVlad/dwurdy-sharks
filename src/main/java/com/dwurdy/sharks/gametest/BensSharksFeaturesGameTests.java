@@ -6,6 +6,7 @@ import com.dwurdy.sharks.entity.BullSharkEntity;
 import com.dwurdy.sharks.entity.GreaterAxodileEntity;
 import com.dwurdy.sharks.entity.LeopardSharkEntity;
 import com.dwurdy.sharks.entity.MakoSharkEntity;
+import com.dwurdy.sharks.entity.PilotFishEntity;
 import com.dwurdy.sharks.entity.SardineEntity;
 import com.dwurdy.sharks.entity.SeaLionEntity;
 import com.dwurdy.sharks.entity.SeekingArrowEntity;
@@ -210,6 +211,21 @@ public class BensSharksFeaturesGameTests {
          helper.assertTrue(!lost.getPersistentData().contains("dwurdysharks_thrown_by"), "it played with something nobody threw");
          player.discard();
       });
+   }
+
+   @SharkTest(batch = BATCH, timeoutTicks = 200)
+   public static void swimmerReachesWhatIsAboveIt(GameTestHelper helper) {
+      DwurdySharksGameTests.fillPool(helper);
+      PilotFishEntity fish = helper.spawn(DwurdySharksModEntities.PILOT_FISH.get(), 1, 1, 1);
+      fish.goalSelector.removeAllGoals(goal -> true);
+      fish.targetSelector.removeAllGoals(goal -> true);
+      Vec3 above = helper.absoluteVec(new Vec3(4.5, 4.5, 4.5));
+      // A hunter looks at its prey all the time, so it starts every stroke with its nose up.
+      helper.onEachTick(() -> {
+         fish.getLookControl().setLookAt(above);
+         fish.getNavigation().moveTo(above.x, above.y, above.z, 1.0);
+      });
+      helper.succeedWhen(() -> helper.assertTrue(fish.position().subtract(above).horizontalDistance() < 1.0, "it is still at " + helper.relativeVec(fish.position())));
    }
 
    @SharkTest(batch = BATCH, timeoutTicks = 300)
