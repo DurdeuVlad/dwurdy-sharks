@@ -37,7 +37,7 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 92 required tests passed` with no `(optional) ... failed` warnings.
+`All 94 required tests passed` with no `(optional) ... failed` warnings.
 
 CI runs the suite as
 `./gradlew runGameTestServer -PsharksStressSeconds=15 -PsharksTickBudgetScale=3`:

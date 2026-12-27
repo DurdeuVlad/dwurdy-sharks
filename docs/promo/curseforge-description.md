@@ -13,6 +13,7 @@
 *   **From the deep, at night:** the Goblin Shark and the Megamouth Shark.
 *   **Gentle giants:** the Whale Shark and the Basking Shark, with Pilot Fish, Remora, shoals of Sardines and krill swarms around them.
 *   **Odd ones:** the Axodile, the Greater Axodile, the Land Shark that burrows under the sand, and the Thalassoger.
+*   **Sharks that get full:** food fills them and heals their wounds, and a full shark leaves fish and animals alone for a while. You can switch that off.
 *   **Friends:** tame Nurse, Leopard and Land sharks, or hatch a Shark Minion from a mutated egg. It follows you, defends you and collects fish.
 *   **Rewards:** feed a shark a bucket. Tiger sharks give teeth, threshers give you dashes through the water, basking sharks a vortex that pulls in items and experience.
 *   **Gear and food:** Jagged armor, the Shark Tooth Club, Megalodon Tooth, a Spetum that lunges, the Maelstrom Bow, tridents with Seeking that hit one monster after another, Land Mine, the Shark Plush, and dishes like shark fin soup, krill noodles and krill cake.
