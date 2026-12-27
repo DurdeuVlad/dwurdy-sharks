@@ -120,7 +120,8 @@ public final class Wounds {
 
    private static boolean hasSerratedWeapon(LivingEntity attacker) {
       ItemStack weapon = attacker.getMainHandItem();
-      return weapon.getEnchantmentLevel(DwurdySharksModEnchantments.SERRATED.get()) > 0
+      // Not getEnchantmentLevel: it compares names, and a weapon from a world of Ben's Sharks keeps the old name.
+      return weapon.getAllEnchantments().containsKey(DwurdySharksModEnchantments.SERRATED.get())
          && (weapon.is(ItemTags.SWORDS) || weapon.is(ItemTags.AXES)
             || weapon.getItem() instanceof SwordItem || weapon.getItem() instanceof AxeItem || weapon.getItem() instanceof TridentItem);
    }
