@@ -157,6 +157,7 @@
   "item.dwurdysharks.whitetip_shark_spawn_egg": "远洋白鳍鲨刷怪蛋",
   "subtitles.club_hit": "砰！",
   "message.dwurdysharks.feeding_cooldown": "这条鲨鱼还不饿。",
+  "message.dwurdysharks.shark_full": "这条鲨鱼已经吃饱了。",
   "entity.dwurdysharks.seeker_shark_projectile": "追踪鲨",
   "entity.dwurdysharks.seeking_arrow": "追踪箭",
   "item.dwurdysharks.fish_bucket.usage": "右键鲨鱼进行喂食。大多数鲨鱼会以状态效果或物品回报你。",

@@ -33,6 +33,7 @@ public final class EatDroppedFood {
     * @return whether the animal ate something
     */
    public static boolean tick(Mob animal) {
+      Stomach.tick(animal);
       return Nearby.isTurnOf(animal, INTERVAL_TICKS)
          && DwurdySharksConfig.ITEM_EATING_ENABLED.get()
          && animal.getType().is(DwurdySharksEntityTypeTags.DROPPED_FOOD_EATERS)
@@ -41,6 +42,7 @@ public final class EatDroppedFood {
 
    /** For a species that eats dropped food whatever the setting says, but not everything, and without being healed by it. */
    public static void tickPicky(Mob animal, Predicate<ItemStack> diet) {
+      Stomach.tick(animal);
       if (Nearby.isTurnOf(animal, INTERVAL_TICKS)) {
          seek(animal, food -> food.isEdible() && diet.test(food), 0.0F);
       }
@@ -52,12 +54,13 @@ public final class EatDroppedFood {
     * @return whether the animal ate something
     */
    public static boolean tickOwnDiet(Mob animal, Predicate<ItemStack> diet) {
+      Stomach.tick(animal);
       return Nearby.isTurnOf(animal, INTERVAL_TICKS) && DwurdySharksConfig.ITEM_EATING_ENABLED.get() && seek(animal, diet, HEALED_BY_FOOD);
    }
 
    private static boolean seek(Mob animal, Predicate<ItemStack> diet, float healing) {
       // A dying shark must not heal itself with its own drops: it would live on although the game counts it as dead.
-      if (!animal.isAlive()) {
+      if (!animal.isAlive() || Stomach.isFull(animal)) {
          return false;
       }
       ItemEntity food = Nearby.closest(animal, ItemEntity.class, SEARCH_SIDE, item -> diet.test(item.getItem()));
@@ -70,8 +73,11 @@ public final class EatDroppedFood {
          return false;
       }
       applyGoldenApple(animal, food.getItem());
+      double nutrition = Stomach.nutrition(food.getItem());
       eatOne(animal, food);
-      if (healing > 0.0F) {
+      if (Stomach.has(animal)) {
+         Stomach.eat(animal, nutrition);
+      } else if (healing > 0.0F) {
          animal.setHealth(animal.getHealth() + healing);
       }
       return true;

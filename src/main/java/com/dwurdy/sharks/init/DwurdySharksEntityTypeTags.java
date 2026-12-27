@@ -58,6 +58,10 @@ public final class DwurdySharksEntityTypeTags {
    public static final TagKey<EntityType<?>> FLOPS_LIKE_A_FISH = tag("flops_like_a_fish");
    /** Animals that only flop after a while on land. */
    public static final TagKey<EntityType<?>> FLOPS_WHEN_DRY = tag("flops_when_dry");
+   /** Animals that can be full. */
+   public static final TagKey<EntityType<?>> HAS_STOMACH = tag("has_stomach");
+   /** Those among them that need a lot of food. */
+   public static final TagKey<EntityType<?>> HAS_BIG_STOMACH = tag("has_big_stomach");
 
    private DwurdySharksEntityTypeTags() {
    }
