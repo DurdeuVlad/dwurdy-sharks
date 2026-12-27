@@ -44,8 +44,8 @@ public class BehaviourGameTests {
    /** Part of the wall, two blocks from {@link #WATER}. */
    private static final BlockPos LAMP = CORNER.offset(0, 2, 2);
    private static final int CHUNKS = 2;
-   /** Bonnethead sharks look for seagrass this far away. */
-   private static final int CLEAR = 26;
+   /** An angelshark that got a fish bucket looks for sand up to 32 blocks away. */
+   private static final int CLEAR = 32;
    private static final int CLEAR_BELOW = 34;
    private static final int LOGGED_DIFFERENCES = 20;
 

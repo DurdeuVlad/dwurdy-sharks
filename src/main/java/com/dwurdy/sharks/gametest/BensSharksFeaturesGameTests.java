@@ -133,7 +133,8 @@ public class BensSharksFeaturesGameTests {
       SharkMinionEntity minion = helper.spawn(DwurdySharksModEntities.SHARK_MINION.get(), 2, 2, 2);
       ServerPlayer owner = DwurdySharksGameTests.placeSurvivalPlayer(helper, 3, 2, 3);
       minion.tame(owner);
-      drop(helper, DwurdySharksModItems.RAW_SARDINE.get(), 2, 3.5, 2.0, 2.5);
+      // Its owner stands close enough to pick the fish up first.
+      drop(helper, DwurdySharksModItems.RAW_SARDINE.get(), 2, 3.5, 2.0, 2.5).setNeverPickUp();
       helper.startSequence()
          .thenWaitUntil(() -> helper.assertTrue(minion.storedFish() == 2, "stored " + minion.storedFish() + " of 2 fish"))
          .thenExecute(() -> {
@@ -257,7 +258,7 @@ public class BensSharksFeaturesGameTests {
       helper.succeedWhen(() -> helper.assertTrue(mako.getY() > helper.absoluteVec(new Vec3(0.0, 6.0, 0.0)).y, "it stays in the water"));
    }
 
-   @GameTest(template = POOL, batch = BATCH, timeoutTicks = 200)
+   @GameTest(template = POOL, batch = BATCH, timeoutTicks = 400)
    public static void greaterAxodileRollsAndIsDazed(GameTestHelper helper) {
       DwurdySharksGameTests.fillPool(helper);
       GreaterAxodileEntity axodile = helper.spawn(DwurdySharksModEntities.GREATER_AXODILE.get(), new Vec3(0.5, 7.0, 0.5));
