@@ -119,7 +119,7 @@ jobs:
           chmod +x tools/ci-production-boot.sh
           tools/ci-production-boot.sh '${{ matrix.neoforge }}' '${{ matrix.geckolib }}' "$RUNNER_TEMP/server"
 
-      - name: Open worlds from Minecraft 1.21.1 and 1.20.1
+      - name: Open worlds from Minecraft 1.21.1 and 1.20.1, and from Ben's Sharks
         run: |
           chmod +x tools/ci-world-upgrade.sh
           tools/ci-world-upgrade.sh "$RUNNER_TEMP/server"

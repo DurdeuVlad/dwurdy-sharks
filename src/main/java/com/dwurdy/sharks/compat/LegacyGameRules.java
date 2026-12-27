@@ -19,7 +19,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 
 /**
- * Carries the shark game rules of a 1.20.1 or 1.21.1 world over to their new names.
+ * Carries the shark game rules of a 1.20.1 or 1.21.1 world, Ben's Sharks included, over to their new names.
  *
  * <p>Minecraft 1.21.11 gave every game rule an id. Its world upgrade renames the vanilla rules and leaves the rules of
  * mods in the file under the old name, where the game ignores them and drops them on the next save. A server that had
@@ -28,6 +28,7 @@ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
 @EventBusSubscriber(modid = DwurdySharksMod.MODID)
 public final class LegacyGameRules {
    private static final Map<String, Supplier<GameRule<Boolean>>> BOOLEANS = Map.of(
+      "aggressiveSharks", DwurdySharksModGameRules.AGGRESSIVE_SHARKS, // Ben's Sharks
       "dwurdySharksAggressiveSharks", DwurdySharksModGameRules.AGGRESSIVE_SHARKS,
       "dwurdySharksEnforceCapForManualSpawns", DwurdySharksModGameRules.ENFORCE_CAP_FOR_MANUAL_SPAWNS
    );

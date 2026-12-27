@@ -1,5 +1,6 @@
 package com.dwurdy.sharks;
 
+import com.dwurdy.sharks.compat.LegacyBensSharksIds;
 import com.dwurdy.sharks.entity.behavior.ConfiguredAttributes;
 import com.dwurdy.sharks.gametest.SteadyConfig;
 import com.dwurdy.sharks.init.DwurdySharksConfig;
@@ -17,6 +18,7 @@ import com.dwurdy.sharks.item.SharkBucketItem;
 import java.util.Collection;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.stream.Stream;
 import net.minecraft.server.MinecraftServer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -53,6 +55,8 @@ public class DwurdySharksMod {
       DwurdySharksModTabs.REGISTRY.register(modEventBus);
       DwurdySharksModPotions.REGISTRY.register(modEventBus);
       DwurdySharksModMobEffects.REGISTRY.register(modEventBus);
+      Stream.of(DwurdySharksModSounds.REGISTRY, DwurdySharksModBlocks.REGISTRY, DwurdySharksModBlockEntities.REGISTRY, DwurdySharksModItems.REGISTRY,
+         DwurdySharksModEntities.REGISTRY, DwurdySharksModPotions.REGISTRY, DwurdySharksModMobEffects.REGISTRY).forEach(LegacyBensSharksIds::addAliases);
       DwurdySharksModGameRules.REGISTRY.register(modEventBus);
       DwurdySharksModNumberProviders.REGISTRY.register(modEventBus);
       modEventBus.addListener(DwurdySharksMod::registerDispenserBehaviors);
