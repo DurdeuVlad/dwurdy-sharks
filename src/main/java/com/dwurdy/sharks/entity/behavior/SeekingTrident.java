@@ -112,7 +112,9 @@ public final class SeekingTrident {
       }
       if (hit.getEntity() instanceof LivingEntity victim && victim != trident.getOwner()) {
          event.setCanceled(true);
-         if (!wasHit(trident, victim) && !isOwnPet(victim, trident.getOwner())) {
+         // On its way to a monster it passes everyone else by. Without one it hits what it was thrown at.
+         boolean inTheWay = !(victim instanceof Enemy) && nextVictim(trident, level) != null;
+         if (!inTheWay && !wasHit(trident, victim) && !isOwnPet(victim, trident.getOwner())) {
             strike(world, trident, victim, level);
          }
       }

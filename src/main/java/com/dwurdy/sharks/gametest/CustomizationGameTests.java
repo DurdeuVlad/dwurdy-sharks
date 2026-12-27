@@ -8,7 +8,6 @@ import com.dwurdy.sharks.entity.NurseSharkEntity;
 import com.dwurdy.sharks.entity.ai.HuntPlayersGoal;
 import com.dwurdy.sharks.entity.behavior.ConfiguredAttributes;
 import com.dwurdy.sharks.entity.behavior.SharkLoot;
-import com.dwurdy.sharks.init.DwurdySharksConfig;
 import com.dwurdy.sharks.init.DwurdySharksModBlocks;
 import com.dwurdy.sharks.init.DwurdySharksModEntities;
 import com.dwurdy.sharks.init.DwurdySharksModItems;
@@ -325,14 +324,14 @@ public class CustomizationGameTests {
    public static void lootTablesGiveWhatWasFixedBefore(GameTestHelper helper) {
       ServerLevel level = helper.getLevel();
       collect(helper);
-      Map<EntityType<? extends LivingEntity>, Item> fed = Map.of(
-         DwurdySharksModEntities.BLUE_SHARK.get(), Items.TURTLE_SCUTE,
-         DwurdySharksModEntities.GREENLAND_SHARK.get(), Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE,
-         DwurdySharksModEntities.LEMON_SHARK.get(), DwurdySharksModItems.SUCKER.get(),
-         DwurdySharksModEntities.TIGER_SHARK.get(), DwurdySharksModItems.SHARK_TOOTH.get());
-      fed.forEach((type, item) -> {
+      Map<EntityType<? extends LivingEntity>, Map<Item, Integer>> fed = Map.of(
+         DwurdySharksModEntities.BLUE_SHARK.get(), Map.of(Items.TURTLE_SCUTE, 1),
+         DwurdySharksModEntities.GREENLAND_SHARK.get(), Map.of(Items.TIDE_ARMOR_TRIM_SMITHING_TEMPLATE, 1, DwurdySharksModItems.AXOSCUTE.get(), 1),
+         DwurdySharksModEntities.LEMON_SHARK.get(), Map.of(DwurdySharksModItems.SUCKER.get(), 1),
+         DwurdySharksModEntities.TIGER_SHARK.get(), Map.of(DwurdySharksModItems.SHARK_TOOTH.get(), 1));
+      fed.forEach((type, items) -> {
          SharkLoot.dropFeedingReward(level, create(helper, type));
-         assertFound(helper, "feeding " + type, Map.of(item, 1));
+         assertFound(helper, "feeding " + type, items);
       });
       SharkLoot.dropFeedingReward(level, create(helper, DwurdySharksModEntities.BULL_SHARK.get()));
       assertFound(helper, "feeding a bull shark", Map.of());

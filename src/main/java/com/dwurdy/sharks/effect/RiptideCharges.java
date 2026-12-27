@@ -110,7 +110,7 @@ public final class RiptideCharges {
       Vec3 eyes = player.getEyePosition();
       Vec3 reach = player.getLookAngle().scale(CLEAR_WAY);
       return ProjectileUtil.getEntityHitResult(player, eyes, eyes.add(reach), player.getBoundingBox().expandTowards(reach).inflate(1.0),
-         other -> !other.isSpectator() && other.isPickable(), CLEAR_WAY * CLEAR_WAY) != null;
+         other -> !other.isSpectator() && other.isAlive() && other.isPickable(), CLEAR_WAY * CLEAR_WAY) != null;
    }
 
    // ---- keeping the count ----

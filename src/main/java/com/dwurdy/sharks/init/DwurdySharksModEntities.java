@@ -40,6 +40,7 @@ import com.dwurdy.sharks.entity.WhitetipSharkEntity;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.Entity;
@@ -52,6 +53,7 @@ import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements.SpawnPredicate;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -182,8 +184,12 @@ public class DwurdySharksModEntities {
    private static <T extends Mob> void registerWaterSpawn(RegisterSpawnPlacementsEvent event, EntityType<T> type, SpawnPredicate<T> rule) {
       event.register(type, SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
          (entityType, level, reason, pos, random) -> rule.test(entityType, level, reason, pos, random)
-            && (!DwurdySharksConfig.OCEAN_ONLY.get() || level.getBiome(pos).is(DwurdySharksBiomeTags.SHARK_SPAWNING_OCEANS)),
+            && (!DwurdySharksConfig.OCEAN_ONLY.get() || isAtHome(type, level.getBiome(pos))),
          RegisterSpawnPlacementsEvent.Operation.REPLACE);
+   }
+
+   private static boolean isAtHome(EntityType<?> type, Holder<Biome> biome) {
+      return biome.is(DwurdySharksBiomeTags.SHARK_SPAWNING_OCEANS) || type == LEOPARD_SHARK.get() && biome.is(DwurdySharksBiomeTags.SHALLOWS);
    }
 
    private static boolean isWater(LevelReader level, BlockPos pos) {

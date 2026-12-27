@@ -26,16 +26,21 @@ public final class Seabed {
    /** The nearest place where the shark can dig, with water above it. */
    @Nullable
    public static BlockPos findNear(Mob shark) {
+      return findNear(shark, SEARCH_DISTANCE);
+   }
+
+   @Nullable
+   static BlockPos findNear(Mob shark, int distance) {
       Level level = shark.level();
-      return BlockPos.findClosestMatch(shark.blockPosition(), SEARCH_DISTANCE, SEARCH_HEIGHT,
+      return BlockPos.findClosestMatch(shark.blockPosition(), distance, SEARCH_HEIGHT,
          pos -> isLoose(level.getBlockState(pos)) && level.getFluidState(pos.above()).is(FluidTags.WATER)).map(BlockPos::immutable).orElse(null);
    }
 
-   /** The loose ground the shark is on or in, or null. */
+   /** The loose ground right below the shark, or null. A path through water counts as done up to a block above its end. */
    @Nullable
    static BlockState under(Mob shark) {
       BlockState at = shark.level().getBlockState(shark.blockPosition());
-      BlockState state = isLoose(at) ? at : shark.level().getBlockState(BlockPos.containing(shark.getX(), shark.getY() - 0.6, shark.getZ()));
+      BlockState state = isLoose(at) ? at : shark.level().getBlockState(BlockPos.containing(shark.getX(), shark.getY() - 1.0, shark.getZ()));
       return isLoose(state) ? state : null;
    }
 

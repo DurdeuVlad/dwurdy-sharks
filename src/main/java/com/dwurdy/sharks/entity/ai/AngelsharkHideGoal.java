@@ -2,6 +2,8 @@ package com.dwurdy.sharks.entity.ai;
 
 import com.dwurdy.sharks.entity.AngelsharkEntity;
 import java.util.EnumSet;
+import javax.annotation.Nullable;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
@@ -13,6 +15,8 @@ import net.minecraft.world.phys.Vec3;
 public class AngelsharkHideGoal extends Goal {
    private static final int ONE_IN = 25;
    private static final int MIN_HIDE_TICKS = 200;
+   private static final int SEARCH_DISTANCE = 8;
+   private static final int GIVE_UP_TICKS = 200;
    private static final int LUNGE_TICKS = 15;
    private static final double AMBUSH_RANGE = 3.0;
    private static final double LUNGE_SPEED = 0.8;
@@ -20,7 +24,10 @@ public class AngelsharkHideGoal extends Goal {
    private static final Vec3 SINK = new Vec3(0.0, -0.05, 0.0);
    private final AngelsharkEntity shark;
    private int ticksLeft;
+   private boolean buried;
    private boolean lunging;
+   @Nullable
+   private BlockPos spot;
    private boolean done;
 
    public AngelsharkHideGoal(AngelsharkEntity shark) {
@@ -30,8 +37,16 @@ public class AngelsharkHideGoal extends Goal {
 
    @Override
    public boolean canUse() {
-      return this.shark.isHungry() && this.shark.isReadyToAmbush() && !this.shark.isDigging() && this.shark.isInWater()
-         && this.shark.getRandom().nextInt(ONE_IN) == 0 && Seabed.under(this.shark) != null;
+      if (!this.shark.isHungry() || !this.shark.isReadyToAmbush() || this.shark.isDigging() || !this.shark.isInWater()
+         || this.shark.getRandom().nextInt(ONE_IN) != 0) {
+         return false;
+      }
+      this.spot = Seabed.findNear(this.shark, SEARCH_DISTANCE);
+      if (this.spot == null) {
+         // The search is not free, so over bare rock it waits a while before it looks again.
+         this.shark.restFromAmbush();
+      }
+      return this.spot != null;
    }
 
    @Override
@@ -46,9 +61,16 @@ public class AngelsharkHideGoal extends Goal {
 
    @Override
    public void start() {
-      this.ticksLeft = MIN_HIDE_TICKS + this.shark.getRandom().nextInt(MIN_HIDE_TICKS);
+      this.ticksLeft = GIVE_UP_TICKS;
+      this.buried = false;
       this.lunging = false;
       this.done = false;
+      this.shark.getNavigation().moveTo(this.spot.getX() + 0.5, this.spot.getY() + 1.0, this.spot.getZ() + 0.5, 1.0);
+   }
+
+   private void bury() {
+      this.buried = true;
+      this.ticksLeft = MIN_HIDE_TICKS + this.shark.getRandom().nextInt(MIN_HIDE_TICKS);
       this.shark.getNavigation().stop();
       this.shark.setDeltaMovement(SINK);
       Seabed.stirUp(this.shark, 20);
@@ -66,6 +88,14 @@ public class AngelsharkHideGoal extends Goal {
    @Override
    public void tick() {
       this.ticksLeft--;
+      if (!this.buried) {
+         if (Seabed.under(this.shark) != null) {
+            this.bury();
+         } else if (this.shark.getNavigation().isDone()) {
+            this.done = true;
+         }
+         return;
+      }
       LivingEntity prey = this.shark.getTarget();
       if (!this.lunging) {
          this.shark.setDeltaMovement(SINK);

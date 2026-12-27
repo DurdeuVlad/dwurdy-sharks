@@ -1,5 +1,6 @@
 package com.dwurdy.sharks.init;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -97,7 +98,8 @@ public final class DwurdySharksConfig {
 
    /** The deep ones that only come up in the dark. All others spawn by day and by night unless the config says otherwise. */
    private static final Set<String> NOCTURNAL = Set.of("goblin_shark", "megamouth_shark");
-   private static final List<String> TIMES_OF_DAY = List.of("any", "day", "night");
+   /** Not List.of: a config file that lacks the setting makes NeoForge ask whether null is in the list. */
+   public static final List<String> TIMES_OF_DAY = Arrays.asList("any", "day", "night");
    /** The species that hunt players once the aggression game rule is on. */
    static final String[] PLAYER_HUNTERS = {
       "barracuda", "blacktip_reef_shark", "blue_shark", "bonnethead_shark", "bull_shark", "cookiecutter_shark",
@@ -124,6 +126,7 @@ public final class DwurdySharksConfig {
          .define("spawningEnabled", true);
       OCEAN_ONLY = builder
          .comment("True restricts water spawn predicates to biomes in the dwurdysharks:shark_spawning_oceans biome tag.",
+            "Leopard sharks may also spawn in the shallows, the biomes in the tag dwurdysharks:shallows.",
             "False restores the pre-1.4.0 behavior of spawning in any water body (rivers, swamps, etc).")
          .define("oceanOnly", true);
       BLOCKED_DIMENSIONS = builder
@@ -159,7 +162,7 @@ public final class DwurdySharksConfig {
          .defineInRange("largeSharkGlobalCap", 0, 0, 100000);
       AMBIENT_FISH_GLOBAL_CAP = builder
          .comment("Same as largeSharkGlobalCap but for the AMBIENT_FISH tag (krill, remora, pilot fish,",
-            "roll particle). Gamerule dwurdySharksAmbientFishGlobalCap overrides per world when set >= 0.")
+            "sardines and their shoals). Gamerule dwurdySharksAmbientFishGlobalCap overrides per world when set >= 0.")
          .defineInRange("ambientFishGlobalCap", 0, 0, 100000);
       builder.pop();
       builder.comment("Damage balance. Effective damage = base damage x sharkDamageMultiplier x speciesMultiplier;",
@@ -337,7 +340,7 @@ public final class DwurdySharksConfig {
             "0 = no effects.")
          .defineInRange("bonusDurationPercent", 100, 0, 1000);
       builder.pop();
-      builder.comment("Taming nurse sharks and land sharks.").push("taming");
+      builder.comment("Taming nurse sharks, leopard sharks, land sharks and shark minions.").push("taming");
       TAMING_ENABLED = builder
          .comment("False: they can't be tamed, and refuse the food. Animals that are already tame stay tame.")
          .define("enabled", true);

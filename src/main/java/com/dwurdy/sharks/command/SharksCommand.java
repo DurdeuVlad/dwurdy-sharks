@@ -50,8 +50,8 @@ public final class SharksCommand {
       if (key == null) {
          return builder.buildFuture();
       }
-      return key.spec().getDefault() instanceof Boolean
-         ? SharedSuggestionProvider.suggest(List.of("true", "false"), builder)
+      return !key.choices().isEmpty()
+         ? SharedSuggestionProvider.suggest(key.choices(), builder)
          : SharedSuggestionProvider.suggest(List.of(ConfigKeys.show(key.value()), ConfigKeys.show(key.spec().getDefault())), builder);
    };
    private static final SuggestionProvider<CommandSourceStack> DIMENSIONS = (context, builder) ->
@@ -125,7 +125,7 @@ public final class SharksCommand {
       if (comment != null && !comment.isBlank()) {
          reply(context.getSource(), Component.literal(comment.strip()).withStyle(ChatFormatting.GRAY));
       }
-      return result(key.value());
+      return result(key);
    }
 
    private static int set(CommandContext<CommandSourceStack> context) throws CommandSyntaxException {
@@ -211,8 +211,8 @@ public final class SharksCommand {
    }
 
    private static Component allowed(ConfigKeys.Key key) {
-      if (key.spec().getDefault() instanceof Boolean) {
-         return Component.literal("true, false");
+      if (!key.choices().isEmpty()) {
+         return Component.literal(String.join(", ", key.choices()));
       }
       if (key.isList()) {
          return Component.translatable(TEXT + "allowed_ids");
@@ -236,10 +236,12 @@ public final class SharksCommand {
    }
 
    /** Lets {@code /execute store result} and {@code /execute if} work with a setting, as they do with a game rule. */
-   private static int result(Object value) {
+   private static int result(ConfigKeys.Key key) {
+      Object value = key.value();
       return value instanceof Boolean flag ? flag ? 1 : 0
          : value instanceof Number number ? number.intValue()
-         : ((List<?>)value).size();
+         : value instanceof List<?> entries ? entries.size()
+         : key.choices().indexOf(value);
    }
 
    private static void reply(CommandSourceStack source, Component text) {
