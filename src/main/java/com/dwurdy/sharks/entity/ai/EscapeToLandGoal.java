@@ -16,6 +16,7 @@ public class EscapeToLandGoal extends Goal {
    private static final int SEARCH_DISTANCE = 16;
    private static final int SEARCH_HEIGHT = 4;
    private static final int RETRY_TICKS = 40;
+   private static final int LOOK_INTERVAL_TICKS = 10;
    private final PathfinderMob animal;
    private final double speed;
    private final double dangerRange;
@@ -34,7 +35,11 @@ public class EscapeToLandGoal extends Goal {
 
    @Override
    public boolean canUse() {
-      if (!this.animal.isInWater() || this.animal.tickCount < this.retryAt || !this.isHunted()) {
+      if (!this.animal.isInWater() || this.animal.tickCount < this.retryAt) {
+         return false;
+      }
+      this.retryAt = this.animal.tickCount + LOOK_INTERVAL_TICKS;
+      if (!this.isHunted()) {
          return false;
       }
       // Whatever comes of it, the search is not repeated right away.

@@ -1,6 +1,10 @@
 package com.dwurdy.sharks.entity.behavior;
 
 import com.dwurdy.sharks.DwurdySharksMod;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.stream.IntStream;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
@@ -23,8 +27,9 @@ import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.LevelTickEvent;
 
 /**
  * The Seeking enchantment. A thrown trident steers itself from one monster to the next until it has hit its number of
@@ -40,6 +45,9 @@ public final class SeekingTrident {
    private static final double MAX_DISTANCE_TO_OWNER = 128.0;
    private static final double SURE_HIT_DISTANCE = 5.0;
 
+   /** The tridents in flight, so that nothing has to listen to the tick of every entity in the world. */
+   private static final Set<ThrownTrident> FLYING = Collections.newSetFromMap(new WeakHashMap<>());
+
    private SeekingTrident() {
    }
 
@@ -54,14 +62,22 @@ public final class SeekingTrident {
    }
 
    @SubscribeEvent
-   public static void onTick(EntityTickEvent.Post event) {
-      if (event.getEntity() instanceof ThrownTrident trident && trident.level() instanceof ServerLevel world && !trident.isRemoved()
-         && !trident.getPersistentData().getBoolean(DONE_TAG)) {
-         int level = level(trident);
-         if (level > 0) {
-            fly(world, trident, level);
-         } else {
-            trident.getPersistentData().putBoolean(DONE_TAG, true);
+   public static void onEntityJoin(EntityJoinLevelEvent event) {
+      if (event.getEntity() instanceof ThrownTrident trident && !event.getLevel().isClientSide()
+         && !trident.getPersistentData().getBoolean(DONE_TAG) && level(trident) > 0) {
+         FLYING.add(trident);
+      }
+   }
+
+   @SubscribeEvent
+   public static void onTick(LevelTickEvent.Post event) {
+      if (FLYING.isEmpty() || !(event.getLevel() instanceof ServerLevel world)) {
+         return;
+      }
+      FLYING.removeIf(trident -> trident.isRemoved() || trident.getPersistentData().getBoolean(DONE_TAG));
+      for (ThrownTrident trident : List.copyOf(FLYING)) {
+         if (trident.level() == world && world.isPositionEntityTicking(trident.blockPosition())) {
+            fly(world, trident, level(trident));
          }
       }
    }

@@ -26,7 +26,7 @@ foreach ($rule in @('dwurdySharksLargeSharkLocalCap', 'dwurdySharksAmbientFishLo
     if ($rules -notmatch "`"$rule`"") { throw "Missing gamerule: $rule" }
 }
 
-$ambient = @('krill', 'pilot_fish', 'remora')
+$ambient = @('krill', 'pilot_fish', 'remora', 'shoal', 'sea_lion')
 Get-ChildItem (Join-Path $root 'src/main/resources/data/dwurdysharks/neoforge/biome_modifier') -Filter '*_biome_modifier.json' |
     Where-Object { $ambient -notcontains ($_.BaseName -replace '_biome_modifier$', '') } |
     ForEach-Object {

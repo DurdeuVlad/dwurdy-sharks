@@ -55,7 +55,6 @@ public class SharkMinionEntity extends TameableShark {
 
    public SharkMinionEntity(EntityType<SharkMinionEntity> type, Level level) {
       super(type, level, 1);
-      this.setPersistenceRequired();
    }
 
    public static AttributeSupplier.Builder createAttributes() {
@@ -90,6 +89,12 @@ public class SharkMinionEntity extends TameableShark {
             return !SharkMinionEntity.this.isOrderedToSit() && super.canUse();
          }
       });
+   }
+
+   /** Somebody made it, so it stays, and it does not take the place of a wild animal in the count of Minecraft. */
+   @Override
+   public boolean requiresCustomPersistence() {
+      return true;
    }
 
    @Override
