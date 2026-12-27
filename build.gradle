@@ -80,6 +80,8 @@ jar {
     from('LICENSE') {
         into 'META-INF'
     }
+    // Only read by the game tests, and large.
+    exclude 'gametest/behaviour.txt'
     manifest {
         attributes([
             'Specification-Title'   : mod_name,
