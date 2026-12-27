@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "dwurdysharks:cookiecutter_shark",
+    "minecraft:salmon",
+    "minecraft:cod",
+    "dwurdysharks:sardine",
+    "minecraft:pufferfish",
+    "minecraft:tropical_fish",
+    "minecraft:squid",
+    "minecraft:glow_squid"
+  ]
+}
