@@ -34,5 +34,6 @@ abstract class WorldUpgradeEntitiesMixin {
    @Inject(method = "registerEntities", at = @At("RETURN"))
    private void dwurdysharks$addEntities(Schema schema, CallbackInfoReturnable<Map<String, Supplier<TypeTemplate>>> result) {
       WorldUpgradeIds.ENTITIES.forEach(id -> registerMob(schema, result.getReturnValue(), id));
+      WorldUpgradeIds.BENS_ENTITIES.forEach(id -> registerMob(schema, result.getReturnValue(), id));
    }
 }

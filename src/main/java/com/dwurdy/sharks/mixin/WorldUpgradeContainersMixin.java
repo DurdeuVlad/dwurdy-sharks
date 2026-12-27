@@ -26,5 +26,6 @@ abstract class WorldUpgradeContainersMixin {
    @Inject(method = "registerBlockEntities", at = @At("RETURN"))
    private void dwurdysharks$addBlockEntities(Schema schema, CallbackInfoReturnable<Map<String, Supplier<TypeTemplate>>> result) {
       WorldUpgradeIds.BLOCK_ENTITIES.forEach(id -> registerInventory(schema, result.getReturnValue(), id));
+      WorldUpgradeIds.BENS_BLOCK_ENTITIES.forEach(id -> registerInventory(schema, result.getReturnValue(), id));
    }
 }

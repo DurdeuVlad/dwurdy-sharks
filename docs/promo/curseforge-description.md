@@ -4,7 +4,7 @@
 
 > **Credit where it's due:** Dwurdy Sharks is an independent maintenance fork of [Ben's Sharks](https://github.com/PaoloBen/BensSharks) by benndevs / PaoloBen. It is not the original project and is not endorsed by its author. Please support the original on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/bens-sharks) and [Modrinth](https://modrinth.com/mod/bens-sharks).
 
-> **Made with MCreator:** Ben's Sharks was created with [MCreator](https://mcreator.net/), and Dwurdy Sharks still builds on that code. We maintain and fix the code by hand.
+> **Made with MCreator:** Ben's Sharks was created with [MCreator](https://mcreator.net/), and Dwurdy Sharks grew out of that code. We have since rewritten the generated code by hand.
 
 ## A whole ocean of life
 
@@ -67,7 +67,17 @@ Full reference: [game rules](https://github.com/DurdeuVlad/dwurdy-sharks/blob/ma
 
 ## Coming from Ben's Sharks?
 
-Since 1.3.0 this mod uses its own ID, `dwurdysharks`, so it can't read `benssharks:*` sharks, items and blocks from an old world. Back up your world, never load both jars together, and start a new world (or stay on Dwurdy Sharks 1.2.7, the last `benssharks`-ID build, from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases)). In 1.4.1 every game rule gained the `dwurdySharks` prefix; re-apply custom values under the new names.
+Bring your world with you. Since version 1.7.0, worlds made with Ben's Sharks open in Dwurdy Sharks on Minecraft 26.1.2, 1.21.1 and 1.20.1.
+
+1.  Back up your world.
+2.  Remove the Ben's Sharks jar and add the Dwurdy Sharks jar. Never load both together.
+3.  Start the game.
+
+Sharks keep their names, owners and health. Blocks, items in chests and inventories, enchantments, potions, advancements and the aggressive sharks game rule come along too. You can go straight from Minecraft 1.20.1 to a newer version.
+
+Animals that Ben's Sharks added in 1.2.7 and 1.3.0, such as the goblin shark, thresher shark and sea lion, are not in this mod, so they and their items disappear. Everything around them stays. If you already opened the world with an older Dwurdy Sharks on 1.21.1 or 26.1.2, start again from your backup. Once opened here, a world can't go back to Ben's Sharks.
+
+Coming from Dwurdy Sharks 1.4.0 or older? Version 1.4.1 gave every game rule the `dwurdySharks` prefix, so set your own values again under the new names.
 
 License: LGPL-3.0, the same as the original. Free to include in any modpack.
 

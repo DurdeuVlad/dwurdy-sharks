@@ -1,5 +1,7 @@
 package com.dwurdy.sharks.compat;
 
+import com.dwurdy.sharks.DwurdySharksMod;
+import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -47,10 +49,11 @@ public final class LegacyFrenzyRepair {
       data.put(Player.PERSISTED_NBT_TAG, persisted);
    }
 
-   /** The old effect kept the values it wanted to restore in the overworld's data folder. The file is only read, never changed. */
+   /** The old effect kept the values it wanted to restore in the overworld's data folder. The files are only read, never changed. */
    private static boolean hadBrokenEffect(MinecraftServer server) {
-      OldValues values = server.overworld().getDataStorage().get(new SavedData.Factory<>(OldValues::new, OldValues::new, null), "dwurdysharks_mapvars");
-      return values != null && values.used;
+      return Stream.of(DwurdySharksMod.MODID, LegacyBensSharksIds.NAMESPACE)
+         .map(mod -> server.overworld().getDataStorage().get(new SavedData.Factory<>(OldValues::new, OldValues::new, null), mod + "_mapvars"))
+         .anyMatch(values -> values != null && values.used);
    }
 
    private static final class OldValues extends SavedData {

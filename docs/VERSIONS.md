@@ -8,7 +8,8 @@
 | `master` (this one) | 1.21.1 | NeoForge 21.1.x | 4.x | 21 |
 | `1.20.1` | 1.20.1 | Forge 47.x | 4.x | 17 |
 
-The mod ID is `dwurdysharks` on all of them. It was `benssharks` before 1.3.0.
+The mod ID is `dwurdysharks` on all of them. It was `benssharks` before 1.3.0. Since 1.7.0
+worlds with the old ids, those of Ben's Sharks included, open on every branch.
 No other Minecraft version or loader has been built or tested.
 
 ## Support boundary
