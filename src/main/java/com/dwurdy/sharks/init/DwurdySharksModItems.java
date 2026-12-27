@@ -5,6 +5,7 @@ import com.dwurdy.sharks.item.JaggedArmorItem;
 import com.dwurdy.sharks.item.JaggedHelmetItem;
 import com.dwurdy.sharks.item.MaelstromBowItem;
 import com.dwurdy.sharks.item.MealItem;
+import com.dwurdy.sharks.item.MutatedEggItem;
 import com.dwurdy.sharks.item.SharkBucketItem;
 import com.dwurdy.sharks.item.SharkToothClubItem;
 import com.dwurdy.sharks.item.SpetumItem;
@@ -23,9 +24,9 @@ import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.common.ForgeSpawnEggItem;
+import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
-import net.minecraftforge.registries.DeferredRegister;
 
 public final class DwurdySharksModItems {
    public static final DeferredRegister<Item> REGISTRY = DeferredRegister.create(ForgeRegistries.ITEMS, "dwurdysharks");
@@ -64,7 +65,7 @@ public final class DwurdySharksModItems {
    public static final RegistryObject<Item> SHARK_PLUSH_BLOCK = block(DwurdySharksModBlocks.SHARK_PLUSH_BLOCK, "blahaj", "blahaj");
    public static final RegistryObject<Item> MEGALODON_SPAWN_EGG = spawnEgg("megalodon_spawn_egg", DwurdySharksModEntities.MEGALODON, 0x4C535C, 0xBBBBB8);
    public static final RegistryObject<Item> LAND_SHARK_SPAWN_EGG = spawnEgg("land_shark_spawn_egg", DwurdySharksModEntities.LAND_SHARK, 0x5972A1, 0x979FAF);
-   public static final RegistryObject<Item> MUTATED_EGG = simple("mutated_egg", new Item.Properties().stacksTo(1).rarity(Rarity.RARE));
+   public static final RegistryObject<Item> MUTATED_EGG = REGISTRY.register("mutated_egg", () -> new MutatedEggItem());
    public static final RegistryObject<Item> LEMON_SHARK_SPAWN_EGG = spawnEgg("lemon_shark_spawn_egg", DwurdySharksModEntities.LEMON_SHARK, 0xC0A860, 0xFDF5D3);
    public static final RegistryObject<Item> SHARK_FIN = simple("shark_fin");
    public static final RegistryObject<Item> THALASSOGER_SPAWN_EGG = spawnEgg("thalassoger_spawn_egg", DwurdySharksModEntities.THALASSOGER, 0x959B9B, 0x3C5F97);
@@ -93,6 +94,23 @@ public final class DwurdySharksModItems {
    public static final RegistryObject<Item> RAW_BARRACUDA = food("raw_barracuda", 2, 0.2F);
    public static final RegistryObject<Item> BARRACUDA_BUCKET = REGISTRY.register("barracuda_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.BARRACUDA));
    public static final RegistryObject<Item> COOKED_BARRACUDA = food("cooked_barracuda", 6, 1.5F);
+
+   public static final RegistryObject<Item> ANGELSHARK_SPAWN_EGG = spawnEgg("angelshark_spawn_egg", DwurdySharksModEntities.ANGELSHARK, 0xD2BC84, 0x9F885B);
+   public static final RegistryObject<Item> GOBLIN_SHARK_SPAWN_EGG = spawnEgg("goblin_shark_spawn_egg", DwurdySharksModEntities.GOBLIN_SHARK, 0xC5A8AD, 0x9B7C81);
+   public static final RegistryObject<Item> LEOPARD_SHARK_SPAWN_EGG = spawnEgg("leopard_shark_spawn_egg", DwurdySharksModEntities.LEOPARD_SHARK, 0x998E7E, 0x655E53);
+   public static final RegistryObject<Item> SAWSHARK_SPAWN_EGG = spawnEgg("sawshark_spawn_egg", DwurdySharksModEntities.SAWSHARK, 0x83806B, 0xEFE3D7);
+   public static final RegistryObject<Item> MEGAMOUTH_SHARK_SPAWN_EGG = spawnEgg("megamouth_shark_spawn_egg", DwurdySharksModEntities.MEGAMOUTH_SHARK, 0x3E3A41, 0x9B999D);
+   public static final RegistryObject<Item> THRESHER_SHARK_SPAWN_EGG = spawnEgg("thresher_shark_spawn_egg", DwurdySharksModEntities.THRESHER_SHARK, 0x38617B, 0xA6B7C2);
+   public static final RegistryObject<Item> SEA_LION_SPAWN_EGG = spawnEgg("sea_lion_spawn_egg", DwurdySharksModEntities.SEA_LION, 0x584946, 0x3A3433);
+   public static final RegistryObject<Item> SARDINE_SPAWN_EGG = spawnEgg("sardine_spawn_egg", DwurdySharksModEntities.SARDINE, 0xB4BCD1, 0x66708C);
+   public static final RegistryObject<Item> SHOAL_SPAWN_EGG = spawnEgg("shoal_spawn_egg", DwurdySharksModEntities.SHOAL, 0x6F8FB0, 0xD5E3EE);
+   public static final RegistryObject<Item> SHARK_MINION_SPAWN_EGG = spawnEgg("shark_minion_spawn_egg", DwurdySharksModEntities.SHARK_MINION, 0x979FAF, 0x5972A1);
+   public static final RegistryObject<Item> RAW_SARDINE = food("raw_sardine", 1, 0.1F);
+   public static final RegistryObject<Item> COOKED_SARDINE = food("cooked_sardine", 3, 1.0F);
+   public static final RegistryObject<Item> SARDINE_BUCKET = REGISTRY.register("sardine_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.SARDINE));
+   public static final RegistryObject<Item> LEOPARD_SHARK_BUCKET = REGISTRY.register("leopard_shark_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.LEOPARD_SHARK));
+   public static final RegistryObject<Item> LEOPARD_SHARK_BUCKET_TAMED = REGISTRY.register("leopard_shark_bucket_tamed", () -> new SharkBucketItem(DwurdySharksModEntities.LEOPARD_SHARK));
+   public static final RegistryObject<Item> SAWSHARK_BUCKET = REGISTRY.register("sawshark_bucket", () -> new SharkBucketItem(DwurdySharksModEntities.SAWSHARK));
 
    private DwurdySharksModItems() {
    }

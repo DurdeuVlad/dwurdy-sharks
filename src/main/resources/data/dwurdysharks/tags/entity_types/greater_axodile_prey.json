@@ -46,6 +46,11 @@
     "minecraft:vindicator",
     "minecraft:witch",
     "minecraft:player",
-    "minecraft:villager"
+    "minecraft:villager",
+    "dwurdysharks:sea_lion",
+    "dwurdysharks:goblin_shark",
+    "dwurdysharks:leopard_shark",
+    "dwurdysharks:sawshark",
+    "dwurdysharks:thresher_shark"
   ]
 }

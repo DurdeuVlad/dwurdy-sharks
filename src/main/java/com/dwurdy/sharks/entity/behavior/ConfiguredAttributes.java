@@ -1,9 +1,9 @@
 package com.dwurdy.sharks.entity.behavior;
 
-import java.nio.charset.StandardCharsets;
-import java.util.UUID;
 import com.dwurdy.sharks.compat.LegacyFrenzyRepair;
 import com.dwurdy.sharks.init.DwurdySharksConfig;
+import java.nio.charset.StandardCharsets;
+import java.util.UUID;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
@@ -11,9 +11,9 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
-import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 
 @EventBusSubscriber
 public final class ConfiguredAttributes {
@@ -54,6 +54,7 @@ public final class ConfiguredAttributes {
    }
 
    private static void apply(LivingEntity living) {
+      BensSharksStats.apply(living);
       applySpeed(living);
       applyHealth(living);
       applyAggroRange(living);

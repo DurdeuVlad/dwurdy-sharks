@@ -1,12 +1,16 @@
 package com.dwurdy.sharks.init;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.annotation.Nullable;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.level.Level;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 public final class DwurdySharksConfig {
@@ -57,24 +61,50 @@ public final class DwurdySharksConfig {
    public static final ForgeConfigSpec.IntValue HOMING_RANGE_BLOCKS;
    public static final ForgeConfigSpec.BooleanValue PLUSH_TRADE_ENABLED;
    public static final ForgeConfigSpec.IntValue PLUSH_TRADE_EMERALDS;
+   public static final ForgeConfigSpec.BooleanValue MAKOS_BREACH;
+   public static final ForgeConfigSpec.BooleanValue AXODILES_LEAP;
+   public static final ForgeConfigSpec.BooleanValue GREATER_AXODILES_ROLL;
+   public static final ForgeConfigSpec.BooleanValue SHARKS_FLOP_ON_LAND;
+   public static final ForgeConfigSpec.BooleanValue SEA_LIONS_PLAY;
+   public static final ForgeConfigSpec.BooleanValue GUARDIANS_HUNT_SHARKS;
+   public static final ForgeConfigSpec.BooleanValue DOLPHINS_HUNT_SARDINES;
+   public static final ForgeConfigSpec.BooleanValue DOLPHINS_EAT_SARDINES;
+   public static final ForgeConfigSpec.BooleanValue THALASSOGERS_IN_RAIDS;
+   public static final ForgeConfigSpec.BooleanValue THRESHER_KEEP_CHARGES_ON_DEATH;
+   public static final ForgeConfigSpec.BooleanValue MINION_HATCHING_ENABLED;
+   public static final ForgeConfigSpec.BooleanValue SPETUM_LUNGE_ENABLED;
+   public static final ForgeConfigSpec.BooleanValue BENS_SHARKS_STATS;
+   public static final ForgeConfigSpec.IntValue THRESHER_CHARGES_PER_FEEDING;
+   public static final ForgeConfigSpec.IntValue THRESHER_MAX_CHARGES;
+   public static final ForgeConfigSpec.IntValue MINION_STORAGE_LIMIT;
+   public static final ForgeConfigSpec.IntValue SPETUM_COOLDOWN_TICKS;
+   public static final ForgeConfigSpec.DoubleValue THRESHER_DASH_SPEED;
    private static final Map<String, ForgeConfigSpec.BooleanValue> HUNTS_PLAYERS = new HashMap<>();
    private static final Map<String, ForgeConfigSpec.BooleanValue> SPECIES_FLAGS = new HashMap<>();
+   private static final Map<String, ForgeConfigSpec.IntValue> SPECIES_SPAWN_CHANCES = new HashMap<>();
+   private static final Map<String, ForgeConfigSpec.ConfigValue<String>> SPECIES_SPAWN_TIMES = new HashMap<>();
    private static final Map<String, ForgeConfigSpec.DoubleValue> SPECIES_DAMAGE_MULTIPLIERS = new HashMap<>();
    private static final Map<String, ForgeConfigSpec.DoubleValue> SPECIES_HEALTH_OVERRIDES = new HashMap<>();
    private static final Map<String, ForgeConfigSpec.DoubleValue> SPECIES_SPEED_MULTIPLIERS = new HashMap<>();
 
    static final String[] SPECIES_KEYS = {
-      "axodile", "barracuda", "basking_shark", "blacktip_reef_shark", "blue_shark", "bonnethead_shark",
-      "bull_shark", "cookiecutter_shark", "greater_axodile", "greatwhiteshark", "greenland_shark", "krill",
-      "land_shark", "lemon_shark", "mako_shark", "megalodon", "nurse_shark", "pilot_fish", "remora",
-      "roll_particle", "thalassoger", "tiger_shark", "whale_shark", "whitetip_shark"
+      "angelshark", "axodile", "barracuda", "basking_shark", "blacktip_reef_shark", "blue_shark",
+      "bonnethead_shark", "bull_shark", "cookiecutter_shark", "goblin_shark", "greater_axodile", "greatwhiteshark",
+      "greenland_shark", "krill", "land_shark", "lemon_shark", "leopard_shark", "mako_shark",
+      "megalodon", "megamouth_shark", "nurse_shark", "pilot_fish", "remora", "roll_particle",
+      "sardine", "sawshark", "sea_lion", "shark_minion", "shoal", "thalassoger",
+      "thresher_shark", "tiger_shark", "whale_shark", "whitetip_shark"
    };
 
+   /** The deep ones that only come up in the dark. All others spawn by day and by night unless the config says otherwise. */
+   private static final Set<String> NOCTURNAL = Set.of("goblin_shark", "megamouth_shark");
+   /** Not List.of: a config file that lacks the setting makes NeoForge ask whether null is in the list. */
+   public static final List<String> TIMES_OF_DAY = Arrays.asList("any", "day", "night");
    /** The species that hunt players once the aggression game rule is on. */
    static final String[] PLAYER_HUNTERS = {
       "barracuda", "blacktip_reef_shark", "blue_shark", "bonnethead_shark", "bull_shark", "cookiecutter_shark",
-      "greatwhiteshark", "greenland_shark", "lemon_shark", "mako_shark", "megalodon", "nurse_shark", "tiger_shark",
-      "whitetip_shark"
+      "goblin_shark", "greatwhiteshark", "greenland_shark", "lemon_shark", "leopard_shark", "mako_shark",
+      "megalodon", "nurse_shark", "sawshark", "thresher_shark", "tiger_shark", "whitetip_shark"
    };
 
    static {
@@ -96,6 +126,7 @@ public final class DwurdySharksConfig {
          .define("spawningEnabled", true);
       OCEAN_ONLY = builder
          .comment("True restricts water spawn predicates to biomes in the dwurdysharks:shark_spawning_oceans biome tag.",
+            "Leopard sharks may also spawn in the shallows, the biomes in the tag dwurdysharks:shallows.",
             "False restores the pre-1.4.0 behavior of spawning in any water body (rivers, swamps, etc).")
          .define("oceanOnly", true);
       BLOCKED_DIMENSIONS = builder
@@ -105,6 +136,18 @@ public final class DwurdySharksConfig {
       builder.comment("Per-species natural spawn toggles. False cancels natural spawns of that species only.").push("species");
       for (String species : SPECIES_KEYS) {
          SPECIES_FLAGS.put(species, builder.define(species + "Enabled", true));
+      }
+      builder.pop();
+      builder.comment("How many of the natural spawns of a species really happen, in percent (default 100). 50 = half as many",
+         "of them. To get more than normal, change the biome modifiers of the mod with a data pack.").push("chancePercent");
+      for (String species : SPECIES_KEYS) {
+         SPECIES_SPAWN_CHANCES.put(species, builder.defineInRange(species, 100, 0, 100));
+      }
+      builder.pop();
+      builder.comment("When a species spawns naturally: \"any\", \"day\" or \"night\". Goblin and megamouth sharks come at night",
+         "by default. Dimensions without day and night ignore this.").push("time");
+      for (String species : SPECIES_KEYS) {
+         SPECIES_SPAWN_TIMES.put(species, builder.defineInList(species, NOCTURNAL.contains(species) ? "night" : "any", TIMES_OF_DAY));
       }
       builder.pop().pop();
       builder.comment("Whole-dimension population ceilings. These are the GLOBAL caps; the per-radius local caps",
@@ -119,11 +162,15 @@ public final class DwurdySharksConfig {
          .defineInRange("largeSharkGlobalCap", 0, 0, 100000);
       AMBIENT_FISH_GLOBAL_CAP = builder
          .comment("Same as largeSharkGlobalCap but for the AMBIENT_FISH tag (krill, remora, pilot fish,",
-            "roll particle). Gamerule dwurdySharksAmbientFishGlobalCap overrides per world when set >= 0.")
+            "sardines and their shoals). Gamerule dwurdySharksAmbientFishGlobalCap overrides per world when set >= 0.")
          .defineInRange("ambientFishGlobalCap", 0, 0, 100000);
       builder.pop();
       builder.comment("Damage balance. Effective damage = base damage x sharkDamageMultiplier x speciesMultiplier;",
          "megalodonDamage replaces the Megalodon's attribute base before multipliers apply.").push("damage");
+      BENS_SHARKS_STATS = builder
+         .comment("True: the sharks both mods have get the health, armor, damage, speed and sight they have in Ben's Sharks 1.3.0.",
+            "False (default): they keep the values this mod always had. The settings below apply on top of either.")
+         .define("bensSharksStats", false);
       SHARK_DAMAGE_MULTIPLIER = builder
          .comment("Global multiplier applied to all shark attack damage (1.0 = unchanged). Range: 0-100.")
          .defineInRange("sharkDamageMultiplier", 1.0, 0.0, 100.0);
@@ -184,6 +231,37 @@ public final class DwurdySharksConfig {
          .comment("True (default): axodiles break ice and bonnethead sharks trim tall seagrass, as long as the mobGriefing",
             "gamerule allows it. False stops only the mobs of this mod and leaves creepers and endermen alone.")
          .define("mobsBreakBlocks", true);
+      MAKOS_BREACH = builder
+         .comment("True (default): a mako just below the surface leaps out of the water at a target above it, such as a",
+            "player in a boat, at most once every 15 seconds.")
+         .define("makosBreach", true);
+      AXODILES_LEAP = builder
+         .comment("True (default): axodiles and greater axodiles leap at their target, out of the water and on land.")
+         .define("axodilesLeap", true);
+      GREATER_AXODILES_ROLL = builder
+         .comment("True (default): on the ground a greater axodile rolls itself up and charges. It hits hard and wears out a",
+            "raised shield, but is dazed for 3 seconds when it runs into something. False: it only walks and bites.")
+         .define("greaterAxodilesRoll", true);
+      SHARKS_FLOP_ON_LAND = builder
+         .comment("True (default): out of the water small sharks and fish flop about at once (tag dwurdysharks:flops_like_a_fish),",
+            "bigger ones after 15 seconds (tag dwurdysharks:flops_when_dry).")
+         .define("sharksFlopOnLand", true);
+      SEA_LIONS_PLAY = builder
+         .comment("True (default): sea lions throw each other items that a player dropped. They never touch what someone lost",
+            "by dying.")
+         .define("seaLionsPlay", true);
+      GUARDIANS_HUNT_SHARKS = builder
+         .comment("True (default): guardians and elder guardians attack the animals in the tag dwurdysharks:guardian_prey.")
+         .define("guardiansHuntSharks", true);
+      DOLPHINS_HUNT_SARDINES = builder
+         .comment("True (default): dolphins hunt the animals in the tag dwurdysharks:dolphin_prey.")
+         .define("dolphinsHuntSardines", true);
+      DOLPHINS_EAT_SARDINES = builder
+         .comment("True (default): dolphins eat dropped items of the tag dwurdysharks:dolphin_snacks and are healed by them.")
+         .define("dolphinsEatSardines", true);
+      THALASSOGERS_IN_RAIDS = builder
+         .comment("True (default): thalassogers come along in raids from the third wave on. False: raids go without them.")
+         .define("thalassogersInRaids", true);
       builder.comment("Which species hunt players while the aggression gamerule is on. They always defend themselves.",
          "With the gamerule off, which is its default, these settings do nothing.").push("huntsPlayers");
       for (String species : PLAYER_HUNTERS) {
@@ -262,7 +340,7 @@ public final class DwurdySharksConfig {
             "0 = no effects.")
          .defineInRange("bonusDurationPercent", 100, 0, 1000);
       builder.pop();
-      builder.comment("Taming nurse sharks and land sharks.").push("taming");
+      builder.comment("Taming nurse sharks, leopard sharks, land sharks and shark minions.").push("taming");
       TAMING_ENABLED = builder
          .comment("False: they can't be tamed, and refuse the food. Animals that are already tame stay tame.")
          .define("enabled", true);
@@ -270,11 +348,43 @@ public final class DwurdySharksConfig {
          .comment("One feeding in this many tames the animal (default 3). 1 = the first feeding always works.")
          .defineInRange("chanceOneIn", 3, 1, 1000);
       builder.pop();
-      builder.comment("The Maelstrom Bow and the Thalassoger.").push("weapons");
+      builder.comment("Thresher sharks reward food with charges. Each one is a dash through the water, or through the rain: use",
+         "any item that has no use of its own. The count stands beside the hotbar.").push("thresherCharges");
+      THRESHER_CHARGES_PER_FEEDING = builder
+         .comment("Charges for one feeding (default 3). 0 = no charges.")
+         .defineInRange("chargesPerFeeding", 3, 0, 1000);
+      THRESHER_MAX_CHARGES = builder
+         .comment("The most charges a player can hold (default 99).")
+         .defineInRange("maxCharges", 99, 1, 10000);
+      THRESHER_DASH_SPEED = builder
+         .comment("Strength of a dash (default 3.0, a trident with Riptide III).")
+         .defineInRange("dashSpeed", 3.0, 0.1, 10.0);
+      THRESHER_KEEP_CHARGES_ON_DEATH = builder
+         .comment("True: a player keeps the charges after death. False (default): they are lost.")
+         .define("keepOnDeath", false);
+      builder.pop();
+
+      builder.comment("The shark minion, which hatches from a thrown mutated egg.").push("sharkMinion");
+      MINION_HATCHING_ENABLED = builder
+         .comment("False: mutated eggs can't be thrown. They are still good for egg capsules.")
+         .define("hatchFromEgg", true);
+      MINION_STORAGE_LIMIT = builder
+         .comment("How many fish a shark minion collects for its owner (default 64). 0 = it collects none.")
+         .defineInRange("storageLimit", 64, 0, 64);
+      builder.pop();
+
+      builder.comment("The Maelstrom Bow, the Thalassoger and the spetum.").push("weapons");
       HOMING_RANGE_BLOCKS = builder
          .comment("How far, in blocks, the arrow of the Maelstrom Bow and the Thalassoger's seeker shark look for a target",
             "(default 15). 0 = they fly straight.")
          .defineInRange("homingRangeBlocks", 15, 0, 64);
+      SPETUM_LUNGE_ENABLED = builder
+         .comment("True (default): hold and release the use button with a spetum to lunge forward and strike everyone in front,",
+            "or, with Riptide and in the water, to dash. False: it only stabs.")
+         .define("spetumLunge", true);
+      SPETUM_COOLDOWN_TICKS = builder
+         .comment("Ticks between two lunges (default 30; 20 ticks = 1 second).")
+         .defineInRange("spetumCooldownTicks", 30, 0, 1200);
       builder.pop();
       builder.comment("The shark plushie sold by expert shepherds. Changes apply to villagers that learn the trade from now on.")
          .push("sharkPlushTrade");
@@ -340,6 +450,20 @@ public final class DwurdySharksConfig {
       }
       ForgeConfigSpec.BooleanValue flag = SPECIES_FLAGS.get(speciesKey(type));
       return flag == null || flag.get();
+   }
+
+   /** Whether the dice and the time of day let this natural spawn happen. */
+   public static boolean isSpawnDue(EntityType<?> type, Level level, RandomSource random) {
+      String species = speciesKey(type);
+      ForgeConfigSpec.IntValue chance = SPECIES_SPAWN_CHANCES.get(species);
+      if (chance == null) {
+         return true;
+      }
+      String time = SPECIES_SPAWN_TIMES.get(species).get();
+      if (!time.equals("any") && !level.dimensionType().hasFixedTime() && level.isDay() != time.equals("day")) {
+         return false;
+      }
+      return chance.get() >= 100 || random.nextInt(100) < chance.get();
    }
 
    public static double damageMultiplier(@Nullable EntityType<?> type) {

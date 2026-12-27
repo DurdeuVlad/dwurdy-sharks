@@ -7,8 +7,10 @@ if ($tameable -notmatch 'removeWhenFarAway\s*\([^)]*\)\s*\{\s*return\s+!this\.is
     throw 'Tamable shark despawn guard is missing or no longer tame-aware.'
 }
 foreach ($name in @('LandSharkEntity', 'NurseSharkEntity')) {
-    if ((Get-Content (Join-Path $entityDir "$name.java") -Raw) -notmatch 'extends TameableShark') { throw "$name must extend TameableShark." }
+    if ((Get-Content (Join-Path $entityDir "$name.java") -Raw) -notmatch 'extends Tameable(Shark|Swimmer)') { throw "$name must extend TameableShark." }
 }
+
+if ((Get-Content (Join-Path $entityDir 'TameableSwimmer.java') -Raw) -notmatch 'extends TameableShark') { throw 'TameableSwimmer must extend TameableShark.' }
 
 $persistenceCalls = Get-ChildItem $entityDir -Filter '*.java' -File -Recurse |
     Select-String -Pattern 'setPersistenceRequired\s*\('

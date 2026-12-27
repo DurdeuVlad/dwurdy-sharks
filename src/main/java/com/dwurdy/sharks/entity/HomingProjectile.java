@@ -3,6 +3,7 @@ package com.dwurdy.sharks.entity;
 import com.dwurdy.sharks.init.DwurdySharksConfig;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;

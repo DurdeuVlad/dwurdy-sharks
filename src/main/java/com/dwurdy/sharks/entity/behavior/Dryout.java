@@ -21,15 +21,17 @@ public final class Dryout {
       }
    }
 
+   /** How long the animal has been out of the water. */
+   static int dryTicks(LivingEntity animal) {
+      return animal.getPersistentData().getInt(DRY_TICKS_TAG);
+   }
+
    private static void dry(LivingEntity animal) {
-      int delayTicks = DwurdySharksConfig.DRYOUT_DELAY_TICKS.get();
-      if (delayTicks <= 0) {
-         return;
-      }
       CompoundTag data = animal.getPersistentData();
       int dryTicks = data.getInt(DRY_TICKS_TAG) + 1;
       data.putInt(DRY_TICKS_TAG, dryTicks);
-      if (dryTicks >= delayTicks && !animal.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT.get())) {
+      int delayTicks = DwurdySharksConfig.DRYOUT_DELAY_TICKS.get();
+      if (delayTicks > 0 && dryTicks >= delayTicks && !animal.hasEffect(DwurdySharksModMobEffects.DRYOUT_EFFECT.get())) {
          animal.addEffect(new MobEffectInstance(DwurdySharksModMobEffects.DRYOUT_EFFECT.get(), DwurdySharksConfig.DRYOUT_DURATION_TICKS.get(), 0, true, false));
       }
    }

@@ -16,7 +16,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.UseAnim;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.EnchantmentCategory;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 
 /** A bow whose arrows find their target. It takes ordinary arrows. */
 public class MaelstromBowItem extends Item {
@@ -30,6 +35,12 @@ public class MaelstromBowItem extends Item {
    @Override
    public UseAnim getUseAnimation(ItemStack stack) {
       return UseAnim.BOW;
+   }
+
+   /** It takes what a bow takes. */
+   @Override
+   public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
+      return enchantment.category == EnchantmentCategory.BOW || super.canApplyAtEnchantingTable(stack, enchantment);
    }
 
    @Override
@@ -68,10 +79,13 @@ public class MaelstromBowItem extends Item {
       if (power < MIN_POWER || !hasArrow(player)) {
          return;
       }
-      SeekingArrowEntity.shoot(player, power);
+      boolean usesArrow = !player.getAbilities().instabuild && EnchantmentHelper.getItemEnchantmentLevel(Enchantments.INFINITY_ARROWS, bow) == 0;
+      SeekingArrowEntity.shoot(player, power, bow);
       bow.hurtAndBreak(1, player, broken -> broken.broadcastBreakEvent(player.getUsedItemHand()));
       if (!player.getAbilities().instabuild) {
-         player.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.ARROW), 1, player.inventoryMenu.getCraftSlots());
+         if (usesArrow) {
+            player.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.ARROW), 1, player.inventoryMenu.getCraftSlots());
+         }
          player.serverLevel().sendParticles(ParticleTypes.GLOW_SQUID_INK, player.getX(), player.getY(), player.getZ(), 3, 0.25, 0.25, 0.25, 0.25);
          player.serverLevel().sendParticles(ParticleTypes.GLOW_SQUID_INK, player.getX(), player.getY(), player.getZ(), 3, 1.0, 1.0, 1.0, 0.5);
       }

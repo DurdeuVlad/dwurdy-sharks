@@ -20,6 +20,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -43,8 +44,8 @@ public class BehaviourGameTests {
    /** Part of the wall, two blocks from {@link #WATER}. */
    private static final BlockPos LAMP = CORNER.offset(0, 2, 2);
    private static final int CHUNKS = 2;
-   /** Bonnethead sharks look for seagrass this far away. */
-   private static final int CLEAR = 26;
+   /** An angelshark that got a fish bucket looks for sand up to 32 blocks away. */
+   private static final int CLEAR = 32;
    private static final int CLEAR_BELOW = 34;
    private static final int LOGGED_DIFFERENCES = 20;
 
@@ -58,6 +59,13 @@ public class BehaviourGameTests {
          build(level, Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState());
          level.setBlockAndUpdate(LAMP, Blocks.SEA_LANTERN.defaultBlockState());
       }).thenWaitUntil(() -> {
+         // Animals look for a way beyond the tank too, and a chunk that is still loading looks empty and dark to them.
+         for (int x = -CHUNKS; x <= CHUNKS; x++) {
+            for (int z = -CHUNKS; z <= CHUNKS; z++) {
+               LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+               helper.assertTrue(chunk != null && chunk.isLightCorrect(), "chunk " + x + " " + z + " is not ready");
+            }
+         }
          // Light is worked out on another thread, and some animals only spawn where it is bright.
          helper.assertTrue(level.getBrightness(LightLayer.BLOCK, WATER) == 13 && level.getBrightness(LightLayer.SKY, WATER) == 0,
             "the light in the tank is not settled");

@@ -15,13 +15,13 @@ import com.dwurdy.sharks.init.DwurdySharksModGameRules;
 import com.dwurdy.sharks.init.DwurdySharksModMobEffects;
 import com.mojang.authlib.GameProfile;
 import io.netty.channel.embedded.EmbeddedChannel;
-import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.UUID;
+import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -33,7 +33,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.tags.TagKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
@@ -56,8 +55,8 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.biome.MobSpawnSettings;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.AABB;
-import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.entity.EntityJoinLevelEvent;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -745,7 +744,9 @@ public class DwurdySharksGameTests {
          Set<ResourceLocation> modTypes = new HashSet<>();
          for (MobCategory category : MobCategory.values()) {
             for (MobSpawnSettings.SpawnerData data : biome.value().getMobSettings().getMobs(category).unwrap()) {
-               if (DwurdySharksConfig.isModEntity(data.type)) {
+               // Sea lions live on the shore, and leopard sharks visit its shallow water.
+               boolean shoreAnimal = data.type == DwurdySharksModEntities.SEA_LION.get() || data.type == DwurdySharksModEntities.LEOPARD_SHARK.get();
+               if (DwurdySharksConfig.isModEntity(data.type) && !(shoreAnimal && biome.is(DwurdySharksBiomeTags.SHALLOWS))) {
                   modTypes.add(BuiltInRegistries.ENTITY_TYPE.getKey(data.type));
                }
             }

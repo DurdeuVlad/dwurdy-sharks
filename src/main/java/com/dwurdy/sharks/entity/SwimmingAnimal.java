@@ -5,6 +5,7 @@ import com.dwurdy.sharks.entity.behavior.BoatRamming;
 import com.dwurdy.sharks.entity.behavior.Despawn;
 import com.dwurdy.sharks.entity.behavior.Dryout;
 import com.dwurdy.sharks.entity.behavior.EatDroppedFood;
+import com.dwurdy.sharks.entity.behavior.Flopping;
 import com.dwurdy.sharks.entity.behavior.GuardianAlarm;
 import com.dwurdy.sharks.init.DwurdySharksModMobEffects;
 import javax.annotation.Nullable;
@@ -18,7 +19,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobSpawnType;
@@ -129,6 +129,7 @@ public abstract class SwimmingAnimal extends PathfinderMob implements OceanAnima
       super.baseTick();
       if (!this.level().isClientSide()) {
          this.behave();
+         Flopping.tick(this);
          BoatRamming.leaveBoat(this);
       }
    }

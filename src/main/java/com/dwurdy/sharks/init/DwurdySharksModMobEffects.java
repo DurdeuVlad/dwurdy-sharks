@@ -6,13 +6,15 @@ import com.dwurdy.sharks.effect.DryoutEffect;
 import com.dwurdy.sharks.effect.FertilizedEffect;
 import com.dwurdy.sharks.effect.FrenzyEffect;
 import com.dwurdy.sharks.effect.JawsEffect;
+import com.dwurdy.sharks.effect.MegaMouthEffect;
 import com.dwurdy.sharks.effect.ParasiteEffect;
 import com.dwurdy.sharks.effect.PreyEffect;
 import com.dwurdy.sharks.effect.SealingEffect;
+import com.dwurdy.sharks.effect.VortexEffect;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.effect.MobEffect;
-import net.minecraftforge.registries.RegistryObject;
 import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class DwurdySharksModMobEffects {
    public static final DeferredRegister<MobEffect> REGISTRY = DeferredRegister.create(Registries.MOB_EFFECT, "dwurdysharks");
@@ -25,6 +27,8 @@ public final class DwurdySharksModMobEffects {
    public static final RegistryObject<MobEffect> PREY = REGISTRY.register("prey", PreyEffect::new);
    public static final RegistryObject<MobEffect> FRENZY = REGISTRY.register("frenzy", FrenzyEffect::new);
    public static final RegistryObject<MobEffect> FERTILIZED = REGISTRY.register("fertilized", FertilizedEffect::new);
+   public static final RegistryObject<MobEffect> VORTEX = REGISTRY.register("vortex", VortexEffect::new);
+   public static final RegistryObject<MobEffect> MEGA_MOUTH = REGISTRY.register("mega_mouth", MegaMouthEffect::new);
 
    private DwurdySharksModMobEffects() {
    }

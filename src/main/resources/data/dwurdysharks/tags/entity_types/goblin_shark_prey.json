@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "dwurdysharks:cookiecutter_shark",
+    "minecraft:drowned",
+    "minecraft:glow_squid",
+    "minecraft:squid"
+  ]
+}
