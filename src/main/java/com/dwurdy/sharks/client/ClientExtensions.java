@@ -32,7 +32,7 @@ public final class ClientExtensions {
       }
    }
 
-   /** The jagged armour has a shape of its own. Minecraft copies the pose onto it and shows the parts of the worn piece. */
+   /** The jagged helmet and chestplate have a shape of their own. Minecraft copies the pose onto it and shows the parts of the worn piece. */
    private static final class JaggedArmor implements IClientItemExtensions {
       // Baking the model on every frame made worn armour expensive to draw.
       @Nullable
@@ -40,6 +40,9 @@ public final class ClientExtensions {
 
       @Override
       public HumanoidModel<?> getHumanoidArmorModel(LivingEntity living, ItemStack stack, EquipmentSlot slot, HumanoidModel<?> original) {
+         if (slot != EquipmentSlot.HEAD && slot != EquipmentSlot.CHEST) {
+            return original;
+         }
          if (this.model == null) {
             this.model = new HumanoidModel<>(Minecraft.getInstance().getEntityModels().bakeLayer(ModelShapes.JAGGED_ARMOR));
          }

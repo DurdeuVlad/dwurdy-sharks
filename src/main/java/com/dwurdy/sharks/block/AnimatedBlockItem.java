@@ -26,7 +26,7 @@ public class AnimatedBlockItem extends BlockItem implements GeoItem {
 
    @Override
    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-      consumer.accept(TranslucentItemRenderer.provider(this.model, "block/" + this.texture));
+      consumer.accept(TranslucentItemRenderer.provider(() -> this.model, () -> "block/" + this.texture));
    }
 
    @Override

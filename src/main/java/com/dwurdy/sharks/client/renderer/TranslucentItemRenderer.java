@@ -1,6 +1,7 @@
 package com.dwurdy.sharks.client.renderer;
 
 import com.dwurdy.sharks.client.model.FixedModel;
+import java.util.function.Supplier;
 import javax.annotation.Nullable;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -17,8 +18,11 @@ public class TranslucentItemRenderer<T extends Item & GeoAnimatable> extends Geo
       super(new FixedModel<>(model, texture));
    }
 
-   /** Items ask for this before Minecraft can make a renderer, so it is made on first use. */
-   public static IClientItemExtensions provider(String model, String texture) {
+   /**
+    * Forge asks an item for this while the item is still being constructed: before Minecraft can make a renderer, and
+    * before the fields of the item have their values. So the names are only read when the item is drawn for the first time.
+    */
+   public static IClientItemExtensions provider(Supplier<String> model, Supplier<String> texture) {
       return new IClientItemExtensions() {
          @Nullable
          private TranslucentItemRenderer<?> renderer;
@@ -26,7 +30,7 @@ public class TranslucentItemRenderer<T extends Item & GeoAnimatable> extends Geo
          @Override
          public BlockEntityWithoutLevelRenderer getCustomRenderer() {
             if (this.renderer == null) {
-               this.renderer = new TranslucentItemRenderer<>(model, texture);
+               this.renderer = new TranslucentItemRenderer<>(model.get(), texture.get());
             }
             return this.renderer;
          }
