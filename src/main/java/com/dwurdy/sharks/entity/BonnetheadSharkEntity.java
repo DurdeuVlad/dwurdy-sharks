@@ -40,7 +40,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 
 /** The bonnethead, the only shark that eats plants. It grazes on seagrass. */
-public class BonnetheadSharkEntity extends BreedingShark {
+public class BonnetheadSharkEntity extends BreedingAnimal {
    private static final RawAnimation SPRINT_ON_LAND = Animations.loop("sprint2");
    private static final BucketSlots BUCKET_SLOTS = new BucketSlots(
       SynchedEntityData.defineId(BonnetheadSharkEntity.class, EntityDataSerializers.INT),

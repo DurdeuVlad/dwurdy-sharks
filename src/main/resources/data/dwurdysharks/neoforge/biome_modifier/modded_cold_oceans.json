@@ -69,6 +69,24 @@
       "weight": 2,
       "minCount": 1,
       "maxCount": 1
+    },
+    {
+      "type": "dwurdysharks:goblin_shark",
+      "weight": 1,
+      "minCount": 1,
+      "maxCount": 1
+    },
+    {
+      "type": "dwurdysharks:sea_lion",
+      "weight": 2,
+      "minCount": 1,
+      "maxCount": 3
+    },
+    {
+      "type": "dwurdysharks:shoal",
+      "weight": 5,
+      "minCount": 3,
+      "maxCount": 7
     }
   ]
 }

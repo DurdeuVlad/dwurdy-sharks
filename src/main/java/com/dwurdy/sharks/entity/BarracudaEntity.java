@@ -71,7 +71,8 @@ public class BarracudaEntity extends SwimmingAnimal {
          BullSharkEntity.class, GreaterAxodileEntity.class, GreenlandSharkEntity.class, LandSharkEntity.class, LemonSharkEntity.class,
          MegalodonEntity.class, NurseSharkEntity.class, ShrakEntity.class, TigerSharkEntity.class, WhaleSharkEntity.class,
          WhitetipSharkEntity.class);
-      OceanGoals.roam(this, 32);
+      OceanGoals.flee(this, 32, 6.0F, 1.0, 1.2, SeaLionEntity.class, ThresherSharkEntity.class);
+      OceanGoals.roam(this, 34);
    }
 
    @Override

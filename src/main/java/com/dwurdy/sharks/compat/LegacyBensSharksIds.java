@@ -1,9 +1,13 @@
 package com.dwurdy.sharks.compat;
 
 import com.dwurdy.sharks.DwurdySharksMod;
+import java.util.List;
 import java.util.Map;
+import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -45,8 +49,10 @@ public final class LegacyBensSharksIds {
    /** Enchantments come from data packs, so their registry is a new one for every world. */
    @SubscribeEvent(priority = EventPriority.HIGHEST)
    public static void onServerAboutToStart(ServerAboutToStartEvent event) {
-      event.getServer().registryAccess().lookupOrThrow(Registries.ENCHANTMENT)
-         .addAlias(old("serrated"), Identifier.fromNamespaceAndPath(DwurdySharksMod.MODID, "serrated"));
+      Registry<Enchantment> enchantments = event.getServer().registryAccess().lookupOrThrow(Registries.ENCHANTMENT);
+      for (String name : List.of("serrated", "seeking")) {
+         enchantments.addAlias(old(name), Identifier.fromNamespaceAndPath(DwurdySharksMod.MODID, name));
+      }
    }
 
    private static Identifier old(String path) {

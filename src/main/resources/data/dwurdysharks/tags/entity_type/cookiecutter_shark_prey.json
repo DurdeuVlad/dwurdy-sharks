@@ -22,6 +22,10 @@
     "minecraft:dolphin",
     "dwurdysharks:whale_shark",
     "dwurdysharks:basking_shark",
-    "dwurdysharks:land_shark"
+    "dwurdysharks:land_shark",
+    "dwurdysharks:goblin_shark",
+    "dwurdysharks:leopard_shark",
+    "dwurdysharks:sawshark",
+    "dwurdysharks:thresher_shark"
   ]
 }

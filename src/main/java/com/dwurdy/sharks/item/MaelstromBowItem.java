@@ -16,7 +16,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
 
 /** A bow whose arrows find their target. It takes ordinary arrows. */
 public class MaelstromBowItem extends Item {
@@ -64,10 +66,13 @@ public class MaelstromBowItem extends Item {
       if (power < MIN_POWER || !hasArrow(player)) {
          return false;
       }
-      SeekingArrowEntity.shoot(player, power);
+      SeekingArrowEntity.shoot(player, power, bow);
+      boolean usesArrow = EnchantmentHelper.processAmmoUse(player.level(), bow, new ItemStack(Items.ARROW), 1) > 0;
       bow.hurtAndBreak(1, player, player.getUsedItemHand());
       if (!player.getAbilities().instabuild) {
-         player.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.ARROW), 1, player.inventoryMenu.getCraftSlots());
+         if (usesArrow) {
+            player.getInventory().clearOrCountMatchingItems(stack -> stack.is(Items.ARROW), 1, player.inventoryMenu.getCraftSlots());
+         }
          player.level().sendParticles(ParticleTypes.GLOW_SQUID_INK, player.getX(), player.getY(), player.getZ(), 3, 0.25, 0.25, 0.25, 0.25);
          player.level().sendParticles(ParticleTypes.GLOW_SQUID_INK, player.getX(), player.getY(), player.getZ(), 3, 1.0, 1.0, 1.0, 0.5);
       }

@@ -97,7 +97,7 @@ public class CookiecutterSharkEntity extends SwimmingAnimal {
 
    @Override
    public RawAnimation movementAnimation(AnimationTest<?> state) {
-      return this.isInWater() ? Animations.IDLE : Animations.latchedOrFlopping(this, state);
+      return this.isInWater() ? Animations.IDLE : Animations.latchedOrOnLand(this, state, Animations.LAND);
    }
 
    @Override

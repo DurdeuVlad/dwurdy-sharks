@@ -1,6 +1,6 @@
 ![Dwurdy Sharks](https://media.forgecdn.net/attachments/2492/105/banner-versions-png.png)
 
-**All the sharks, maintained.** Dwurdy Sharks fills your oceans with 23 creatures, from the Megalodon and the Great White down to krill, plus shark-tooth gear, Jagged armor and food. It is a community-maintained fork of Ben's Sharks for Minecraft 26.1.2, 1.21.1 and 1.20.1, rebuilt to run on busy servers and big modpacks.
+**All the sharks, maintained.** Dwurdy Sharks fills your oceans with 32 creatures, from the Megalodon and the Great White down to krill, plus shark-tooth gear, Jagged armor and food. It is a community-maintained fork of Ben's Sharks for Minecraft 26.1.2, 1.21.1 and 1.20.1, rebuilt to run on busy servers and big modpacks.
 
 > **Credit where it's due:** Dwurdy Sharks is an independent maintenance fork of [Ben's Sharks](https://github.com/PaoloBen/BensSharks) by benndevs / PaoloBen. It is not the original project and is not endorsed by its author. Please support the original on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/bens-sharks) and [Modrinth](https://modrinth.com/mod/bens-sharks).
 
@@ -8,11 +8,14 @@
 
 ## A whole ocean of life
 
-*   **Apex predators:** Megalodon, Great White, Tiger, Bull, Mako, Blue, Oceanic Whitetip and Greenland sharks.
-*   **Reef and coast:** Blacktip Reef, Lemon, Bonnethead, Nurse and Cookiecutter sharks, and the Barracuda.
-*   **Gentle giants:** the Whale Shark and the Basking Shark, with Pilot Fish, Remora and krill swarms around them.
+*   **Apex predators:** Megalodon, Great White, Tiger, Bull, Mako, Blue, Thresher, Oceanic Whitetip and Greenland sharks.
+*   **Reef and coast:** Blacktip Reef, Lemon, Bonnethead, Nurse, Leopard and Cookiecutter sharks, the Angelshark that hides in the sand, the Sawshark, the Barracuda, and Sea Lions that play catch on the beach.
+*   **From the deep, at night:** the Goblin Shark and the Megamouth Shark.
+*   **Gentle giants:** the Whale Shark and the Basking Shark, with Pilot Fish, Remora, shoals of Sardines and krill swarms around them.
 *   **Odd ones:** the Axodile, the Greater Axodile, the Land Shark that burrows under the sand, and the Thalassoger.
-*   **Gear and food:** Jagged armor, the Shark Tooth Club, Megalodon Tooth, Spetum, Maelstrom Bow, Land Mine, the Shark Plush, and dishes like shark fin soup, krill noodles and krill cake.
+*   **Friends:** tame Nurse, Leopard and Land sharks, or hatch a Shark Minion from a mutated egg. It follows you, defends you and collects fish.
+*   **Rewards:** feed a shark a bucket. Tiger sharks give teeth, threshers give you dashes through the water, basking sharks a vortex that pulls in items and experience.
+*   **Gear and food:** Jagged armor, the Shark Tooth Club, Megalodon Tooth, a Spetum that lunges, the Maelstrom Bow, tridents with Seeking that hit one monster after another, Land Mine, the Shark Plush, and dishes like shark fin soup, krill noodles and krill cake.
 *   **Want danger?** `/gamerule dwurdySharksAggressiveSharks true` makes the big predators hunt players. Filter feeders and tamed sharks stay passive. Off by default.
 
 ## Why it belongs in your modpack
@@ -31,7 +34,7 @@
 
 *   **Land mines:** spare blocks, change the power and the fuse, or switch them off.
 *   **Danger:** which species hunt players, how hard they bite, and how bleeding works.
-*   **Oceans:** which species spawn, how many, and in which dimensions they never do.
+*   **Oceans:** which species spawn, how many, by day or by night, and in which dimensions they never do.
 *   **Every species:** damage, speed and maximum health.
 *   **Taming, feeding and trading:** the chance to tame, the wait between feedings, and the price of the Shark Plush.
 *   **Loot:** what sharks drop, or give you when fed, comes from loot tables, so a datapack can replace it.
@@ -49,7 +52,7 @@ The defaults are the normal way to play. The settings are in `dwurdysharks-serve
 | --- | --- | --- |
 | <code>dwurdySharksAggressiveSharks</code> | false | Big predators hunt players |
 | <code>dwurdySharksLargeSharkLocalCap</code> | 24 | Max wild large sharks near a spawn point |
-| <code>dwurdySharksAmbientFishLocalCap</code> | 64 | Same for krill, remora and pilot fish |
+| <code>dwurdySharksAmbientFishLocalCap</code> | 64 | Same for krill, remora, pilot fish and sardines |
 | <code>dwurdySharksSpawnCapRadius</code> | 128 | Radius for the local caps, in blocks |
 | <code>dwurdySharksEnforceCapForManualSpawns</code> | true | Caps also apply to /summon, eggs and dispensers |
 | <code>dwurdySharksLargeSharkGlobalCap</code> / <code>AmbientFishGlobalCap</code> | -1 | Whole-dimension cap; -1 uses the config value |
@@ -75,7 +78,7 @@ Bring your world with you. Since version 1.7.0, worlds made with Ben's Sharks op
 
 Sharks keep their names, owners and health. Blocks, items in chests and inventories, enchantments, potions, advancements and the aggressive sharks game rule come along too. You can go straight from Minecraft 1.20.1 to a newer version.
 
-Animals that Ben's Sharks added in 1.2.7 and 1.3.0, such as the goblin shark, thresher shark and sea lion, are not in this mod, so they and their items disappear. Everything around them stays. If you already opened the world with an older Dwurdy Sharks on 1.21.1 or 26.1.2, start again from your backup. Once opened here, a world can't go back to Ben's Sharks.
+Everything up to Ben's Sharks 1.3.0 is here, including the goblin shark, thresher shark and sea lion. Only the Silverfish item of 1.2.4, which only creative mode had, is lost. If you already opened the world with an older Dwurdy Sharks on 1.21.1 or 26.1.2, start again from your backup. Once opened here, a world can't go back to Ben's Sharks.
 
 Coming from Dwurdy Sharks 1.4.0 or older? Version 1.4.1 gave every game rule the `dwurdySharks` prefix, so set your own values again under the new names.
 

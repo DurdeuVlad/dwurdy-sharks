@@ -1,5 +1,6 @@
 package com.dwurdy.sharks.client.renderer;
 
+import com.dwurdy.sharks.client.model.AnimalModel;
 import com.dwurdy.sharks.client.model.SharkGeoModel;
 import com.dwurdy.sharks.entity.OceanAnimal;
 import com.geckolib.constant.dataticket.DataTicket;
@@ -20,13 +21,17 @@ public class AnimalRenderer<T extends LivingEntity & OceanAnimal> extends GeoEnt
    private static final DataTicket<Float> SCALE = DataTicket.create("dwurdysharks_visual_scale", Float.class);
    private static final float YOUNG_SCALE = 0.5F;
    private float scale = 1.0F;
+   private float youngScale = YOUNG_SCALE;
+   @Nullable
+   private String famousName;
+   private float famousScale;
    private boolean fallsOver = true;
    @Nullable
    private String head;
 
    /** @param model file name of the shape and its animations */
    public AnimalRenderer(Context context, String model) {
-      super(context, new SharkGeoModel<>(model, animal -> SharkGeoModel.entityTexture(animal.getTexture())));
+      super(context, new AnimalModel<>(model));
       this.shadowRadius = 0.5F;
    }
 
@@ -46,6 +51,29 @@ public class AnimalRenderer<T extends LivingEntity & OceanAnimal> extends GeoEnt
       return this;
    }
 
+   /** @param texture how the young look, whatever texture their parents have */
+   public AnimalRenderer<T> young(String texture) {
+      ((AnimalModel<T>) this.getGeoModel()).drawYoungWith(texture);
+      return this;
+   }
+
+   public AnimalRenderer<T> young(String texture, float scale) {
+      this.youngScale = scale;
+      return this.young(texture);
+   }
+
+   /** A single animal that is known by name: a name tag makes any of its kind look like it. */
+   public AnimalRenderer<T> famous(String name, float scale) {
+      this.famousName = name;
+      this.famousScale = scale;
+      return this;
+   }
+
+   public AnimalRenderer<T> famous(String name, float scale, String texture) {
+      ((AnimalModel<T>) this.getGeoModel()).drawNamedWith(name, texture);
+      return this.famous(name, scale);
+   }
+
    public AnimalRenderer<T> glow(String texture) {
       this.withRenderLayer(renderer -> new TextureLayerGeoLayer<>(renderer, SharkGeoModel.entityTexture(texture), RenderTypes::eyes));
       return this;
@@ -59,7 +87,9 @@ public class AnimalRenderer<T extends LivingEntity & OceanAnimal> extends GeoEnt
 
    @Override
    public void addRenderData(T animal, @Nullable Void relatedObject, LivingEntityRenderState look, float partialTick) {
-      look.addGeckolibData(SCALE, animal.isBaby() ? this.scale * YOUNG_SCALE : this.scale);
+      float size = animal.isBaby() ? this.scale * this.youngScale : this.scale;
+      boolean famous = this.famousName != null && animal.hasCustomName() && animal.getCustomName().getString().equals(this.famousName);
+      look.addGeckolibData(SCALE, famous ? size * this.famousScale : size);
    }
 
    @Override

@@ -2,12 +2,16 @@ package com.dwurdy.sharks.entity;
 
 import com.dwurdy.sharks.init.DwurdySharksModEntities;
 import com.dwurdy.sharks.init.DwurdySharksModItems;
+import javax.annotation.Nullable;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.arrow.AbstractArrow.Pickup;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
@@ -16,20 +20,36 @@ public class SeekingArrowEntity extends HomingProjectile {
    private static final double DAMAGE = 12.0;
    private static final float SPEED_AT_FULL_DRAW = 4.0F;
 
+   /** The bow it came from, for enchantments such as Power. Not saved: such an arrow only lives for seconds. */
+   @Nullable
+   private ItemStack bow;
+
    public SeekingArrowEntity(EntityType<SeekingArrowEntity> type, Level level) {
       super(type, level, 2);
    }
 
    /** @param power how far the bow was drawn, from 0 to 1 */
-   public static SeekingArrowEntity shoot(LivingEntity shooter, float power) {
+   public static SeekingArrowEntity shoot(LivingEntity shooter, float power, ItemStack bow) {
       SeekingArrowEntity arrow = aim(new SeekingArrowEntity(DwurdySharksModEntities.SEEKING_ARROW.get(), shooter.level()), shooter, DAMAGE);
       Vec3 view = shooter.getViewVector(1.0F);
       arrow.shoot(view.x, view.y, view.z, power * SPEED_AT_FULL_DRAW, 0.0F);
       arrow.pickup = Pickup.DISALLOWED;
+      arrow.bow = bow.copy();
+      if (shooter.level() instanceof ServerLevel level) {
+         // Flame.
+         EnchantmentHelper.onProjectileSpawned(level, bow, arrow, broken -> {
+         });
+      }
       shooter.level().addFreshEntity(arrow);
       float pitch = 1.0F / (shooter.level().getRandom().nextFloat() * 0.5F + 1.0F) + power;
       shooter.level().playSound(null, shooter.getX(), shooter.getY(), shooter.getZ(), SoundEvents.CONDUIT_DEACTIVATE, SoundSource.PLAYERS, 1.0F, pitch);
       return arrow;
+   }
+
+   @Nullable
+   @Override
+   public ItemStack getWeaponItem() {
+      return this.bow;
    }
 
    @Override

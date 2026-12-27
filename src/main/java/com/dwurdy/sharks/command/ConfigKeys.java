@@ -43,6 +43,12 @@ public final class ConfigKeys {
          return this.spec.getDefault() instanceof List;
       }
 
+      /** The words this setting takes, or an empty list when it is not about words. */
+      List<String> choices() {
+         return this.spec.getDefault() instanceof Boolean ? List.of("true", "false")
+            : this.spec.getDefault() instanceof String ? DwurdySharksConfig.TIMES_OF_DAY : List.of();
+      }
+
       /** The text as this setting's type, or null when it is not one or lies outside the allowed range. */
       @Nullable
       public Object parse(String text) {

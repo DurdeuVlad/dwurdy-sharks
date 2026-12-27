@@ -75,6 +75,8 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
@@ -150,6 +152,8 @@ final class BehaviourRecorder {
       List<Entity> leftovers = new ArrayList<>();
       this.level.getAllEntities().forEach(leftovers::add);
       leftovers.forEach(Entity::discard);
+      // Every loot table has dice of its own, which the tests before may have thrown.
+      this.level.getServer().getRandomSequences().clear();
       // Some things happen every so many ticks of the world, and cooldowns are saved as a time.
       long time = this.level.getGameTime();
       ((ServerLevelData)this.level.getLevelData()).setGameTime(TIME);
@@ -759,7 +763,7 @@ final class BehaviourRecorder {
             TamableAnimal tame = (TamableAnimal)this.place(type, this.water);
             tame.tame(this.survivalPlayer());
             report.add(attributes(tame).toString());
-            report.add(saved(tame).replaceAll("Owner:\\[I;[^]]*]", "Owner"));
+            report.add(saved(tame));
          });
       }
       this.happens("read back an old save", report -> {
@@ -967,6 +971,9 @@ final class BehaviourRecorder {
    }
 
    private void attack(EntityType<? extends Mob> type) {
+      if (!DefaultAttributes.getSupplier(type).hasAttribute(Attributes.ATTACK_DAMAGE)) {
+         return;
+      }
       for (EntityType<? extends LivingEntity> victimType : List.<EntityType<? extends LivingEntity>>of(EntityType.IRON_GOLEM, EntityType.PLAYER)) {
          for (boolean wet : new boolean[]{true, false}) {
             this.happens("bites " + id(victimType) + (wet ? " in water" : " on land"), report -> {
@@ -1288,7 +1295,8 @@ final class BehaviourRecorder {
    }
 
    private static String clean(String text) {
-      return text.replaceAll("[\\w.$]+\\$\\$Lambda[^,;\\]\\s]*", "code").replaceAll("@[0-9a-f]+", "").replaceAll("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "uuid");
+      return text.replaceAll("[\\w.$]+\\$\\$Lambda[^,;\\]\\s]*", "code").replaceAll("@[0-9a-f]+", "").replaceAll("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "uuid")
+         .replaceAll("Owner:\\[I;[^]]*]", "Owner");
    }
 
    private static String number(double value) {

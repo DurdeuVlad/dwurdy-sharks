@@ -19,14 +19,16 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
 /** The whale shark, a peaceful filter feeder and the biggest living fish. */
-public class WhaleSharkEntity extends SwimmingAnimal {
+public class WhaleSharkEntity extends BreedingAnimal {
    public WhaleSharkEntity(EntityType<WhaleSharkEntity> type, Level level) {
       super(type, level, 3);
    }
@@ -58,6 +60,12 @@ public class WhaleSharkEntity extends SwimmingAnimal {
       OceanGoals.flee(this, 5, 16.0F, 1.0, 1.2, RemoraEntity.class, CookiecutterSharkEntity.class);
       OceanGoals.roam(this, 7);
       this.goalSelector.addGoal(8, new PanicGoal(this, 1.2));
+      this.goalSelector.addGoal(9, new BreedGoal(this, 1.0));
+   }
+
+   @Override
+   public boolean isFood(ItemStack stack) {
+      return stack.is(DwurdySharksModItems.KRILL_ITEM.get());
    }
 
    @Override

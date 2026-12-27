@@ -683,7 +683,9 @@ public class DwurdySharksGameTests {
          for (MobCategory category : MobCategory.values()) {
             for (var weighted : biome.value().getMobSettings().getMobs(category).unwrap()) {
                MobSpawnSettings.SpawnerData data = weighted.value();
-               if (DwurdySharksConfig.isModEntity(data.type())) {
+               // Sea lions live on the shore, and leopard sharks visit its shallow water.
+               boolean shoreAnimal = data.type() == DwurdySharksModEntities.SEA_LION.get() || data.type() == DwurdySharksModEntities.LEOPARD_SHARK.get();
+               if (DwurdySharksConfig.isModEntity(data.type()) && !(shoreAnimal && biome.is(DwurdySharksBiomeTags.SHALLOWS))) {
                   modTypes.add(BuiltInRegistries.ENTITY_TYPE.getKey(data.type()));
                }
             }

@@ -73,6 +73,12 @@
     "minecraft:guardian",
     "minecraft:bat",
     "minecraft:squid",
-    "minecraft:glow_squid"
+    "minecraft:glow_squid",
+    "dwurdysharks:sardine",
+    "dwurdysharks:sea_lion",
+    "dwurdysharks:goblin_shark",
+    "dwurdysharks:leopard_shark",
+    "dwurdysharks:sawshark",
+    "dwurdysharks:thresher_shark"
   ]
 }

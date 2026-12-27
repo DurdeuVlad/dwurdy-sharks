@@ -28,9 +28,14 @@ When `true`, the large predatory species additionally hunt players as prey:
 - Oceanic whitetip shark
 - Nurse shark (tamed individuals never target their owner)
 - Barracuda
+- Goblin shark
+- Leopard shark (tamed individuals never target their owner)
+- Sawshark
+- Thresher shark
 
 Filter feeders and non-predatory species are intentionally unaffected and
-stay passive even with the rule enabled: whale shark, basking shark, krill,
+stay passive even with the rule enabled: whale shark, basking shark, megamouth
+shark, angelshark, sea lion, sardine, shark minion, krill,
 remora, pilot fish, axodile, greater axodile, land shark, and thalassoger.
 
 The rule is strictly opt-in; existing worlds and servers upgrading in place
@@ -52,7 +57,7 @@ apply).
 - Type: int. Default: `64`.
 
 Same as `dwurdysharks:large_shark_local_cap` but for `AMBIENT_FISH`-tagged
-entities (krill, remora, pilot fish, roll particle).
+entities (krill, remora, pilot fish, sardines and their shoals).
 
 ## `dwurdysharks:spawn_cap_radius`
 
