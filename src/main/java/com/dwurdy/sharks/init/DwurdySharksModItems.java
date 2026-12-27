@@ -4,6 +4,7 @@ import com.dwurdy.sharks.block.AnimatedBlockItem;
 import com.dwurdy.sharks.item.JaggedHelmetItem;
 import com.dwurdy.sharks.item.MaelstromBowItem;
 import com.dwurdy.sharks.item.MealItem;
+import com.dwurdy.sharks.item.MutatedEggItem;
 import com.dwurdy.sharks.item.SharkBucketItem;
 import com.dwurdy.sharks.item.SharkToothClubItem;
 import com.dwurdy.sharks.item.SpetumItem;
@@ -65,7 +66,7 @@ public final class DwurdySharksModItems {
    public static final DeferredItem<Item> SHARK_PLUSH_BLOCK = block(DwurdySharksModBlocks.SHARK_PLUSH_BLOCK, "blahaj", "blahaj");
    public static final DeferredItem<Item> MEGALODON_SPAWN_EGG = spawnEgg("megalodon_spawn_egg", DwurdySharksModEntities.MEGALODON);
    public static final DeferredItem<Item> LAND_SHARK_SPAWN_EGG = spawnEgg("land_shark_spawn_egg", DwurdySharksModEntities.LAND_SHARK);
-   public static final DeferredItem<Item> MUTATED_EGG = REGISTRY.registerSimpleItem("mutated_egg", properties -> properties.stacksTo(1).rarity(Rarity.RARE));
+   public static final DeferredItem<Item> MUTATED_EGG = REGISTRY.registerItem("mutated_egg", MutatedEggItem::new);
    public static final DeferredItem<Item> LEMON_SHARK_SPAWN_EGG = spawnEgg("lemon_shark_spawn_egg", DwurdySharksModEntities.LEMON_SHARK);
    public static final DeferredItem<Item> SHARK_FIN = REGISTRY.registerSimpleItem("shark_fin");
    public static final DeferredItem<Item> THALASSOGER_SPAWN_EGG = spawnEgg("thalassoger_spawn_egg", DwurdySharksModEntities.THALASSOGER);
@@ -94,6 +95,23 @@ public final class DwurdySharksModItems {
    public static final DeferredItem<Item> RAW_BARRACUDA = food("raw_barracuda", 2, 0.2F);
    public static final DeferredItem<Item> BARRACUDA_BUCKET = bucket("barracuda_bucket", DwurdySharksModEntities.BARRACUDA);
    public static final DeferredItem<Item> COOKED_BARRACUDA = food("cooked_barracuda", 6, 1.5F);
+
+   public static final DeferredItem<Item> ANGELSHARK_SPAWN_EGG = spawnEgg("angelshark_spawn_egg", DwurdySharksModEntities.ANGELSHARK);
+   public static final DeferredItem<Item> GOBLIN_SHARK_SPAWN_EGG = spawnEgg("goblin_shark_spawn_egg", DwurdySharksModEntities.GOBLIN_SHARK);
+   public static final DeferredItem<Item> LEOPARD_SHARK_SPAWN_EGG = spawnEgg("leopard_shark_spawn_egg", DwurdySharksModEntities.LEOPARD_SHARK);
+   public static final DeferredItem<Item> SAWSHARK_SPAWN_EGG = spawnEgg("sawshark_spawn_egg", DwurdySharksModEntities.SAWSHARK);
+   public static final DeferredItem<Item> MEGAMOUTH_SHARK_SPAWN_EGG = spawnEgg("megamouth_shark_spawn_egg", DwurdySharksModEntities.MEGAMOUTH_SHARK);
+   public static final DeferredItem<Item> THRESHER_SHARK_SPAWN_EGG = spawnEgg("thresher_shark_spawn_egg", DwurdySharksModEntities.THRESHER_SHARK);
+   public static final DeferredItem<Item> SEA_LION_SPAWN_EGG = spawnEgg("sea_lion_spawn_egg", DwurdySharksModEntities.SEA_LION);
+   public static final DeferredItem<Item> SARDINE_SPAWN_EGG = spawnEgg("sardine_spawn_egg", DwurdySharksModEntities.SARDINE);
+   public static final DeferredItem<Item> SHOAL_SPAWN_EGG = spawnEgg("shoal_spawn_egg", DwurdySharksModEntities.SHOAL);
+   public static final DeferredItem<Item> SHARK_MINION_SPAWN_EGG = spawnEgg("shark_minion_spawn_egg", DwurdySharksModEntities.SHARK_MINION);
+   public static final DeferredItem<Item> RAW_SARDINE = food("raw_sardine", 1, 0.1F);
+   public static final DeferredItem<Item> COOKED_SARDINE = food("cooked_sardine", 3, 1.0F);
+   public static final DeferredItem<Item> SARDINE_BUCKET = bucket("sardine_bucket", DwurdySharksModEntities.SARDINE);
+   public static final DeferredItem<Item> LEOPARD_SHARK_BUCKET = bucket("leopard_shark_bucket", DwurdySharksModEntities.LEOPARD_SHARK);
+   public static final DeferredItem<Item> LEOPARD_SHARK_BUCKET_TAMED = bucket("leopard_shark_bucket_tamed", DwurdySharksModEntities.LEOPARD_SHARK);
+   public static final DeferredItem<Item> SAWSHARK_BUCKET = bucket("sawshark_bucket", DwurdySharksModEntities.SAWSHARK);
 
    private DwurdySharksModItems() {
    }

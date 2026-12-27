@@ -29,7 +29,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 
 /** The lemon shark, friend of the smaller reef sharks. */
-public class LemonSharkEntity extends BreedingShark {
+public class LemonSharkEntity extends BreedingAnimal {
    public LemonSharkEntity(EntityType<LemonSharkEntity> type, Level level) {
       super(type, level, 3);
    }

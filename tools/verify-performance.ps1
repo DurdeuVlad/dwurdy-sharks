@@ -22,20 +22,22 @@ Get-ChildItem $src -Filter '*.java' -File -Recurse |
 $entityFiles | Where-Object { (Read-Source $_) -match 'new NearestAttackableTargetGoal' } |
     ForEach-Object { Fail "$($_.Name) adds a target goal per class; use HuntPreyGoal with a tag" }
 
-# 3. The size of every species is fixed, so nothing has to recompute it.
-$entityFiles | Where-Object { (Read-Source $_) -match 'refreshDimensions\(' } |
+# 3. The size of every species is fixed, so nothing has to recompute it. Only the angelshark gets flat, at the moment
+#    it buries itself.
+$entityFiles | Where-Object { $_.Name -ne 'AngelsharkEntity.java' } | Where-Object { (Read-Source $_) -match 'refreshDimensions\(' } |
     ForEach-Object { Fail "$($_.Name) recomputes its dimensions" }
 
-# 4. A behaviour that searches the surroundings takes turns. GuardianAlarm and SpawnLimits run once, when an
-#    animal spawns.
+# 4. A behaviour that searches the surroundings takes turns, or a goal waits until searchAt. GuardianAlarm and SpawnLimits run once, when an
+#    animal spawns, TailWhip once per blow, and SeekingTrident only for a trident in flight.
 Get-ChildItem (Join-Path $entityDir 'behavior') -Filter '*.java' -File |
-    Where-Object { @('Nearby.java', 'GuardianAlarm.java', 'SpawnLimits.java') -notcontains $_.Name } |
-    Where-Object { $s = Read-Source $_; $s -match 'getEntitiesOfClass|Nearby\.closest' -and $s -notmatch 'Nearby\.isTurnOf' } |
+    Where-Object { @('Nearby.java', 'GuardianAlarm.java', 'SpawnLimits.java', 'TailWhip.java', 'SeekingTrident.java') -notcontains $_.Name } |
+    Where-Object { $s = Read-Source $_; $s -match 'getEntitiesOfClass|Nearby\.closest' -and $s -notmatch 'Nearby\.isTurnOf|searchAt' } |
     ForEach-Object { Fail "$($_.Name) searches on every tick" }
 
 # 5. Work that runs every tick must not queue more work: a beached shark once held 600 entries.
+#    SpawnLimits does it once, for a thalassoger that a raid has counted already.
 Get-ChildItem (Join-Path $entityDir 'behavior') -Filter '*.java' -File |
-    Where-Object { (Read-Source $_) -match 'queueServerWork' } |
+    Where-Object { $_.Name -ne 'SpawnLimits.java' -and (Read-Source $_) -match 'queueServerWork' } |
     ForEach-Object { Fail "$($_.Name) queues delayed work" }
 
 if ($fail -eq 0) { Write-Host 'Performance guard passed.' } else { exit 1 }

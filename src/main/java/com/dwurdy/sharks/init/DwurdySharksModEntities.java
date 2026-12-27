@@ -1,5 +1,6 @@
 package com.dwurdy.sharks.init;
 
+import com.dwurdy.sharks.entity.AngelsharkEntity;
 import com.dwurdy.sharks.entity.AxodileEntity;
 import com.dwurdy.sharks.entity.BarracudaEntity;
 import com.dwurdy.sharks.entity.BaskingSharkEntity;
@@ -8,27 +9,38 @@ import com.dwurdy.sharks.entity.BlueSharkEntity;
 import com.dwurdy.sharks.entity.BonnetheadSharkEntity;
 import com.dwurdy.sharks.entity.BullSharkEntity;
 import com.dwurdy.sharks.entity.CookiecutterSharkEntity;
+import com.dwurdy.sharks.entity.GoblinSharkEntity;
 import com.dwurdy.sharks.entity.GreaterAxodileEntity;
 import com.dwurdy.sharks.entity.GreenlandSharkEntity;
 import com.dwurdy.sharks.entity.KrillEntity;
 import com.dwurdy.sharks.entity.LandSharkEntity;
 import com.dwurdy.sharks.entity.LemonSharkEntity;
+import com.dwurdy.sharks.entity.LeopardSharkEntity;
 import com.dwurdy.sharks.entity.MakoSharkEntity;
 import com.dwurdy.sharks.entity.MegalodonEntity;
+import com.dwurdy.sharks.entity.MegamouthSharkEntity;
+import com.dwurdy.sharks.entity.MutatedEggProjectileEntity;
 import com.dwurdy.sharks.entity.NurseSharkEntity;
 import com.dwurdy.sharks.entity.PilotFishEntity;
 import com.dwurdy.sharks.entity.RemoraEntity;
 import com.dwurdy.sharks.entity.RollParticleEntity;
+import com.dwurdy.sharks.entity.SardineEntity;
+import com.dwurdy.sharks.entity.SawsharkEntity;
+import com.dwurdy.sharks.entity.SeaLionEntity;
 import com.dwurdy.sharks.entity.SeekerSharkProjectileEntity;
 import com.dwurdy.sharks.entity.SeekingArrowEntity;
+import com.dwurdy.sharks.entity.SharkMinionEntity;
+import com.dwurdy.sharks.entity.ShoalEntity;
 import com.dwurdy.sharks.entity.ShrakEntity;
 import com.dwurdy.sharks.entity.ThalassogerEntity;
+import com.dwurdy.sharks.entity.ThresherSharkEntity;
 import com.dwurdy.sharks.entity.TigerSharkEntity;
 import com.dwurdy.sharks.entity.WhaleSharkEntity;
 import com.dwurdy.sharks.entity.WhitetipSharkEntity;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -43,6 +55,7 @@ import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.SpawnPlacements.SpawnPredicate;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -110,10 +123,33 @@ public class DwurdySharksModEntities {
    public static final DeferredHolder<EntityType<?>, EntityType<BarracudaEntity>> BARRACUDA =
       animal("barracuda", BarracudaEntity::new, 0.7F, 0.4F, 64, MobCategory.WATER_CREATURE);
 
+   public static final DeferredHolder<EntityType<?>, EntityType<AngelsharkEntity>> ANGELSHARK =
+      animal("angelshark", AngelsharkEntity::new, 1.15F, 0.7F, 64, MobCategory.UNDERGROUND_WATER_CREATURE);
+   public static final DeferredHolder<EntityType<?>, EntityType<GoblinSharkEntity>> GOBLIN_SHARK =
+      animal("goblin_shark", GoblinSharkEntity::new, 1.0F, 0.6F, 64, MobCategory.UNDERGROUND_WATER_CREATURE);
+   public static final DeferredHolder<EntityType<?>, EntityType<LeopardSharkEntity>> LEOPARD_SHARK =
+      animal("leopard_shark", LeopardSharkEntity::new, 1.15F, 0.7F, 32, MobCategory.WATER_CREATURE);
+   public static final DeferredHolder<EntityType<?>, EntityType<SawsharkEntity>> SAWSHARK =
+      animal("sawshark", SawsharkEntity::new, 1.15F, 0.7F, 32, MobCategory.UNDERGROUND_WATER_CREATURE);
+   public static final DeferredHolder<EntityType<?>, EntityType<MegamouthSharkEntity>> MEGAMOUTH_SHARK =
+      animal("megamouth_shark", MegamouthSharkEntity::new, 1.0F, 0.5F, 64, MobCategory.WATER_CREATURE);
+   public static final DeferredHolder<EntityType<?>, EntityType<ThresherSharkEntity>> THRESHER_SHARK =
+      animal("thresher_shark", ThresherSharkEntity::new, 1.35F, 0.875F, 64, MobCategory.WATER_CREATURE);
+   public static final DeferredHolder<EntityType<?>, EntityType<SeaLionEntity>> SEA_LION =
+      animal("sea_lion", SeaLionEntity::new, 0.85F, 0.67F, 64, MobCategory.CREATURE);
+   public static final DeferredHolder<EntityType<?>, EntityType<SardineEntity>> SARDINE =
+      animal("sardine", SardineEntity::new, 0.5F, 0.3F, 32, MobCategory.WATER_AMBIENT);
+   public static final DeferredHolder<EntityType<?>, EntityType<ShoalEntity>> SHOAL =
+      animal("shoal", ShoalEntity::new, 0.1F, 0.1F, 32, MobCategory.WATER_AMBIENT);
+   public static final DeferredHolder<EntityType<?>, EntityType<SharkMinionEntity>> SHARK_MINION =
+      animal("shark_minion", SharkMinionEntity::new, 0.4F, 0.875F, 64, MobCategory.CREATURE);
+   public static final DeferredHolder<EntityType<?>, EntityType<MutatedEggProjectileEntity>> MUTATED_EGG_PROJECTILE =
+      projectile("mutated_egg_projectile", MutatedEggProjectileEntity::new, 0.5F, 0.5F, 64);
+
    private static final List<Supplier<? extends EntityType<? extends Mob>>> OPEN_WATER_ANIMALS = List.of(
       GREATWHITESHARK, NURSE_SHARK, REMORA, TIGER_SHARK, AXODILE, BLUE_SHARK, BONNETHEAD_SHARK, MAKO_SHARK, BLACKTIP_REEF_SHARK,
       BASKING_SHARK, BULL_SHARK, MEGALODON, LEMON_SHARK, KRILL, WHALE_SHARK, PILOT_FISH, GREATER_AXODILE, GREENLAND_SHARK, WHITETIP_SHARK,
-      BARRACUDA);
+      BARRACUDA, ANGELSHARK, GOBLIN_SHARK, LEOPARD_SHARK, SAWSHARK, MEGAMOUTH_SHARK, THRESHER_SHARK, SARDINE, SHOAL);
 
    private static <T extends Mob> DeferredHolder<EntityType<?>, EntityType<T>> animal(
       String id, EntityFactory<T> factory, float width, float height, int trackingRange, MobCategory category
@@ -139,13 +175,20 @@ public class DwurdySharksModEntities {
       // Cookiecutter sharks stay near the surface, where their victims are.
       registerWaterSpawn(event, COOKIECUTTER_SHARK.get(), (type, level, reason, pos, random) -> level.getFluidState(pos.below()).is(FluidTags.WATER)
          && isWater(level, pos.above()) && pos.getY() >= level.getSeaLevel() - 13 && pos.getY() <= level.getSeaLevel());
+      event.register(SEA_LION.get(), SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+         (type, level, reason, pos, random) -> level.getBlockState(pos.below()).is(DwurdySharksBlockTags.SEA_LIONS_SPAWN_ON) && level.getRawBrightness(pos, 0) > 8,
+         RegisterSpawnPlacementsEvent.Operation.REPLACE);
    }
 
    private static <T extends Mob> void registerWaterSpawn(RegisterSpawnPlacementsEvent event, EntityType<T> type, SpawnPredicate<T> rule) {
       event.register(type, SpawnPlacementTypes.IN_WATER, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
          (entityType, level, reason, pos, random) -> rule.test(entityType, level, reason, pos, random)
-            && (!DwurdySharksConfig.OCEAN_ONLY.get() || level.getBiome(pos).is(DwurdySharksBiomeTags.SHARK_SPAWNING_OCEANS)),
+            && (!DwurdySharksConfig.OCEAN_ONLY.get() || isAtHome(type, level.getBiome(pos))),
          RegisterSpawnPlacementsEvent.Operation.REPLACE);
+   }
+
+   private static boolean isAtHome(EntityType<?> type, Holder<Biome> biome) {
+      return biome.is(DwurdySharksBiomeTags.SHARK_SPAWNING_OCEANS) || type == LEOPARD_SHARK.get() && biome.is(DwurdySharksBiomeTags.SHALLOWS);
    }
 
    private static boolean isWater(LevelReader level, BlockPos pos) {
@@ -178,5 +221,15 @@ public class DwurdySharksModEntities {
       event.put(GREENLAND_SHARK.get(), GreenlandSharkEntity.createAttributes().build());
       event.put(WHITETIP_SHARK.get(), WhitetipSharkEntity.createAttributes().build());
       event.put(BARRACUDA.get(), BarracudaEntity.createAttributes().build());
+      event.put(ANGELSHARK.get(), AngelsharkEntity.createAttributes().build());
+      event.put(GOBLIN_SHARK.get(), GoblinSharkEntity.createAttributes().build());
+      event.put(LEOPARD_SHARK.get(), LeopardSharkEntity.createAttributes().build());
+      event.put(SAWSHARK.get(), SawsharkEntity.createAttributes().build());
+      event.put(MEGAMOUTH_SHARK.get(), MegamouthSharkEntity.createAttributes().build());
+      event.put(THRESHER_SHARK.get(), ThresherSharkEntity.createAttributes().build());
+      event.put(SEA_LION.get(), SeaLionEntity.createAttributes().build());
+      event.put(SARDINE.get(), SardineEntity.createAttributes().build());
+      event.put(SHOAL.get(), ShoalEntity.createAttributes().build());
+      event.put(SHARK_MINION.get(), SharkMinionEntity.createAttributes().build());
    }
 }

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:tropical_fish",
+    "dwurdysharks:raw_sardine",
+    "minecraft:bone_meal",
+    "minecraft:bucket"
+  ],
+  "result": {
+    "id": "dwurdysharks:fish_bucket",
+    "count": 1
+  }
+}

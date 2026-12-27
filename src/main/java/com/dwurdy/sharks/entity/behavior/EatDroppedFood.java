@@ -4,6 +4,9 @@ import com.dwurdy.sharks.init.DwurdySharksConfig;
 import com.dwurdy.sharks.init.DwurdySharksEntityTypeTags;
 import java.util.function.Predicate;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -25,42 +28,70 @@ public final class EatDroppedFood {
    private EatDroppedFood() {
    }
 
-   /** For the species in the {@code dropped_food_eaters} tag, unless the setting is off. */
-   public static void tick(Mob animal) {
-      if (Nearby.isTurnOf(animal, INTERVAL_TICKS)
+   /**
+    * For the species in the {@code dropped_food_eaters} tag, unless the setting is off.
+    *
+    * @return whether the animal ate something
+    */
+   public static boolean tick(Mob animal) {
+      return Nearby.isTurnOf(animal, INTERVAL_TICKS)
          && DwurdySharksConfig.ITEM_EATING_ENABLED.get()
-         && animal.is(DwurdySharksEntityTypeTags.DROPPED_FOOD_EATERS)) {
-         seek(animal, food -> true, HEALED_BY_FOOD);
-      }
+         && animal.is(DwurdySharksEntityTypeTags.DROPPED_FOOD_EATERS)
+         && seek(animal, food -> food.has(DataComponents.FOOD), HEALED_BY_FOOD);
    }
 
    /** For a species that eats dropped food whatever the setting says, but not everything, and without being healed by it. */
    public static void tickPicky(Mob animal, Predicate<ItemStack> diet) {
       if (Nearby.isTurnOf(animal, INTERVAL_TICKS)) {
-         seek(animal, diet, 0.0F);
+         seek(animal, food -> food.has(DataComponents.FOOD) && diet.test(food), 0.0F);
       }
    }
 
-   private static void seek(Mob animal, Predicate<ItemStack> diet, float healing) {
+   /**
+    * For a species that knows exactly what it eats, unless the setting is off.
+    *
+    * @return whether the animal ate something
+    */
+   public static boolean tickOwnDiet(Mob animal, Predicate<ItemStack> diet) {
+      return Nearby.isTurnOf(animal, INTERVAL_TICKS) && DwurdySharksConfig.ITEM_EATING_ENABLED.get() && seek(animal, diet, HEALED_BY_FOOD);
+   }
+
+   private static boolean seek(Mob animal, Predicate<ItemStack> diet, float healing) {
       // A dying shark must not heal itself with its own drops: it would live on although the game counts it as dead.
       if (!animal.isAlive()) {
-         return;
+         return false;
       }
-      ItemEntity food = Nearby.closest(animal, ItemEntity.class, SEARCH_SIDE, item -> item.getItem().has(DataComponents.FOOD) && diet.test(item.getItem()));
+      ItemEntity food = Nearby.closest(animal, ItemEntity.class, SEARCH_SIDE, item -> diet.test(item.getItem()));
       if (food == null) {
-         return;
+         return false;
       }
 
       animal.getNavigation().moveTo(food.getX(), food.getY(), food.getZ(), 1.0);
       if (!food.getBoundingBox().intersects(Nearby.cube(animal, REACH_SIDE))) {
-         return;
+         return false;
       }
       applyGoldenApple(animal, food.getItem());
-      animal.swing(InteractionHand.MAIN_HAND, true);
-      food.discard();
-      animal.level().playSound(null, animal.blockPosition(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+      eatOne(animal, food);
       if (healing > 0.0F) {
          animal.setHealth(animal.getHealth() + healing);
+      }
+      return true;
+   }
+
+   /** Eats one item of the stack, with crumbs and a sound. */
+   public static void eatOne(Mob animal, ItemEntity food) {
+      ItemStack stack = food.getItem();
+      if (animal.level() instanceof ServerLevel level) {
+         level.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, stack.getItem()), food.getX(), food.getY() + 0.2, food.getZ(), 10, 0.1, 0.1, 0.1, 0.05);
+      }
+      animal.swing(InteractionHand.MAIN_HAND, true);
+      animal.level().playSound(null, animal.blockPosition(), SoundEvents.GENERIC_EAT.value(), SoundSource.NEUTRAL, 1.0F, 1.0F);
+      // A changed copy, because the entity only tells the players about a new stack.
+      ItemStack rest = stack.copyWithCount(stack.getCount() - 1);
+      if (rest.isEmpty()) {
+         food.discard();
+      } else {
+         food.setItem(rest);
       }
    }
 

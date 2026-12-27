@@ -3,10 +3,13 @@ package com.dwurdy.sharks.entity;
 import com.dwurdy.sharks.DwurdySharksMod;
 import com.dwurdy.sharks.entity.ai.BiteGoal;
 import com.dwurdy.sharks.entity.ai.HuntPreyGoal;
+import com.dwurdy.sharks.entity.ai.Leap;
 import com.dwurdy.sharks.entity.ai.OceanGoals;
 import com.dwurdy.sharks.entity.behavior.BoatRamming;
 import com.dwurdy.sharks.entity.behavior.EatDroppedFood;
+import com.dwurdy.sharks.entity.behavior.EntityCooldown;
 import com.dwurdy.sharks.entity.behavior.EntityGriefing;
+import com.dwurdy.sharks.init.DwurdySharksConfig;
 import com.dwurdy.sharks.init.DwurdySharksEntityTypeTags;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.state.AnimationTest;
@@ -18,6 +21,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal;
@@ -35,6 +39,9 @@ public class AxodileEntity extends SwimmingAnimal {
    private static final RawAnimation SWIM_SLOWLY = Animations.loop("idlewater");
    private static final RawAnimation SWIM_FAST = Animations.loop("swimfast");
    private static final RawAnimation IDLE_ON_LAND = Animations.loop("idle_land");
+   private static final String LEAP_COOLDOWN = "dwurdysharks_leap_until";
+   private static final int LEAP_COOLDOWN_TICKS = 40;
+   private static final double LEAP_RANGE = 12.0;
 
    public AxodileEntity(EntityType<AxodileEntity> type, Level level) {
       super(type, level, 3);
@@ -76,6 +83,7 @@ public class AxodileEntity extends SwimmingAnimal {
    protected void behave() {
       this.moveOnLand();
       this.leapOutOfWater();
+      this.leapAtTarget();
       this.breakIce();
       EatDroppedFood.tick(this);
       BoatRamming.tick(this);
@@ -94,6 +102,29 @@ public class AxodileEntity extends SwimmingAnimal {
          this.setAnimation("landjump");
          this.level().playSound(null, this.blockPosition(), SoundEvents.DOLPHIN_JUMP, SoundSource.BLOCKS, 0.25F, 1.0F);
       }
+   }
+
+   /** Out of the water at whoever stands on the shore or on the ice, and on land over the last blocks to the target. */
+   private void leapAtTarget() {
+      LivingEntity target = this.getTarget();
+      if (target == null || !target.isAlive() || !DwurdySharksConfig.AXODILES_LEAP.get() || !this.closerThan(target, LEAP_RANGE)) {
+         return;
+      }
+      boolean higher = target.getY() > this.getY() + 1.0;
+      if (this.isInWater()) {
+         BlockState above = this.level().getBlockState(this.blockAbove());
+         if ((above.isAir() || above.is(BlockTags.ICE)) && (higher || !this.closerThan(target, 2.0) && !target.isInWater()) && this.startLeap()) {
+            this.setAnimation("landjump");
+            Leap.at(this, target, 1.2, 1.0);
+         }
+      } else if (this.onGround() && (higher || !this.closerThan(target, 3.0)) && this.startLeap()) {
+         this.setAnimation("landjumpold");
+         Leap.at(this, target, 0.6, 0.5);
+      }
+   }
+
+   private boolean startLeap() {
+      return EntityCooldown.tryStart(this, LEAP_COOLDOWN, LEAP_COOLDOWN_TICKS);
    }
 
    /** Thin ice turns back into water. Thick ice breaks, and the axodile shoots up for a moment. */

@@ -54,6 +54,10 @@ public class SharkGeoModel<T extends GeoAnimatable> extends GeoModel<T> {
 
    @Override
    public void addAdditionalStateData(T animatable, @Nullable Object relatedObject, GeoRenderState renderState) {
-      renderState.addGeckolibData(TEXTURE, this.texture.apply(animatable));
+      renderState.addGeckolibData(TEXTURE, this.textureOf(animatable));
+   }
+
+   protected Identifier textureOf(T animatable) {
+      return this.texture.apply(animatable);
    }
 }
