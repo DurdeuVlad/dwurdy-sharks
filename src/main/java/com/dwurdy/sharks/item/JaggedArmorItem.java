@@ -62,8 +62,7 @@ public class JaggedArmorItem extends ArmorItem {
 
    @Override
    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-      if (this.type == Type.HELMET || this.type == Type.CHESTPLATE) {
-         consumer.accept(ClientExtensions.JAGGED_ARMOR);
-      }
+      // Called while the item is still being constructed, so it does not know yet which piece it is.
+      consumer.accept(ClientExtensions.JAGGED_ARMOR);
    }
 }

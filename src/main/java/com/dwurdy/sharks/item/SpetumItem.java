@@ -63,7 +63,7 @@ public class SpetumItem extends Item implements GeoItem {
 
    @Override
    public void initializeClient(Consumer<IClientItemExtensions> consumer) {
-      consumer.accept(TranslucentItemRenderer.provider("spetum", "item/spetum"));
+      consumer.accept(TranslucentItemRenderer.provider(() -> "spetum", () -> "item/spetum"));
    }
 
    @Override
