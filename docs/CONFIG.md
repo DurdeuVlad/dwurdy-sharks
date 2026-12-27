@@ -128,7 +128,7 @@ give a player. The wounds of the animal heal from it, and time empties it.
 
 | Key | Default | Range | Effect |
 |---|---|---|---|
-| `enabled` | `true` | | A full animal eats nothing more, can't be fed, and leaves animals and zombies alone unless they hurt it. It still attacks players. `false`: animals are always hungry, and a meal heals them a little at once, as before 1.7.0. |
+| `enabled` | `true` | | A full animal eats nothing more, can't be fed, and leaves animals and zombies alone unless they hurt it. It is no safer for players: whether sharks attack them depends on the game rule `dwurdySharksAggressiveSharks`. `false`: animals are always hungry, and a meal heals them a little at once, as before 1.7.0. |
 | `size` | `20` | 1–1000 | How much fits in. |
 | `bigSize` | `64` | 1–1000 | The same for the animals of the tag `dwurdysharks:has_big_stomach`, which live on krill. |
 | `bucketFills` | `7.2` | 0–1000 | How much a bucket of fish or krill fills when a player feeds the animal. The third one fills most sharks. |
