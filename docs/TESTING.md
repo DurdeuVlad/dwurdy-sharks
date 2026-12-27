@@ -34,7 +34,7 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 66 required tests passed` with no `(optional) ... failed` warnings.
+`All 73 required tests passed` with no `(optional) ... failed` warnings.
 
 CI runs the suite on every pull request and before every release, with
 `JAVA_TOOL_OPTIONS="-Dsharks.stress.seconds=15 -Dsharks.tickBudgetScale=3"`:
@@ -67,6 +67,7 @@ Required tests:
 | `cap_abuse` | 2,000-attempt spawn storm plateaus at 8, post-storm P95 < 50 ms, no workQueue growth |
 | `cap_disabled` | `dwurdySharksLargeSharkLocalCap=0` disables enforcement, 150/150 spawn, heap is reclaimed after despawn+GC |
 | `customization` | every setting can be set and reset by `/dwurdysharks config`, defaults match older versions, each 1.6.0 switch works, loot tables give what was fixed in code before |
+| `bens_sharks` | worlds of Ben's Sharks: every old id finds its successor, old gear, mobs, blocks, game rule and advancements come over |
 | `despawn` | wild shark despawns past 128 blocks; tamed shark persists |
 
 Optional (timed) stress profiles — each runs at least
@@ -132,9 +133,9 @@ Run a dedicated test world with the built jar and GeckoLib 4.x installed.
    not turn a wild shark into a permanently persistent entity.
 
 The regression is fixed in the entity persistence paths. As of 1.3.0 the mod
-id is `dwurdysharks` (previously `benssharks`), so worlds saved by older
-versions contain `benssharks:*` identifiers that this build does not resolve —
-test upgrades only on a backup copy.
+id is `dwurdysharks` (previously `benssharks`). Since 1.7.0 worlds saved with
+`benssharks:*` ids open on every supported Minecraft version (`compat/LegacyBensSharksIds.java`);
+still test upgrades on a backup copy.
 
 ## Release evidence
 
