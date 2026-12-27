@@ -13,13 +13,9 @@ Run the static regression guards as well:
 
 ```powershell
 pwsh -NoProfile -File tools/verify-persistence.ps1
-pwsh -NoProfile -File tools/verify-spawn-procedures.ps1
-pwsh -NoProfile -File tools/verify-dryout.ps1
 pwsh -NoProfile -File tools/verify-ocean-spawns.ps1
 pwsh -NoProfile -File tools/verify-spawn-caps.ps1
-pwsh -NoProfile -File tools/verify-ai-goals.ps1
-pwsh -NoProfile -File tools/verify-dimensions.ps1
-pwsh -NoProfile -File tools/verify-hot-path.ps1
+pwsh -NoProfile -File tools/verify-performance.ps1
 pwsh -NoProfile -File tools/verify-config.ps1
 ```
 
@@ -29,7 +25,7 @@ complete in-game coverage.
 
 ## GameTest suite
 
-`src/main/java/net/mcreator/sharks/gametest/DwurdySharksGameTests.java`
+`src/main/java/com/dwurdy/sharks/gametest/DwurdySharksGameTests.java`
 registers the full regression + stress suite. Run it with:
 
 ```powershell
@@ -46,10 +42,22 @@ CI runs the suite on every pull request and before every release, with
 That is a regression smoke, not release-budget evidence; the knobs table below
 lists every property.
 
+### The behaviour record
+
+`src/main/resources/gametest/behaviour.txt` holds what version 1.6.0 does, as plain text: every id, item, block,
+effect and brewing recipe, and for every animal its numbers, AI goals, saved and synced data, sounds, and what happens
+when it is hurt, fed, touched, left on land or put next to something. The test `behavesLikeTheRecord` writes the same
+text for the code at hand and fails on the first line that differs. Names of the mod's own classes never appear in it,
+so code can be renamed and moved freely.
+
+When a change of the game is wanted, copy `run/behaviour-now.txt` over the record. The difference in
+the pull request then shows exactly what players will notice.
+
 Required tests:
 
 | Batch | Covers |
 |---|---|
+| `behaviour` | the whole mod against the behaviour record of 1.6.0 |
 | `aggressive_off` / `aggressive_on` / `aggressive_whaleshark` / `aggressive_tamed` | `dwurdysharks:aggressive_sharks` gamerule gating; filter feeders never target; tamed sharks never target owner |
 | `tamed_follow` | tamed sharks do not path to an owner standing on land |
 | `spawn_biomes` | `SpawnPlacements.checkSpawnRules` rejects river/swamp/plains, accepts ocean biomes; every biome carrying mod spawn data is in `dwurdysharks:shark_spawning_oceans` |

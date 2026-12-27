@@ -1,0 +1,79 @@
+package com.dwurdy.sharks.entity;
+
+import com.dwurdy.sharks.entity.ai.BiteGoal;
+import com.dwurdy.sharks.entity.ai.HuntPreyGoal;
+import com.dwurdy.sharks.entity.ai.OceanGoals;
+import com.dwurdy.sharks.init.DwurdySharksEntityTypeTags;
+import com.dwurdy.sharks.init.DwurdySharksModItems;
+import com.dwurdy.sharks.item.SharkBucketItem;
+import com.geckolib.animation.RawAnimation;
+import com.geckolib.animation.state.AnimationTest;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.goal.PanicGoal;
+import net.minecraft.world.entity.animal.dolphin.Dolphin;
+import net.minecraft.world.entity.animal.turtle.Turtle;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+
+/** The pilot fish, which follows big sharks around. */
+public class PilotFishEntity extends SmallFish {
+   public PilotFishEntity(EntityType<PilotFishEntity> type, Level level) {
+      super(type, level, 1);
+   }
+
+   public static AttributeSupplier.Builder createAttributes() {
+      return OceanAttributes.swimmer(1.3, 3.0, 0.0, 16.0);
+   }
+
+   @Override
+   public String defaultTexture() {
+      return "pilotfish";
+   }
+
+   @Override
+   protected float bodyScale() {
+      return 1.0F;
+   }
+
+   @Override
+   protected void registerGoals() {
+      this.targetSelector.addGoal(1, new HuntPreyGoal(this, DwurdySharksEntityTypeTags.PILOT_FISH_TARGETS));
+      // Follows its target the way a hunter does, but can never reach it.
+      this.goalSelector.addGoal(15, new BiteGoal(this, 1.2, 0.0));
+      OceanGoals.roam(this, 17);
+      OceanGoals.watch(this, 19, 6.0F,
+         ShrakEntity.class, TigerSharkEntity.class, MakoSharkEntity.class, BlueSharkEntity.class, NurseSharkEntity.class, Turtle.class,
+         Dolphin.class);
+      this.goalSelector.addGoal(26, new PanicGoal(this, 1.2));
+   }
+
+   @Override
+   protected boolean onRightClick(Player player) {
+      SharkBucketItem.pickUp(this, player, DwurdySharksModItems.PILOT_FISH_BUCKET.get());
+      return true;
+   }
+
+   @Override
+   protected SoundEvent getAmbientSound() {
+      return SoundEvents.COD_AMBIENT;
+   }
+
+   @Override
+   protected SoundEvent getHurtSound(DamageSource source) {
+      return SoundEvents.COD_HURT;
+   }
+
+   @Override
+   protected SoundEvent getDeathSound() {
+      return SoundEvents.COD_DEATH;
+   }
+
+   @Override
+   public RawAnimation movementAnimation(AnimationTest<?> state) {
+      return Animations.swimOrIdleSmall(this, state);
+   }
+}

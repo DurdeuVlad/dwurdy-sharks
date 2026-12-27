@@ -2880,8 +2880,8 @@ with dwurdysharks:parasite in water: animal effects [dwurdysharks:parasite 60/0,
 with dwurdysharks:parasite on land: animal effects [dwurdysharks:parasite 60/0]; animation undefined target none velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard [minecraft:block.beehive.enter NEUTRAL 1 1, minecraft:entity.tropical_fish.hurt NEUTRAL 1 1.1346, minecraft:entity.tropical_fish.hurt NEUTRAL 1 0.9974, minecraft:entity.tropical_fish.hurt NEUTRAL 1 0.9639, minecraft:entity.tropical_fish.hurt NEUTRAL 1 1.0027]
 with dwurdysharks:detached in water: animal effects [dwurdysharks:detached 60/0]; animation undefined target none velocity 0 0 0 persistent false data {}; around []; heard []
 with dwurdysharks:detached on land: animal effects [dwurdysharks:detached 60/0]; animation undefined target none velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard []
-with dwurdysharks:prey in water: animal effects [dwurdysharks:prey 60/0]; animation undefined target dwurdysharks:bull_shark velocity 0 0 0 persistent false data {}; around []; heard []
-with dwurdysharks:prey on land: animal effects [dwurdysharks:prey 60/0]; animation undefined target dwurdysharks:bull_shark velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard []
+with dwurdysharks:prey in water: animal effects [dwurdysharks:prey 60/0]; animation undefined target none velocity 0 0 0 persistent false data {}; around []; heard []
+with dwurdysharks:prey on land: animal effects [dwurdysharks:prey 60/0]; animation undefined target none velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard []
 with dwurdysharks:frenzy in water: animal effects [dwurdysharks:frenzy /0]; animation undefined target none velocity 0 0 0 persistent false data {}; around []; heard []
 with dwurdysharks:frenzy on land: animal effects [dwurdysharks:frenzy /0]; animation undefined target none velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard []
 with dwurdysharks:fertilized in water: animal effects [dwurdysharks:fertilized 60/0]; animation undefined target none velocity 0 0 0 persistent false data {}; around []; heard []
@@ -3893,8 +3893,8 @@ with dwurdysharks:parasite in water: animal effects [dwurdysharks:parasite 60/0,
 with dwurdysharks:parasite on land: animal effects [dwurdysharks:parasite 60/0]; animation undefined target none velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard [minecraft:block.beehive.enter NEUTRAL 1 1, minecraft:entity.elder_guardian.hurt_land NEUTRAL 1 1.1346, minecraft:entity.elder_guardian.hurt_land NEUTRAL 1 0.9974, minecraft:entity.elder_guardian.hurt_land NEUTRAL 1 0.9639, minecraft:entity.elder_guardian.hurt_land NEUTRAL 1 1.0027]
 with dwurdysharks:detached in water: animal effects [dwurdysharks:detached 60/0]; animation undefined target none velocity 0 0 0 persistent false data {}; around []; heard []
 with dwurdysharks:detached on land: animal effects [dwurdysharks:detached 60/0]; animation undefined target none velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard []
-with dwurdysharks:prey in water: animal effects [dwurdysharks:prey 60/0]; animation undefined target dwurdysharks:megalodon velocity 0 0 0 persistent false data {}; around []; heard []
-with dwurdysharks:prey on land: animal effects [dwurdysharks:prey 60/0]; animation undefined target dwurdysharks:megalodon velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard []
+with dwurdysharks:prey in water: animal effects [dwurdysharks:prey 60/0]; animation undefined target none velocity 0 0 0 persistent false data {}; around []; heard []
+with dwurdysharks:prey on land: animal effects [dwurdysharks:prey 60/0]; animation undefined target none velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard []
 with dwurdysharks:frenzy in water: animal effects [dwurdysharks:frenzy /0]; animation undefined target none velocity 0 0 0 persistent false data {}; around []; heard []
 with dwurdysharks:frenzy on land: animal effects [dwurdysharks:frenzy /0]; animation undefined target none velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard []
 with dwurdysharks:fertilized in water: animal effects [dwurdysharks:fertilized 60/0]; animation undefined target none velocity 0 0 0 persistent false data {}; around []; heard []
@@ -4430,7 +4430,7 @@ goal 7: priority 4 AvoidEntityGoal [MOVE] walkSpeedModifier=1 sprintSpeedModifie
 goal 8: priority 5 AvoidEntityGoal [MOVE] walkSpeedModifier=1 sprintSpeedModifier=1.2 maxDist=6 avoidClass=dwurdysharks:greatwhiteshark avoidEntityTargeting=range 6 combat true filtered true
 goal 9: priority 6 AvoidEntityGoal [MOVE] walkSpeedModifier=1 sprintSpeedModifier=1.2 maxDist=6 avoidClass=dwurdysharks:tiger_shark avoidEntityTargeting=range 6 combat true filtered true
 goal 10: priority 12 FloatGoal [JUMP]
-goal 11: priority 1 Goal [MOVE, LOOK]
+goal 11: priority 1 RangedAttackGoal [MOVE, LOOK] attackTime=-1 speedModifier=1.25 seeTime=0 attackIntervalMin=80 attackIntervalMax=80 attackRadius=24 attackRadiusSqr=576
 target 0: priority 1 HurtByTargetGoal [TARGET] alertSameType=false timestamp=0 mustSee=true mustReach=false reachCache=0 reachCacheTime=0 unseenTicks=0 unseenMemoryTicks=60
 target 1: priority 7 NearestAttackableTargetGoal [TARGET] targetType=LivingEntity randomInterval=5 targetConditions=range 16 combat true filtered true mustSee=true mustReach=true reachCache=0 reachCacheTime=0 unseenTicks=0 unseenMemoryTicks=60
 read back an old save: [0:0=0, 1:1=300, 2:6=Optional.empty, 3:8=false, 4:8=false, 5:8=false, 6:20=STANDING, 7:1=0, 8:0=0, 9:3=20.0, 10:17=[], 11:8=false, 12:1=0, 13:1=0, 14:11=Optional.empty, 15:0=0, 16:8=false, 17:8=false, 18:4=undefined, 19:4=saved_texture]; around []; heard []
@@ -4793,8 +4793,8 @@ with dwurdysharks:parasite in water: animal effects [dwurdysharks:parasite 60/0,
 with dwurdysharks:parasite on land: animal effects [dwurdysharks:parasite 60/0]; animation undefined target none velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard [minecraft:block.beehive.enter NEUTRAL 1 1, minecraft:entity.tropical_fish.hurt NEUTRAL 1 1.1346, minecraft:entity.tropical_fish.hurt NEUTRAL 1 0.9974, minecraft:entity.tropical_fish.hurt NEUTRAL 1 0.9639, minecraft:entity.tropical_fish.hurt NEUTRAL 1 1.0027]
 with dwurdysharks:detached in water: animal effects [dwurdysharks:detached 60/0]; animation undefined target none velocity 0 0 0 persistent false data {}; around []; heard []
 with dwurdysharks:detached on land: animal effects [dwurdysharks:detached 60/0]; animation undefined target none velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard []
-with dwurdysharks:prey in water: animal effects [dwurdysharks:prey 60/0]; animation undefined target dwurdysharks:whitetip_shark velocity 0 0 0 persistent false data {}; around []; heard []
-with dwurdysharks:prey on land: animal effects [dwurdysharks:prey 60/0]; animation undefined target dwurdysharks:whitetip_shark velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard []
+with dwurdysharks:prey in water: animal effects [dwurdysharks:prey 60/0]; animation undefined target none velocity 0 0 0 persistent false data {}; around []; heard []
+with dwurdysharks:prey on land: animal effects [dwurdysharks:prey 60/0]; animation undefined target none velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard []
 with dwurdysharks:frenzy in water: animal effects [dwurdysharks:frenzy /0]; animation undefined target none velocity 0 0 0 persistent false data {}; around []; heard []
 with dwurdysharks:frenzy on land: animal effects [dwurdysharks:frenzy /0]; animation undefined target none velocity 0 0 0 persistent false data {dwurdysharks_dry_ticks:40}; around []; heard []
 with dwurdysharks:fertilized in water: animal effects [dwurdysharks:fertilized 60/0]; animation undefined target none velocity 0 0 0 persistent false data {}; around []; heard []
