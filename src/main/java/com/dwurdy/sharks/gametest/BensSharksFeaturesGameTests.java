@@ -198,6 +198,11 @@ public class BensSharksFeaturesGameTests {
    public static void seaLionPlaysWithThrownItemsOnly(GameTestHelper helper) {
       SeaLionEntity seaLion = helper.spawn(DwurdySharksModEntities.SEA_LION.get(), 2, 2, 2);
       ServerPlayer player = DwurdySharksGameTests.placeSurvivalPlayer(helper, 4, 2, 4);
+      // Only the game counts here: no hunting, no fleeing and no harm from the animals of the tests next door.
+      seaLion.goalSelector.removeAllGoals(goal -> true);
+      seaLion.targetSelector.removeAllGoals(goal -> true);
+      seaLion.setInvulnerable(true);
+      player.setInvulnerable(true);
       ItemEntity lost = drop(helper, Items.DIAMOND, 1, 2.5, 2.0, 3.5);
       ItemEntity ball = drop(helper, Items.SLIME_BALL, 1, 3.5, 2.0, 2.5);
       ball.setPickUpDelay(1000);
