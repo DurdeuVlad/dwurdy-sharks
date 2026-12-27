@@ -148,6 +148,7 @@
   "effect.dwurdysharks.jaws": "Jaws",
   "item.dwurdysharks.maelstrom": "Maelstrom",
   "message.dwurdysharks.feeding_cooldown": "Este tiburón todavía no tiene hambre.",
+  "message.dwurdysharks.shark_full": "Este tiburón está demasiado lleno para comer.",
   "entity.dwurdysharks.seeker_shark_projectile": "Tiburón buscador",
   "entity.dwurdysharks.seeking_arrow": "Flecha buscadora",
   "item.dwurdysharks.fish_bucket.usage": "Haz clic derecho en un tiburón para alimentarlo. Casi todos te lo pagan con un efecto o un objeto.",

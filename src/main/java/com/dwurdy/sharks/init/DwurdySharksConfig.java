@@ -66,6 +66,12 @@ public final class DwurdySharksConfig {
    public static final ModConfigSpec.BooleanValue GREATER_AXODILES_ROLL;
    public static final ModConfigSpec.BooleanValue SHARKS_FLOP_ON_LAND;
    public static final ModConfigSpec.BooleanValue SEA_LIONS_PLAY;
+   public static final ModConfigSpec.BooleanValue STOMACH_ENABLED;
+   public static final ModConfigSpec.IntValue STOMACH_SIZE;
+   public static final ModConfigSpec.IntValue BIG_STOMACH_SIZE;
+   public static final ModConfigSpec.IntValue STOMACH_DIGESTION_TICKS;
+   public static final ModConfigSpec.IntValue STOMACH_HEALING_TICKS;
+   public static final ModConfigSpec.DoubleValue STOMACH_BUCKET_FILLS;
    public static final ModConfigSpec.BooleanValue GUARDIANS_HUNT_SHARKS;
    public static final ModConfigSpec.BooleanValue DOLPHINS_HUNT_SARDINES;
    public static final ModConfigSpec.BooleanValue DOLPHINS_EAT_SARDINES;
@@ -268,6 +274,28 @@ public final class DwurdySharksConfig {
          HUNTS_PLAYERS.put(species, builder.define(species, true));
       }
       builder.pop().pop();
+      builder.comment("Food fills the stomach of the animals in the tag dwurdysharks:has_stomach. A piece of food fills as much as it",
+         "would give a player. The wounds of the animal heal from it, and time empties it.").push("stomach");
+      STOMACH_ENABLED = builder
+         .comment("True (default): a full animal eats nothing more, can't be fed, and leaves animals and zombies alone.",
+            "False: animals are always hungry, and a meal heals them a little at once, as before 1.7.0.")
+         .define("enabled", true);
+      STOMACH_SIZE = builder
+         .comment("How much fits in (default 20, like the hunger bar of a player).")
+         .defineInRange("size", 20, 1, 1000);
+      BIG_STOMACH_SIZE = builder
+         .comment("How much fits into the animals of the tag dwurdysharks:has_big_stomach, the ones that live on krill (default 64).")
+         .defineInRange("bigSize", 64, 1, 1000);
+      STOMACH_BUCKET_FILLS = builder
+         .comment("How much a bucket of fish or krill fills when a player feeds the animal (default 7.2, so the third one fills most sharks).")
+         .defineInRange("bucketFills", 7.2, 0.0, 1000.0);
+      STOMACH_DIGESTION_TICKS = builder
+         .comment("Ticks until one unit is digested (default 1200 = 1 minute).")
+         .defineInRange("digestionTicks", 1200, 20, 1728000);
+      STOMACH_HEALING_TICKS = builder
+         .comment("A wounded animal turns one unit into half a heart every so many ticks (default 40 = 2 seconds).")
+         .defineInRange("healingTicks", 40, 1, 72000);
+      builder.pop();
       builder.comment("The land mine.").push("landMine");
       LAND_MINE_ENABLED = builder
          .comment("False: land mines never go off, whatever touches them. They can still be crafted, placed and picked up.")
