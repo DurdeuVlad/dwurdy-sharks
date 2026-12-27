@@ -10,6 +10,8 @@
     "minecraft:turtle",
     "minecraft:dolphin",
     "minecraft:glow_squid",
-    "minecraft:squid"
+    "minecraft:squid",
+    "dwurdysharks:sardine",
+    "dwurdysharks:sea_lion"
   ]
 }

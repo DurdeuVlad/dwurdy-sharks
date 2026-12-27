@@ -10,6 +10,8 @@ public final class DwurdySharksBiomeTags {
       Registries.BIOME,
       new ResourceLocation("dwurdysharks", "shark_spawning_oceans")
    );
+   /** The shores, where sea lions live and leopard sharks come close to land. */
+   public static final TagKey<Biome> SHALLOWS = TagKey.create(Registries.BIOME, new ResourceLocation("dwurdysharks", "shallows"));
 
    private DwurdySharksBiomeTags() {
    }

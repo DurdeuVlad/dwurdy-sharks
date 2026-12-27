@@ -1,22 +1,42 @@
 package com.dwurdy.sharks.client;
 
+import com.dwurdy.sharks.DwurdySharksMod;
 import com.dwurdy.sharks.client.model.ModelShapes;
+import com.dwurdy.sharks.init.DwurdySharksModItems;
 import javax.annotation.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.item.ItemProperties;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.extensions.common.IClientItemExtensions;
 import net.minecraftforge.client.extensions.common.IClientMobEffectExtensions;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
-/** How our effects and armour are shown. */
+/** How our effects, armour and bow are shown. */
+@EventBusSubscriber(modid = DwurdySharksMod.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClientExtensions {
    public static final IClientMobEffectExtensions HIDDEN_EFFECT = new HiddenEffect();
    public static final IClientItemExtensions JAGGED_ARMOR = new JaggedArmor();
 
    private ClientExtensions() {
+   }
+
+   /** The maelstrom bow bends while it is drawn. */
+   @SubscribeEvent
+   public static void onClientSetup(FMLClientSetupEvent event) {
+      event.enqueueWork(() -> {
+         ItemProperties.register(DwurdySharksModItems.MAELSTROM_BOW.get(), new ResourceLocation("pull"), (bow, level, user, seed) ->
+            user == null || user.getUseItem() != bow ? 0.0F : (bow.getUseDuration() - user.getUseItemRemainingTicks()) / 20.0F);
+         ItemProperties.register(DwurdySharksModItems.MAELSTROM_BOW.get(), new ResourceLocation("pulling"), (bow, level, user, seed) ->
+            user != null && user.isUsingItem() && user.getUseItem() == bow ? 1.0F : 0.0F);
+      });
    }
 
    /** For effects that are bookkeeping, not something the player should see. */

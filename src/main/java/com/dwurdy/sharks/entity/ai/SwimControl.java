@@ -41,7 +41,7 @@ public class SwimControl extends MoveControl {
       this.mob.yBodyRot = this.mob.getYRot();
       this.mob.yHeadRot = this.mob.getYRot();
       if (!this.mob.isInWater()) {
-         this.mob.setSpeed(speed * LAND_SPEED_FACTOR);
+         this.moveOnLand(speed, dx, dy, dz);
          return;
       }
 
@@ -51,5 +51,10 @@ public class SwimControl extends MoveControl {
       this.mob.setXRot(this.rotlerp(this.mob.getXRot(), pitch, MAX_PITCH_CHANGE));
       this.mob.setZza(Mth.cos(this.mob.getXRot() * Mth.DEG_TO_RAD) * speed);
       this.mob.setYya((float)(speed * dy));
+   }
+
+   /** Out of the water: the way to the next point of the path, which the animal already faces. */
+   protected void moveOnLand(float speed, double dx, double dy, double dz) {
+      this.mob.setSpeed(speed * LAND_SPEED_FACTOR);
    }
 }

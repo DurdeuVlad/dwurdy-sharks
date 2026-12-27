@@ -9,6 +9,15 @@
           "name": "minecraft:tide_armor_trim_smithing_template"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "dwurdysharks:axoscute"
+        }
+      ]
     }
   ]
 }

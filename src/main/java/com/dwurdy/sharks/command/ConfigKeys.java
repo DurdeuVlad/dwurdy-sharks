@@ -1,5 +1,6 @@
 package com.dwurdy.sharks.command;
 
+import com.dwurdy.sharks.init.DwurdySharksConfig;
 import com.electronwill.nightconfig.core.UnmodifiableConfig;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -7,7 +8,6 @@ import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
-import com.dwurdy.sharks.init.DwurdySharksConfig;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
@@ -41,6 +41,12 @@ public final class ConfigKeys {
 
       public boolean isList() {
          return this.spec.getDefault() instanceof List;
+      }
+
+      /** The words this setting takes, or an empty list when it is not about words. */
+      List<String> choices() {
+         return this.spec.getDefault() instanceof Boolean ? List.of("true", "false")
+            : this.spec.getDefault() instanceof String ? DwurdySharksConfig.TIMES_OF_DAY : List.of();
       }
 
       /** The text as this setting's type, or null when it is not one or lies outside the allowed range. */

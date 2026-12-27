@@ -49,14 +49,14 @@ final class Animations {
       return animal.isInWaterOrBubble() ? IDLE : LAND;
    }
 
-   /** Remoras and cookiecutter sharks out of the water: still while carried along, thrashing when angry, else flopping about. */
-   static RawAnimation latchedOrFlopping(Mob animal, AnimationState<?> state) {
+   /** Remoras and cookiecutter sharks out of the water: still while carried along, thrashing when angry, else {@code onLand}. */
+   static RawAnimation latchedOrOnLand(Mob animal, AnimationState<?> state, RawAnimation onLand) {
       if (animal.isSprinting()) {
          return SWIM;
       }
       if (state.isMoving() && animal.isVehicle()) {
          return IDLE;
       }
-      return state.isMoving() && animal.isAggressive() ? SWIM : FLOP;
+      return state.isMoving() && animal.isAggressive() ? SWIM : onLand;
    }
 }

@@ -9,6 +9,7 @@ import com.dwurdy.sharks.entity.behavior.FilterKrill;
 import com.dwurdy.sharks.entity.behavior.SharkFeeding;
 import com.dwurdy.sharks.init.DwurdySharksEntityTypeTags;
 import com.dwurdy.sharks.init.DwurdySharksModItems;
+import com.dwurdy.sharks.init.DwurdySharksModMobEffects;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -74,6 +75,7 @@ public class BaskingSharkEntity extends SwimmingAnimal {
    protected boolean onRightClick(Player player) {
       SharkFeeding.feed(this, player, DwurdySharksModItems.KRILL_BUCKET.get(), null, () -> {
          SharkFeeding.bonus(player, MobEffects.DAMAGE_RESISTANCE, 6000, 2);
+         SharkFeeding.bonus(player, DwurdySharksModMobEffects.VORTEX.get(), 6000, 0);
          this.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 200, 1, true, false));
       }, SoundEvents.PANDA_BITE);
       return true;

@@ -4,7 +4,8 @@
   "entity_types": [
     "dwurdysharks:krill",
     "dwurdysharks:pilot_fish",
-    "dwurdysharks:remora"
+    "dwurdysharks:remora",
+    "dwurdysharks:shoal"
   ],
   "spawn_cost": {
     "energy_budget": 64.0,

@@ -23,6 +23,7 @@ import java.util.concurrent.locks.LockSupport;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 import javax.annotation.Nullable;
+import net.minecraft.advancements.Advancement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -42,6 +43,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.RandomSequences;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
@@ -58,6 +60,8 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.attributes.DefaultAttributes;
 import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.WrappedGoal;
 import net.minecraft.world.entity.ai.targeting.TargetingConditions;
@@ -73,29 +77,28 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.alchemy.Potion;
+import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraft.world.level.storage.ServerLevelData;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.ForgeEventFactory;
-import net.minecraftforge.eventbus.api.EventPriority;
-import net.minecraft.advancements.Advancement;
-import net.minecraft.world.item.alchemy.PotionUtils;
-import net.minecraft.world.level.pathfinder.BlockPathTypes;
 import net.minecraftforge.common.brewing.BrewingRecipeRegistry;
+import net.minecraftforge.event.ForgeEventFactory;
 import net.minecraftforge.event.PlayLevelSoundEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
 import software.bernie.geckolib.core.animatable.GeoAnimatable;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.core.animation.RawAnimation;
+import software.bernie.geckolib.core.object.PlayState;
 
 /**
  * Writes down everything about the mod that a player, a world or another mod can notice, as plain text: ids, numbers,
@@ -130,6 +133,16 @@ final class BehaviourRecorder {
       this.land = Vec3.atBottomCenterOf(land);
    }
 
+   private void forgetLootDice() {
+      try {
+         Field sequences = RandomSequences.class.getDeclaredField("sequences");
+         sequences.setAccessible(true);
+         ((Map<?, ?>)sequences.get(this.level.getRandomSequences())).clear();
+      } catch (ReflectiveOperationException problem) {
+         throw new IllegalStateException(problem);
+      }
+   }
+
    List<String> record() {
       Consumer<PlayLevelSoundEvent.AtPosition> atPosition = this::heard;
       Consumer<PlayLevelSoundEvent.AtEntity> atEntity = this::heard;
@@ -138,6 +151,8 @@ final class BehaviourRecorder {
       List<Entity> leftovers = new ArrayList<>();
       this.level.getAllEntities().forEach(leftovers::add);
       leftovers.forEach(Entity::discard);
+      // Every loot table has dice of its own, which the tests before may have thrown.
+      this.forgetLootDice();
       // Some things happen every so many ticks of the world, and cooldowns are saved as a time.
       long time = this.level.getGameTime();
       ((ServerLevelData)this.level.getLevelData()).setGameTime(TIME);
@@ -778,7 +793,7 @@ final class BehaviourRecorder {
             TamableAnimal tame = (TamableAnimal)this.place(type, this.water);
             tame.tame(this.survivalPlayer());
             report.add(attributes(tame).toString());
-            report.add(saved(tame).replaceAll("Owner:\\[I;[^]]*]", "Owner"));
+            report.add(saved(tame));
          });
       }
       this.happens("read back an old save", report -> {
@@ -986,6 +1001,9 @@ final class BehaviourRecorder {
    }
 
    private void attack(EntityType<? extends Mob> type) {
+      if (!DefaultAttributes.getSupplier(type).hasAttribute(Attributes.ATTACK_DAMAGE)) {
+         return;
+      }
       for (EntityType<? extends LivingEntity> victimType : List.<EntityType<? extends LivingEntity>>of(EntityType.IRON_GOLEM, EntityType.PLAYER)) {
          for (boolean wet : new boolean[]{true, false}) {
             this.happens("bites " + id(victimType) + (wet ? " in water" : " on land"), report -> {
@@ -1303,7 +1321,8 @@ final class BehaviourRecorder {
    }
 
    private static String clean(String text) {
-      return text.replaceAll("[\\w.$]+\\$\\$Lambda[^,;\\]\\s]*", "code").replaceAll("@[0-9a-f]+", "").replaceAll("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "uuid");
+      return text.replaceAll("[\\w.$]+\\$\\$Lambda[^,;\\]\\s]*", "code").replaceAll("@[0-9a-f]+", "").replaceAll("[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}", "uuid")
+         .replaceAll("Owner:\\[I;[^]]*]", "Owner");
    }
 
    private static String number(double value) {

@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "dwurdysharks:sardine",
+    "dwurdysharks:shoal",
+    "dwurdysharks:pilot_fish",
+    "dwurdysharks:krill",
+    "dwurdysharks:remora",
+    "dwurdysharks:angelshark",
+    "minecraft:cod",
+    "minecraft:salmon",
+    "minecraft:tropical_fish"
+  ]
+}

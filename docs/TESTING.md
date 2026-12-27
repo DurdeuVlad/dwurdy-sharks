@@ -37,7 +37,7 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 66 required tests passed` with no `(optional) ... failed` warnings.
+`All 92 required tests passed` with no `(optional) ... failed` warnings.
 
 CI runs the suite as
 `./gradlew runGameTestServer -PsharksStressSeconds=15 -PsharksTickBudgetScale=3`:
@@ -78,7 +78,8 @@ Required tests:
 | `behaviour` | the whole mod against the behaviour record of 1.6.1 |
 | `aggressive_off` / `aggressive_on` / `aggressive_whaleshark` / `aggressive_tamed` | `dwurdySharksAggressiveSharks` gamerule gating; filter feeders never target; tamed sharks never target owner |
 | `tamed_follow` | tamed sharks do not path to an owner standing on land |
-| `spawn_biomes` | `SpawnPlacements.checkSpawnRules` rejects river/swamp/plains, accepts ocean biomes; every biome carrying mod spawn data is in `dwurdysharks:shark_spawning_oceans` |
+| `spawn_biomes` | `SpawnPlacements.checkSpawnRules` rejects river/swamp/plains, accepts ocean biomes; every biome carrying mod spawn data is in `dwurdysharks:shark_spawning_oceans`, or in `dwurdysharks:shallows` for sea lions and leopard sharks |
+| `bens_features` | what came from Ben's Sharks 1.3.0: hiding, digging, dashing, leaping, rolling, minions, Seeking, Vortex, Mega Mouth, spawn chance and time, stats |
 | `dryout_once` | dryout effect applies exactly once after the 600-tick delay and counts down; `workQueue` stays flat while beached |
 | `cap` | natural spawns plateau at exactly `dwurdySharksLargeSharkLocalCap=8` out of 40 attempts; cancelled spawns never join the world |
 | `cap_exemptions` | tamed, named, and persistence-required sharks bypass the cap; a 9th wild shark is rejected |

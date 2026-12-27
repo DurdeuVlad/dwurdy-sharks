@@ -19,7 +19,13 @@
     "dwurdysharks:nurse_shark",
     "dwurdysharks:tiger_shark",
     "dwurdysharks:whale_shark",
-    "dwurdysharks:whitetip_shark"
+    "dwurdysharks:whitetip_shark",
+    "dwurdysharks:angelshark",
+    "dwurdysharks:goblin_shark",
+    "dwurdysharks:leopard_shark",
+    "dwurdysharks:megamouth_shark",
+    "dwurdysharks:sawshark",
+    "dwurdysharks:thresher_shark"
   ],
   "spawn_cost": {
     "energy_budget": 24.0,

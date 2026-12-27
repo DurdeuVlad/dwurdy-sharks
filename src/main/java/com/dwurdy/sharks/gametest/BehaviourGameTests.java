@@ -20,6 +20,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.phys.AABB;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -58,6 +59,13 @@ public class BehaviourGameTests {
          build(level, Blocks.STONE.defaultBlockState(), Blocks.WATER.defaultBlockState());
          level.setBlockAndUpdate(LAMP, Blocks.SEA_LANTERN.defaultBlockState());
       }).thenWaitUntil(() -> {
+         // Animals look for a way beyond the tank too, and a chunk that is still loading looks empty and dark to them.
+         for (int x = -CHUNKS; x <= CHUNKS; x++) {
+            for (int z = -CHUNKS; z <= CHUNKS; z++) {
+               LevelChunk chunk = level.getChunkSource().getChunkNow(x, z);
+               helper.assertTrue(chunk != null && chunk.isLightCorrect(), "chunk " + x + " " + z + " is not ready");
+            }
+         }
          // Light is worked out on another thread, and some animals only spawn where it is bright.
          helper.assertTrue(level.getBrightness(LightLayer.BLOCK, WATER) == 13 && level.getBrightness(LightLayer.SKY, WATER) == 0,
             "the light in the tank is not settled");
