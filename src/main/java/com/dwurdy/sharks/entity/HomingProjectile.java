@@ -3,6 +3,7 @@ package com.dwurdy.sharks.entity;
 import com.dwurdy.sharks.init.DwurdySharksConfig;
 import java.util.function.Predicate;
 import javax.annotation.Nullable;
+import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -23,6 +24,7 @@ import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
@@ -179,11 +181,16 @@ public abstract class HomingProjectile extends AbstractArrow implements ItemSupp
 
    @Override
    protected void doKnockback(LivingEntity victim, DamageSource source) {
-      double strength = this.knockback * 0.6 * Math.max(0.0, 1.0 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
+      double strength = (this.knockback + this.enchantedKnockback(victim, source)) * 0.6 * Math.max(0.0, 1.0 - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
       Vec3 push = this.getDeltaMovement().multiply(1.0, 0.0, 1.0).normalize().scale(strength);
       if (push.lengthSqr() > 0.0) {
          victim.push(push.x, 0.1, push.z);
       }
+   }
+
+   private float enchantedKnockback(LivingEntity victim, DamageSource source) {
+      ItemStack weapon = this.getWeaponItem();
+      return weapon != null && this.level() instanceof ServerLevel level ? EnchantmentHelper.modifyKnockback(level, weapon, victim, source, 0.0F) : 0.0F;
    }
 
    // ---- looks ----

@@ -32,7 +32,7 @@ import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.RawAnimation;
 
 /** The blacktip reef shark, small enough for a bucket. */
-public class BlacktipReefSharkEntity extends BreedingShark {
+public class BlacktipReefSharkEntity extends BreedingAnimal {
    private static final BucketSlots BUCKET_SLOTS = new BucketSlots(
       SynchedEntityData.defineId(BlacktipReefSharkEntity.class, EntityDataSerializers.INT),
       SynchedEntityData.defineId(BlacktipReefSharkEntity.class, EntityDataSerializers.STRING),

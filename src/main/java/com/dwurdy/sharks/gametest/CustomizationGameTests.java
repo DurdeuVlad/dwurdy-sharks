@@ -166,13 +166,14 @@ public class CustomizationGameTests {
 
    @GameTest(template = POOL, batch = BATCH, timeoutTicks = 200)
    public static void commandChangesEverySetting(GameTestHelper helper) throws CommandSyntaxException {
-      helper.assertTrue(ConfigKeys.all().size() > 130, "only " + ConfigKeys.all().size() + " settings found");
+      helper.assertTrue(ConfigKeys.all().size() > 220, "only " + ConfigKeys.all().size() + " settings found");
       for (ConfigKeys.Key key : ConfigKeys.all()) {
          Object initial = key.spec().getDefault();
          String other = initial instanceof Boolean flag ? String.valueOf(!flag)
             : initial instanceof Integer number ? String.valueOf(key.spec().test(number + 1) ? number + 1 : number - 1)
             : initial instanceof Double number ? String.valueOf(number + 0.5)
-            : "minecraft:the_end";
+            : key.isList() ? "minecraft:the_end"
+            : "day";
          run(helper, "set " + key.path() + " " + other);
          helper.assertTrue(key.isChanged(), key.path() + " did not change to " + other);
          run(helper, "get " + key.path());

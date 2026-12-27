@@ -17,6 +17,10 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 public class AnimalRenderer<T extends LivingEntity & OceanAnimal> extends GeoEntityRenderer<T> {
    private static final float YOUNG_SCALE = 0.5F;
    private float scale = 1.0F;
+   private float youngScale = YOUNG_SCALE;
+   @Nullable
+   private String famousName;
+   private float famousScale;
    private boolean fallsOver = true;
 
    /** @param model file name of the shape and its animations */
@@ -41,6 +45,29 @@ public class AnimalRenderer<T extends LivingEntity & OceanAnimal> extends GeoEnt
       return this;
    }
 
+   /** @param texture how the young look, whatever texture their parents have */
+   public AnimalRenderer<T> young(String texture) {
+      ((AnimalModel<T>) this.getGeoModel()).drawYoungWith(texture);
+      return this;
+   }
+
+   public AnimalRenderer<T> young(String texture, float scale) {
+      this.youngScale = scale;
+      return this.young(texture);
+   }
+
+   /** A single animal that is known by name: a name tag makes any of its kind look like it. */
+   public AnimalRenderer<T> famous(String name, float scale) {
+      this.famousName = name;
+      this.famousScale = scale;
+      return this;
+   }
+
+   public AnimalRenderer<T> famous(String name, float scale, String texture) {
+      ((AnimalModel<T>) this.getGeoModel()).drawNamedWith(name, texture);
+      return this.famous(name, scale);
+   }
+
    public AnimalRenderer<T> glow(String texture) {
       this.addRenderLayer(new GlowLayer<>(this, texture));
       return this;
@@ -60,7 +87,9 @@ public class AnimalRenderer<T extends LivingEntity & OceanAnimal> extends GeoEnt
    @Override
    public void preRender(PoseStack pose, T animal, BakedGeoModel model, @Nullable MultiBufferSource buffers, @Nullable VertexConsumer buffer,
       boolean isReRender, float partialTick, int light, int overlay, int color) {
-      this.withScale(animal.isBaby() ? this.scale * YOUNG_SCALE : this.scale);
+      float size = animal.isBaby() ? this.scale * this.youngScale : this.scale;
+      boolean famous = this.famousName != null && animal.hasCustomName() && animal.getCustomName().getString().equals(this.famousName);
+      this.withScale(famous ? size * this.famousScale : size);
       super.preRender(pose, animal, model, buffers, buffer, isReRender, partialTick, light, overlay, color);
    }
 

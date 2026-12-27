@@ -5,6 +5,7 @@ import com.dwurdy.sharks.entity.behavior.BoatRamming;
 import com.dwurdy.sharks.entity.behavior.Despawn;
 import com.dwurdy.sharks.entity.behavior.Dryout;
 import com.dwurdy.sharks.entity.behavior.EatDroppedFood;
+import com.dwurdy.sharks.entity.behavior.Flopping;
 import com.dwurdy.sharks.entity.behavior.GuardianAlarm;
 import com.dwurdy.sharks.init.DwurdySharksModMobEffects;
 import javax.annotation.Nullable;
@@ -128,6 +129,7 @@ public abstract class SwimmingAnimal extends PathfinderMob implements OceanAnima
       super.baseTick();
       if (!this.level().isClientSide()) {
          this.behave();
+         Flopping.tick(this);
          BoatRamming.leaveBoat(this);
       }
    }

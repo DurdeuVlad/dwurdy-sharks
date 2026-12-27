@@ -3,22 +3,27 @@ package com.dwurdy.sharks.entity;
 import com.dwurdy.sharks.entity.ai.BiteGoal;
 import com.dwurdy.sharks.entity.ai.HuntPlayersGoal;
 import com.dwurdy.sharks.entity.ai.HuntPreyGoal;
+import com.dwurdy.sharks.entity.ai.Leap;
 import com.dwurdy.sharks.entity.ai.OceanGoals;
 import com.dwurdy.sharks.entity.behavior.BoatRamming;
 import com.dwurdy.sharks.entity.behavior.Dryout;
 import com.dwurdy.sharks.entity.behavior.EatDroppedFood;
+import com.dwurdy.sharks.entity.behavior.EntityCooldown;
 import com.dwurdy.sharks.entity.behavior.Nearby;
 import com.dwurdy.sharks.entity.behavior.SharkFeeding;
 import com.dwurdy.sharks.entity.behavior.SharkLoot;
+import com.dwurdy.sharks.init.DwurdySharksConfig;
 import com.dwurdy.sharks.init.DwurdySharksEntityTypeTags;
 import com.dwurdy.sharks.init.DwurdySharksModItems;
 import com.dwurdy.sharks.init.DwurdySharksModMobEffects;
+import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
@@ -29,6 +34,7 @@ import net.minecraft.world.entity.monster.ElderGuardian;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.RawAnimation;
 
@@ -37,6 +43,9 @@ public class MakoSharkEntity extends SwimmingAnimal {
    private static final RawAnimation FALL = Animations.loop("fall");
    private static final int CHASE_INTERVAL_TICKS = 10;
    private static final double CHASE_SIDE = 24.0;
+   private static final String BREACH_COOLDOWN = "dwurdysharks_breach_until";
+   private static final int BREACH_COOLDOWN_TICKS = 300;
+   private static final double BREACH_RANGE = 24.0;
 
    public MakoSharkEntity(EntityType<MakoSharkEntity> type, Level level) {
       super(type, level, 3);
@@ -81,8 +90,24 @@ public class MakoSharkEntity extends SwimmingAnimal {
    protected void behave() {
       Dryout.tick(this);
       this.chaseBarracuda();
+      this.breach();
       EatDroppedFood.tick(this);
       BoatRamming.tick(this);
+   }
+
+   /** Just below the surface it leaps out of the water at a target above it, a player in a boat for example. */
+   private void breach() {
+      LivingEntity target = this.getTarget();
+      if (target == null || !this.isInWater() || !DwurdySharksConfig.MAKOS_BREACH.get() || !this.closerThan(target, BREACH_RANGE)) {
+         return;
+      }
+      double height = target.getY() - this.getY();
+      Vec3 motion = this.getDeltaMovement();
+      if (height > 1.0 && height < 8.0 && motion.horizontalDistanceSqr() > 1.0E-4
+         && this.level().isEmptyBlock(BlockPos.containing(this.getX(), this.getY() + 1.2, this.getZ()))
+         && EntityCooldown.tryStart(this, BREACH_COOLDOWN, BREACH_COOLDOWN_TICKS)) {
+         Leap.at(this, target, Math.max(0.6, motion.horizontalDistance() * 2.0), 1.3);
+      }
    }
 
    private void chaseBarracuda() {

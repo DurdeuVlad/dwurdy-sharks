@@ -51,6 +51,7 @@ public final class ConfiguredAttributes {
    }
 
    private static void apply(LivingEntity living) {
+      BensSharksStats.apply(living);
       applySpeed(living);
       applyHealth(living);
       applyAggroRange(living);

@@ -17,6 +17,7 @@ import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.ItemStack;
@@ -147,6 +148,23 @@ public abstract class TameableShark extends TamableAnimal implements OceanAnimal
    /** Turns on whoever hurt the owner. */
    protected final class DefendOwnerGoal extends OwnerHurtByTargetGoal {
       public DefendOwnerGoal() {
+         super(TameableShark.this);
+      }
+
+      @Override
+      public boolean canUse() {
+         return super.canUse() && TameableShark.this.isTargetFairGame();
+      }
+
+      @Override
+      public boolean canContinueToUse() {
+         return super.canContinueToUse() && TameableShark.this.isTargetFairGame();
+      }
+   }
+
+   /** Joins in when the owner attacks something. */
+   protected final class HelpOwnerGoal extends OwnerHurtTargetGoal {
+      public HelpOwnerGoal() {
          super(TameableShark.this);
       }
 

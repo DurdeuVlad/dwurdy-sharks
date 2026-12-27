@@ -5,6 +5,7 @@ import com.dwurdy.sharks.init.DwurdySharksModSounds;
 import com.google.common.base.Suppliers;
 import java.util.Map;
 import java.util.function.Supplier;
+import net.minecraft.client.Minecraft;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -27,6 +28,9 @@ public record BiteSound(SoundEvent sound, float volume, float pitch) {
          Map.entry(DwurdySharksModEntities.BLACKTIP_REEF_SHARK.get(), small),
          Map.entry(DwurdySharksModEntities.BONNETHEAD_SHARK.get(), small),
          Map.entry(DwurdySharksModEntities.NURSE_SHARK.get(), small),
+         Map.entry(DwurdySharksModEntities.LEOPARD_SHARK.get(), small),
+         Map.entry(DwurdySharksModEntities.GOBLIN_SHARK.get(), new BiteSound(chomp, 0.7F, -0.1F)),
+         Map.entry(DwurdySharksModEntities.SHARK_MINION.get(), new BiteSound(chomp, 0.7F, 3.0F)),
          Map.entry(DwurdySharksModEntities.BLUE_SHARK.get(), sleek),
          Map.entry(DwurdySharksModEntities.GREENLAND_SHARK.get(), sleek),
          Map.entry(DwurdySharksModEntities.BULL_SHARK.get(), new BiteSound(chomp, 0.7F, 1.1F)),

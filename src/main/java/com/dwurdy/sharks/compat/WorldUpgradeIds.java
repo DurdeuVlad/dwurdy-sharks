@@ -1,6 +1,7 @@
 package com.dwurdy.sharks.compat;
 
 import java.util.List;
+import net.minecraft.client.Minecraft;
 
 /**
  * Entities and block entities that Minecraft's world upgrade has to know, see {@code WorldUpgradeEntitiesMixin}.
@@ -16,7 +17,10 @@ public final class WorldUpgradeIds {
       "dwurdysharks:land_shark", "dwurdysharks:lemon_shark", "dwurdysharks:mako_shark", "dwurdysharks:megalodon",
       "dwurdysharks:nurse_shark", "dwurdysharks:pilot_fish", "dwurdysharks:remora", "dwurdysharks:roll_particle",
       "dwurdysharks:seeker_shark_projectile", "dwurdysharks:seeking_arrow", "dwurdysharks:thalassoger", "dwurdysharks:tiger_shark",
-      "dwurdysharks:whale_shark", "dwurdysharks:whitetip_shark"
+      "dwurdysharks:whale_shark", "dwurdysharks:whitetip_shark",
+      "dwurdysharks:angelshark", "dwurdysharks:goblin_shark", "dwurdysharks:leopard_shark", "dwurdysharks:megamouth_shark",
+      "dwurdysharks:mutated_egg_projectile", "dwurdysharks:sardine", "dwurdysharks:sawshark", "dwurdysharks:sea_lion",
+      "dwurdysharks:shark_minion", "dwurdysharks:shoal", "dwurdysharks:thresher_shark"
    );
    /** All of them hold items. */
    public static final List<String> BLOCK_ENTITIES = List.of(
@@ -24,8 +28,7 @@ public final class WorldUpgradeIds {
    );
 
    /**
-    * The same for worlds of Ben's Sharks, all versions up to 1.3.0. The mobs we do not have are in the list too: they
-    * are lost, but everything around them must not be.
+    * The same for worlds of Ben's Sharks, all versions up to 1.3.0.
     */
    public static final List<String> BENS_ENTITIES = List.of(
       "benssharks:angelshark", "benssharks:axodile", "benssharks:barracuda", "benssharks:basking_shark",
