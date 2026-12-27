@@ -296,6 +296,10 @@ public class DwurdySharksGameTests {
             double budget = tickBudget(target > 200 ? 75.0 : 50.0);
             helper.assertTrue(p95 < budget, tag + " P95 tick " + fmt(p95) + " ms exceeded " + fmt(budget) + " ms budget");
             rules.getRule(GameRules.RULE_MAX_ENTITY_CRAMMING).set(prevCramming, level.getServer());
+            // The crowd pushes some of its own out of the pool, and those would swim into the next test.
+            for (Mob mob : level.getEntitiesOfClass(Mob.class, helper.getBounds().inflate(64.0), e -> DwurdySharksConfig.isModEntity(e.getType()))) {
+               mob.discard();
+            }
             helper.succeed();
          }
       });

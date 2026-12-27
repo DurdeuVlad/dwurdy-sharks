@@ -1,5 +1,6 @@
 package com.dwurdy.sharks.entity.ai;
 
+import java.lang.ref.WeakReference;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.world.entity.LivingEntity;
@@ -16,7 +17,8 @@ final class Surroundings {
    private int users;
    private long searchedAt = -1;
    private AABB searched;
-   private List<LivingEntity> found = List.of();
+   /** Weak, so that an animal that stopped thinking, in a chunk nobody is near, does not keep others in memory that are long gone. */
+   private WeakReference<List<LivingEntity>> found = new WeakReference<>(null);
 
    private Surroundings(PathfinderMob mob, double distance) {
       this.mob = mob;
@@ -38,8 +40,7 @@ final class Surroundings {
    }
 
    boolean contain(Class<? extends LivingEntity> type, Predicate<LivingEntity> filter) {
-      this.search();
-      for (LivingEntity other : this.found) {
+      for (LivingEntity other : this.search()) {
          if (type.isInstance(other) && filter.test(other)) {
             return true;
          }
@@ -47,14 +48,17 @@ final class Surroundings {
       return false;
    }
 
-   private void search() {
+   private List<LivingEntity> search() {
       long now = this.mob.level().getGameTime();
       // As wide and as flat as the area Minecraft's own goal looks at.
       AABB area = this.mob.getBoundingBox().inflate(this.distance, 3.0, this.distance);
-      if (now != this.searchedAt || !area.equals(this.searched)) {
+      List<LivingEntity> current = this.found.get();
+      if (current == null || now != this.searchedAt || !area.equals(this.searched)) {
          this.searchedAt = now;
          this.searched = area;
-         this.found = this.mob.level().getEntitiesOfClass(LivingEntity.class, area, other -> other != this.mob);
+         current = this.mob.level().getEntitiesOfClass(LivingEntity.class, area, other -> other != this.mob);
+         this.found = new WeakReference<>(current);
       }
+      return current;
    }
 }
