@@ -37,7 +37,7 @@ registers the full regression + stress suite. Run it with:
 
 Each test runs in its own GameTest batch, so scenarios do not execute
 concurrently in the same world. The run passes when the log reports
-`All 63 required tests passed` with no `(optional) ... failed` warnings.
+`All 66 required tests passed` with no `(optional) ... failed` warnings.
 
 CI runs the suite as
 `./gradlew runGameTestServer -PsharksStressSeconds=15 -PsharksTickBudgetScale=3`:
@@ -85,6 +85,7 @@ Required tests:
 | `cap_abuse` | 2,000-attempt spawn storm plateaus at 8, post-storm P95 < 50 ms, no workQueue growth |
 | `cap_disabled` | `dwurdySharksLargeSharkLocalCap=0` disables enforcement, 150/150 spawn, heap is reclaimed after despawn+GC |
 | `customization` | every setting can be set and reset by `/dwurdysharks config`, defaults match older versions, each 1.6.0 switch works, loot tables give what was fixed in code before |
+| `bens_sharks` | worlds of Ben's Sharks: an old plush keeps what is inside, the game rule and advancements come over |
 | `despawn` | wild shark despawns past 128 blocks; tamed shark persists |
 
 Optional (timed) stress profiles: each runs at least
@@ -144,16 +145,15 @@ curl and python3):
 ./gradlew build
 tools/ci-production-boot.sh 47.4.32 4.8.6     # newest Forge + GeckoLib
 tools/ci-production-boot.sh 47.1.0 4.4.9      # oldest supported
-pip install nbtlib
 tools/ci-legacy-migration.sh build/production-boot/forge-47.4.32-geckolib-4.8.6
 ```
 
 `ci-production-boot.sh` installs the official Forge server, adds GeckoLib and
 the release jar, summons every mod mob into water over RCON, applies effects,
 lets the server tick for a minute and fails on any crash report, error line or
-mod stack trace. `ci-legacy-migration.sh` saves a named shark, a shark plush
-block and a chest of shark teeth, rewrites the world to `benssharks:*` ids
-(`tools/legacy_world_rewrite.py`), reloads it and requires all three back.
+mod stack trace. `ci-legacy-migration.sh` opens a world made
+with the real Ben's Sharks 1.3.0 (`tools/fixtures`) twice and requires its mobs, blocks, items,
+Serrated enchantment and game rule back.
 
 For an interactive client check, start one of those servers and run
 `./gradlew runClient "-PclientArgs=--quickPlayMultiplayer 127.0.0.1:25565 --username Tester"`
@@ -172,9 +172,9 @@ Run a dedicated test world with the built jar and GeckoLib 4.x installed.
    not turn a wild shark into a permanently persistent entity.
 
 The regression is fixed in the entity persistence paths. As of 1.3.0 the mod
-id is `dwurdysharks` (previously `benssharks`). On this 1.20.1 branch, worlds
-saved with `benssharks:*` ids are remapped on load (see Production server
-checks); still test upgrades on a backup copy.
+id is `dwurdysharks` (previously `benssharks`). Since 1.7.0 worlds saved with
+`benssharks:*` ids open on every supported Minecraft version (`compat/LegacyBensSharksIds.java`);
+still test upgrades on a backup copy.
 
 ## Release evidence
 

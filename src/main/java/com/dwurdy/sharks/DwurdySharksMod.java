@@ -1,6 +1,7 @@
 package com.dwurdy.sharks;
 
 import com.dwurdy.sharks.command.ConfigEdits;
+import com.dwurdy.sharks.compat.LegacyBensSharksIds;
 import com.dwurdy.sharks.init.DwurdySharksConfig;
 import com.dwurdy.sharks.init.DwurdySharksModBiomeModifiers;
 import com.dwurdy.sharks.init.DwurdySharksModBlockEntities;
@@ -56,6 +57,7 @@ public class DwurdySharksMod {
       DwurdySharksModLootModifiers.REGISTRY.register(modEventBus);
       DwurdySharksModPotions.REGISTRY.register(modEventBus);
       DwurdySharksModMobEffects.REGISTRY.register(modEventBus);
+      modEventBus.addListener(LegacyBensSharksIds::aliasBlockEntities);
       DwurdySharksModGameRules.register();
       modEventBus.addListener(DwurdySharksMod::registerDispenserBehaviors);
    }

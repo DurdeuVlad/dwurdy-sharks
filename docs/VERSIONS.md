@@ -19,8 +19,8 @@ No Fabric build and no other Minecraft version is claimed.
 - `tools/ci-production-boot.sh`: the release jar on the official Forge 1.20.1 dedicated server
   (oldest and newest supported Forge and GeckoLib), every mod mob summoned and ticked over RCON,
   zero error lines allowed.
-- `tools/ci-legacy-migration.sh`: a world rewritten to `benssharks` ids loads with its shark,
-  block and item intact.
+- `tools/ci-legacy-migration.sh`: a world made with Ben's Sharks 1.3.0 loads with its mobs,
+  blocks, items and game rule intact.
 - All `tools/verify-*.ps1` static guards.
 
 The 1.20.1 build uses ModDevGradle's `legacyforge` plugin against NeoForged's 1.20.1 Forge

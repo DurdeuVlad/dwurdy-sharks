@@ -129,9 +129,8 @@ jobs:
           chmod +x tools/ci-production-boot.sh
           tools/ci-production-boot.sh '${{ matrix.forge }}' '${{ matrix.geckolib }}' "$RUNNER_TEMP/server"
 
-      - name: Load a Ben's Sharks (benssharks ids) world
+      - name: Load a world made with Ben's Sharks
         run: |
-          python3 -m pip install --quiet nbtlib
           chmod +x tools/ci-legacy-migration.sh
           tools/ci-legacy-migration.sh "$RUNNER_TEMP/server"
 

@@ -1,8 +1,10 @@
-![Dwurdy Sharks](https://media.forgecdn.net/attachments/2448/276/banner-png.png)
+![Dwurdy Sharks](https://media.forgecdn.net/attachments/2492/105/banner-versions-png.png)
 
-**All the sharks, maintained.** Dwurdy Sharks fills your oceans with 23 creatures, from the Megalodon and the Great White down to krill, plus shark-tooth gear, Jagged armor and food. It is a community-maintained fork of Ben's Sharks for NeoForge 1.21.1, rebuilt to run on busy servers and big modpacks.
+**All the sharks, maintained.** Dwurdy Sharks fills your oceans with 23 creatures, from the Megalodon and the Great White down to krill, plus shark-tooth gear, Jagged armor and food. It is a community-maintained fork of Ben's Sharks for Minecraft 26.1.2, 1.21.1 and 1.20.1, rebuilt to run on busy servers and big modpacks.
 
 > **Credit where it's due:** Dwurdy Sharks is an independent maintenance fork of [Ben's Sharks](https://github.com/PaoloBen/BensSharks) by benndevs / PaoloBen. It is not the original project and is not endorsed by its author. Please support the original on [CurseForge](https://www.curseforge.com/minecraft/mc-mods/bens-sharks) and [Modrinth](https://modrinth.com/mod/bens-sharks).
+
+> **Made with MCreator:** Ben's Sharks was created with [MCreator](https://mcreator.net/), and Dwurdy Sharks grew out of that code. We have since rewritten the generated code by hand.
 
 ## A whole ocean of life
 
@@ -19,9 +21,27 @@
 *   **Wild sharks despawn again.** The upstream 1.21 build kept every large shark loaded forever ([issue #7](https://github.com/PaoloBen/BensSharks/issues/7)). Here wild sharks despawn like vanilla water mobs, while tamed, named and bucket-released ones stay.
 *   **Sharks stay in the ocean.** Natural spawns are limited to the `dwurdysharks:shark_spawning_oceans` biome tag, so no more bull sharks in rivers. Datapacks and modded biomes can extend the tag.
 *   **Spawn caps that hold.** Local and whole-dimension caps for large sharks and small fish. A 2,000-attempt spawn storm settled at 8 admitted sharks.
-*   **Tune everything.** `dwurdysharks-server.toml` has per-species spawn switches, damage, speed and max health per species, global multipliers, despawn distance, dryout timing, item eating, aggro range, and an opt-in mode where large sharks ram occupied boats until they break.
+*   **Make it your own, without code.** Every setting can be changed while the server runs with `/dwurdysharks config`, or in one commented file. See below.
 *   **Shader friendly.** Sharks render correctly with shader packs such as Iris.
 *   **Translated:** English, Spanish and Simplified Chinese.
+
+## Customize it
+
+`/dwurdysharks config` lists, explains, changes and resets every setting, in game, from the console or from a command block. It is for operators, or for anyone with the permission `dwurdysharks.config`. Some things you can decide:
+
+*   **Land mines:** spare blocks, change the power and the fuse, or switch them off.
+*   **Danger:** which species hunt players, how hard they bite, and how bleeding works.
+*   **Oceans:** which species spawn, how many, and in which dimensions they never do.
+*   **Every species:** damage, speed and maximum health.
+*   **Taming, feeding and trading:** the chance to tame, the wait between feedings, and the price of the Shark Plush.
+*   **Loot:** what sharks drop, or give you when fed, comes from loot tables, so a datapack can replace it.
+
+The defaults are the normal way to play. The settings are in `dwurdysharks-server.toml`:
+
+| Minecraft | File | What a modpack ships |
+| --- | --- | --- |
+| 26.1.2 and 1.21.1 | <code>config/</code> | the same file |
+| 1.20.1 | <code>serverconfig/</code> inside the world folder | <code>defaultconfigs/dwurdysharks-server.toml</code> |
 
 ## Game rules
 
@@ -34,17 +54,30 @@
 | <code>dwurdySharksEnforceCapForManualSpawns</code> | true | Caps also apply to /summon, eggs and dispensers |
 | <code>dwurdySharksLargeSharkGlobalCap</code> / <code>AmbientFishGlobalCap</code> | -1 | Whole-dimension cap; -1 uses the config value |
 
+On Minecraft 26.1.2 the same rules are named <code>dwurdysharks:aggressive_sharks</code>, <code>dwurdysharks:large_shark_local_cap</code> and so on. Worlds from 1.21.1 and 1.20.1 keep their sharks, items and game rules when you move them to 26.1.2.
+
 Full reference: [game rules](https://github.com/DurdeuVlad/dwurdy-sharks/blob/master/docs/GAMERULES.md) and [config](https://github.com/DurdeuVlad/dwurdy-sharks/blob/master/docs/CONFIG.md).
 
 ## Requirements
 
-*   Minecraft 1.21.1 with NeoForge 21.1.x
-*   [GeckoLib 4.x](https://www.curseforge.com/minecraft/mc-mods/geckolib)
+*   Minecraft 26.1.2 with NeoForge 26.1.2.71 or newer and [GeckoLib](https://www.curseforge.com/minecraft/mc-mods/geckolib) 5.5.1 or newer
+*   Minecraft 1.21.1 with NeoForge 21.1.x and GeckoLib 4.x
+*   Minecraft 1.20.1 with Forge 47.x and GeckoLib 4.x
 *   Install on both the client and the server.
 
 ## Coming from Ben's Sharks?
 
-Since 1.3.0 this mod uses its own ID, `dwurdysharks`, so it can't read `benssharks:*` sharks, items and blocks from an old world. Back up your world, never load both jars together, and start a new world (or stay on Dwurdy Sharks 1.2.7, the last `benssharks`-ID build, from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases)). In 1.4.1 every game rule gained the `dwurdySharks` prefix; re-apply custom values under the new names.
+Bring your world with you. Since version 1.7.0, worlds made with Ben's Sharks open in Dwurdy Sharks on Minecraft 26.1.2, 1.21.1 and 1.20.1.
+
+1.  Back up your world.
+2.  Remove the Ben's Sharks jar and add the Dwurdy Sharks jar. Never load both together.
+3.  Start the game.
+
+Sharks keep their names, owners and health. Blocks, items in chests and inventories, enchantments, potions, advancements and the aggressive sharks game rule come along too. You can go straight from Minecraft 1.20.1 to a newer version.
+
+Animals that Ben's Sharks added in 1.2.7 and 1.3.0, such as the goblin shark, thresher shark and sea lion, are not in this mod, so they and their items disappear. Everything around them stays. If you already opened the world with an older Dwurdy Sharks on 1.21.1 or 26.1.2, start again from your backup. Once opened here, a world can't go back to Ben's Sharks.
+
+Coming from Dwurdy Sharks 1.4.0 or older? Version 1.4.1 gave every game rule the `dwurdySharks` prefix, so set your own values again under the new names.
 
 License: LGPL-3.0, the same as the original. Free to include in any modpack.
 
