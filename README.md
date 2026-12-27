@@ -29,11 +29,11 @@ Dwurdy Sharks is a community maintenance fork of **[Ben's Sharks](https://github
 
 | 🌊 Deep-sea content | 🛠️ Maintained lifecycle | 🔁 Safe upgrade path |
 | --- | --- | --- |
-| 26 registered marine entity types, shark-tooth gear, armor, plushies, and food | Wild sharks despawn normally; tamed sharks still persist | Own `dwurdysharks` mod ID since 1.3.0 |
+| 26 registered marine entity types, shark-tooth gear, armor, plushies, and food | Wild sharks despawn normally; tamed sharks still persist | Opens worlds made with Ben's Sharks |
 
 ## Download
 
-The latest release is **Dwurdy Sharks 1.6.2** for Minecraft 26.1.2 (NeoForge), 1.21.1 (NeoForge) and 1.20.1 (Forge). Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
+The latest release is **Dwurdy Sharks 1.7.0** for Minecraft 26.1.2 (NeoForge), 1.21.1 (NeoForge) and 1.20.1 (Forge). Get the tested jar from [GitHub Releases](https://github.com/DurdeuVlad/dwurdy-sharks/releases) or [CurseForge](https://www.curseforge.com/projects/1693295), and place it in your instance or server's `mods/` folder alongside the required dependencies.
 
 | Target | Status |
 | --- | --- |
@@ -95,14 +95,22 @@ Back up the world, update to Dwurdy Sharks 1.5.0 or newer on the old Minecraft v
 
 ### From Ben's Sharks
 
-Dwurdy Sharks replaces **Ben's Sharks** on Minecraft 1.21.1.
+Dwurdy Sharks 1.7.0 and newer open worlds made with **Ben's Sharks**, on Minecraft 1.20.1, 1.21.1 and 26.1.2. A Minecraft 1.20.1 world can go straight to a newer Minecraft version.
 
 1. Stop the game or server and make a world backup.
-2. Remove the Ben's Sharks jar from `mods/`.
-3. Add the Dwurdy Sharks jar.
-4. Keep the rest of the modpack unchanged and launch normally.
+2. Remove the Ben's Sharks jar from `mods/`. Never load both jars at the same time.
+3. Add the Dwurdy Sharks jar and keep GeckoLib.
+4. Launch normally.
 
-> **⚠️ Breaking change in 1.3.0:** the mod ID changed from `benssharks` to `dwurdysharks`. Worlds saved by Ben's Sharks or Dwurdy Sharks ≤1.2.8 contain `benssharks:*` entity, item, block, effect, and sound identifiers that this build does not resolve, so those objects will be missing after loading such a world under 1.3.0. **Back up your world first**, and do not load both jars at the same time.
+**What comes along:** sharks with their names, owners and health, placed blocks and what is inside them, items in chests, inventories, shulker boxes and bundles, enchantments including Serrated, potions and effects, the aggressive sharks game rule, and the advancements of players.
+
+**What is lost:** what we do not have. These are the animals Ben's Sharks added in 1.2.7 and 1.3.0 (angelshark, goblin shark, leopard shark, megamouth shark, sardine, sawshark, sea lion, shark minion and thresher shark) with their spawn eggs, buckets and food, the Seeking enchantment, the Mega Mouth and Vortex effects, and the Silverfish item of 1.2.4, which only creative mode had. Everything around them stays. A few animals had more health in those versions and get ours.
+
+**Good to know**
+
+- Use a world, or a backup, that was not opened with Dwurdy Sharks 1.3.0 to 1.6.0 on Minecraft 1.21.1 or 26.1.2. Those versions already dropped the old sharks and items from the places you visited.
+- An opened world is saved under our names, so it can't go back to Ben's Sharks. That is what the backup is for.
+- Tested with worlds from Ben's Sharks 1.1.3, 1.2.4.9, 1.2.6, 1.2.7.1 and 1.3.0. The very first versions, 1.0.0 and 1.0.1, used another mod ID and are not supported.
 
 ## Requirements
 

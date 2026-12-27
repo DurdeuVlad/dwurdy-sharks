@@ -61,10 +61,14 @@ public final class LegacyFrenzyRepair {
    private static boolean hadBrokenEffect(MinecraftServer server) {
       OldValues values = server.getDataStorage().get(OldValues.TYPE);
       if (values == null) {
-         values = OldValues.read(server.getWorldPath(LevelResource.ROOT).resolve("data").resolve(OldValues.FILE));
+         Path folder = server.getWorldPath(LevelResource.ROOT).resolve("data");
+         values = OldValues.read(folder.resolve(DwurdySharksMod.MODID + OldValues.FILE));
+         if (!values.used()) {
+            values = OldValues.read(folder.resolve(LegacyBensSharksIds.NAMESPACE + OldValues.FILE));
+         }
          server.getDataStorage().set(OldValues.TYPE, values);
       }
-      return values.swimSpeed != 0.0 || values.knockbackResistance != 0.0;
+      return values.used();
    }
 
    private static final class OldValues extends SavedData {
@@ -74,14 +78,18 @@ public final class LegacyFrenzyRepair {
       ).apply(instance, OldValues::new));
       private static final SavedDataType<OldValues> TYPE =
          new SavedDataType<>(Identifier.fromNamespaceAndPath(DwurdySharksMod.MODID, "mapvars"), () -> new OldValues(0.0, 0.0), CODEC);
-      /** Where Minecraft 1.21.1 kept the file. The world upgrade leaves files of mods where they are. */
-      private static final String FILE = "dwurdysharks_mapvars.dat";
+      /** Where Minecraft 1.21.1 kept the file, after the mod id. The world upgrade leaves files of mods where they are. */
+      private static final String FILE = "_mapvars.dat";
       private final double swimSpeed;
       private final double knockbackResistance;
 
       private OldValues(double swimSpeed, double knockbackResistance) {
          this.swimSpeed = swimSpeed;
          this.knockbackResistance = knockbackResistance;
+      }
+
+      private boolean used() {
+         return this.swimSpeed != 0.0 || this.knockbackResistance != 0.0;
       }
 
       private static OldValues read(Path file) {

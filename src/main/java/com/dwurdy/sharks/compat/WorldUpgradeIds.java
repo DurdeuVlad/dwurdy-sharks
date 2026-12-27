@@ -23,6 +23,26 @@ public final class WorldUpgradeIds {
       "dwurdysharks:land_mine", "dwurdysharks:land_mine_primed", "dwurdysharks:shark_plush_block"
    );
 
+   /**
+    * The same for worlds of Ben's Sharks, all versions up to 1.3.0. The mobs we do not have are in the list too: they
+    * are lost, but everything around them must not be.
+    */
+   public static final List<String> BENS_ENTITIES = List.of(
+      "benssharks:angelshark", "benssharks:axodile", "benssharks:barracuda", "benssharks:basking_shark",
+      "benssharks:blacktip_reef_shark", "benssharks:blue_shark", "benssharks:bonnethead_shark", "benssharks:bull_shark",
+      "benssharks:cookiecutter_shark", "benssharks:goblin_shark", "benssharks:greater_axodile", "benssharks:greatwhite_shark",
+      "benssharks:greatwhiteshark", "benssharks:greenland_shark", "benssharks:krill", "benssharks:land_shark",
+      "benssharks:lemon_shark", "benssharks:leopard_shark", "benssharks:mako_shark", "benssharks:megalodon",
+      "benssharks:megamouth_shark", "benssharks:mutated_egg_projectile", "benssharks:nurse_shark", "benssharks:pilot_fish",
+      "benssharks:remora", "benssharks:roll_particle", "benssharks:sardine", "benssharks:sawshark", "benssharks:sea_lion",
+      "benssharks:seeker_shark_projectile", "benssharks:seeking_arrow", "benssharks:shark_minion", "benssharks:shoal",
+      "benssharks:thalassoger", "benssharks:thresher_shark", "benssharks:tiger_shark", "benssharks:whale_shark",
+      "benssharks:whitetip_shark"
+   );
+   public static final List<String> BENS_BLOCK_ENTITIES = List.of(
+      "benssharks:land_mine", "benssharks:land_mine_primed", "benssharks:land_mine_stepped_on", "benssharks:shark_plush_block"
+   );
+
    private WorldUpgradeIds() {
    }
 }
