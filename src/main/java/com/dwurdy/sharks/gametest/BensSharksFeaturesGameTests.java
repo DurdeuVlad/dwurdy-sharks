@@ -263,6 +263,8 @@ public class BensSharksFeaturesGameTests {
       DwurdySharksGameTests.fillPool(helper);
       GreaterAxodileEntity axodile = helper.spawn(DwurdySharksModEntities.GREATER_AXODILE.get(), new Vec3(0.5, 7.0, 0.5));
       Mob victim = dummy(helper, 5.5, 7.0, 5.5);
+      // Else it now and then rolls after an animal of the test next door and falls off the roof.
+      axodile.targetSelector.removeAllGoals(goal -> true);
       boolean[] rolled = {false};
       helper.onEachTick(() -> {
          rolled[0] |= axodile.isRolling();
