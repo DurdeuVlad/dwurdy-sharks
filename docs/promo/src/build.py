@@ -34,7 +34,7 @@ cards=[
  ('01-title',title()),
  ('02-megalodon',F(R+'sh_megalodon.png',"Meet the Megalodon","The biggest predator in the ocean. Its bite has its own damage setting, and armor bypass is optional.")),
  ('03-greatwhite',F(R+'sh_greatwhite.png',"Great White","The classic predator. Hunts other sea life and fights back hard when hurt.")),
- ('04-lineup',F(R+'sh_lineup.png',"23 creatures, one mod","Great White, Tiger, Bull, Mako, Blue, Oceanic Whitetip, Lemon, Nurse, Greenland, Megalodon and many more.")),
+ ('04-lineup',F(R+'sh_lineup.png',"32 creatures, one mod","Great White, Tiger, Bull, Mako, Blue, Oceanic Whitetip, Lemon, Nurse, Greenland, Megalodon and many more.")),
  ('05-whaleshark',F(R+'sh_whaleshark.png',"Gentle giants","The Whale Shark cruises with Pilot Fish and Remora. Filter feeders never attack players.")),
  ('06-basking',F(R+'sh_basking.png',"Basking Sharks eat krill","Krill swarms feed the filter feeders and the fish that hunt them.")),
  ('07-reef',F(R+'sh_reef.png',"Life on the reef","Blacktip, Lemon and Bonnethead sharks share the reef with Nurse Sharks resting on the bottom.")),
@@ -54,7 +54,7 @@ cards=[
 O2='/tmp/promo/sharks/gallery/'
 import shutil; shutil.rmtree(O2,ignore_errors=True)
 J=[(*c,O2+f'gallery-{k}.png') for k,c in cards]
-B2=dict(BRAND,tagline='23 sea creatures, shark-tooth gear and food. Built for busy servers.')
+B2=dict(BRAND,tagline='32 sea creatures, shark-tooth gear and food. Built for busy servers.')
 J.append((*header_banner(B2,HERO),O2+'banner.png'))
 render_all(J)
 from PIL import Image
