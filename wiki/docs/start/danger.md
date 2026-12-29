@@ -3,7 +3,7 @@ title: Which ones bite?
 description: "Three kinds always hunt you. Three more attack when you touch them. The others only bite back."
 keywords: [attack, aggressive, danger, hostile, bite, bleeding, prey, safe]
 ---
-This is how it is with normal settings. On some servers the owner turned on the [game rule for aggressive sharks](../servers/rules.md#aggressive-sharks). Then 18 species hunt you on sight.
+With the [game rule for aggressive sharks](../servers/rules.md#aggressive-sharks), 18 species hunt you on sight.
 
 ## These always hunt you
 
@@ -15,7 +15,7 @@ This is how it is with normal settings. On some servers the owner turned on the 
 
 ## These attack when you touch them
 
-**[Bull shark](../animals/bull_shark.md)**, **[oceanic whitetip](../animals/whitetip_shark.md)** and **[megalodon](../animals/megalodon.md)**. Bump into one and you get the effect *Prey* for 3 seconds. All three attack whoever has it. So keep your distance, and feed a megalodon from as far away as your arm reaches.
+**[Bull shark](../animals/bull_shark.md)**, **[oceanic whitetip](../animals/whitetip_shark.md)** and **[megalodon](../animals/megalodon.md)**. Bump into one and you get the effect *Prey* for 3 seconds. All three attack whoever has it. Keep your distance, also when you feed a megalodon.
 
 ## This one attacks shiny armor
 

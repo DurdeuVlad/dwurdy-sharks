@@ -5,7 +5,7 @@ keywords: [start, beginner, guide, fish bucket, find sharks]
 ---
 ## Find a shark
 
-Sharks live in every ocean, so take a boat and sail out. They appear by themselves, also in worlds that you played before you installed the mod. What you meet depends on the water:
+Sharks live in every ocean, also in old worlds. What you meet depends on the water:
 
 - **Warm and lukewarm ocean:** tiger sharks, whitetips, nurse sharks, lemon sharks, whale sharks and many more. The best place to start.
 - **Plain ocean:** great whites, blue sharks, makos and nurse sharks.
@@ -17,7 +17,7 @@ Sharks live in every ocean, so take a boat and sail out. They appear by themselv
 
 - **A few Fish Buckets.** A shark takes one and gives you something for it.
 - **Raw cod**, about ten, to [tame](tame.md) a nurse shark.
-- **Water breathing.** Seagrass and coral hide a lot. A turtle shell or a Potion of Water Breathing buys you time. Later a shark gives you that itself.
+- **Water breathing.** A turtle shell or a Potion of Water Breathing.
 - **No metal armor** in the water. [Barracudas](../animals/barracuda.md) go for chainmail, iron, gold, diamond and netherite. Leather is safe.
 
 ## Make a Fish Bucket

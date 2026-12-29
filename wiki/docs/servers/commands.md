@@ -13,9 +13,9 @@ keywords: [disable axodile, spawn rate, turn off, remove, command, config, permi
 | `/dwurdysharks config add spawning.blockedDimensions minecraft:the_nether` | Adds something to a list |
 | `/dwurdysharks config remove spawning.blockedDimensions minecraft:the_nether` | Takes it out again |
 
-Press Tab to complete settings and values. The answer tells you when a change counts. Most count at once, also for sharks that already swim around. The command works in the chat, in the console and in command blocks.
+Press Tab to complete settings and values. The answer tells you when a change counts. Most count at once, also for sharks that are already there. The command works in the chat, in the console and in command blocks.
 
-[All settings](settings.md) explains what each one does.
+[All settings](settings.md)
 
 ## Who may use it
 

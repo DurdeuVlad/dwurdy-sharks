@@ -25,19 +25,19 @@ SPECIES = {
         also={"Let it give birth to a land shark": "Feed it an [Egg Capsule](start/tame/#a-land-shark). A [land shark](animals/land_shark/) hatches after about 11 minutes.",
               "Megalodon Tooth": "The tooth does not come from killing a megalodon. It appears when a megalodon kills a [greater axodile](animals/greater_axodile/). You need it for the [spetum](things/gear/#spetum)."}),
     "greatwhiteshark": dict(
-        group="hunters", short="The classic. It lives in the plain ocean and gives you Jaws for a bucket of fish.",
+        group="hunters", short="Lives in the plain ocean and gives you Jaws for a bucket of fish.",
         danger="calm",
         text=[CALM + RULE + " Its bite does 15 damage.",
               "It keeps away from megalodons, tiger sharks and dolphins."],
         feed=(FISH, "Jaws for 5 minutes. You also earn the advancement \"You're gonna need a bigger boat.\""),
         also={"Deep Blue": "Name a great white **Deep Blue** with a name tag. It gets its own skin and grows by a third."}),
     "tiger_shark": dict(
-        group="hunters", short="Trades a shark tooth for a bucket of fish. That makes it the way to your first weapon.",
+        group="hunters", short="Trades a shark tooth for a bucket of fish.",
         danger="calm", text=[CALM + RULE, "It eats nearly everything: turtles, dolphins, squid, sea lions, drowned, even guardians. It follows you when you hold raw cod, raw salmon or a Fish Bucket."],
         feed=(FISH, "One Shark Tooth. Four make a [Shark Tooth Club](things/gear/#shark-tooth-club), three make the tips of a [trident](things/gear/#a-trident-you-can-craft)."),
         also={"Kamakai": "Name a tiger shark **Kamakai** with a name tag and it grows by a fifth."}),
     "bull_shark": dict(
-        group="hunters", short="Short temper. Whoever bumps into it is prey.",
+        group="hunters", short="Attacks whoever bumps into it.",
         danger="touch",
         text=["Touch it and you are marked as Prey for 3 seconds. Bull sharks, megalodons and oceanic whitetips attack whoever carries that mark." + RULE,
               "It hunts almost anything that falls into the water, from horses and cows to pillagers and ravagers."],
@@ -47,7 +47,7 @@ SPECIES = {
         danger="touch",
         text=["Touch it and you are marked as Prey for 3 seconds. It bites whoever carries that mark." + RULE,
               "It is the only shark that hunts skeletons, zombies, piglins and witches."],
-        also={"Heads and emeralds": "What it kills drops something on top of the usual loot: a zombie head, skeleton skull, creeper head or piglin head from that monster, a turtle scute from a turtle and an emerald from a villager. So lead monsters into the water near a whitetip."}),
+        also={"Heads and emeralds": "What it kills drops something on top of the usual loot: a zombie head, skeleton skull, creeper head or piglin head from that monster, a turtle scute from a turtle and an emerald from a villager."}),
     "mako_shark": dict(
         group="hunters", short="The fastest shark. It leaps out of the water after its target.",
         danger="calm",
@@ -70,10 +70,10 @@ SPECIES = {
         group="hunters", short="Comes up from the deep cold ocean at night.",
         danger="calm", text=[CALM + RULE + " Its bite does 12 damage.", "It only appears at night and is rare."]),
     "greenland_shark": dict(
-        group="hunters", short="Slow, old and worth a visit: it gives you the Tide armor trim.",
+        group="hunters", short="Slow, and gives you the Tide armor trim.",
         danger="calm",
         text=["The slowest shark of all. " + CALM + RULE, "It likes rotten flesh and follows you when you hold some. It hunts zombies, husks, drowned, phantoms, horses and polar bears."],
-        feed=(FISH, "One **Tide armor trim template** and one Axoscute. You need the template for the [Maelstrom Bow](things/gear/#maelstrom-bow), and there is no other easy way to get it: in Minecraft it only drops from elder guardians, and only sometimes.")),
+        feed=(FISH, "One **Tide armor trim template** and one Axoscute. You need the template, which otherwise only drops from elder guardians, and only sometimes.")),
     "thresher_shark": dict(
         group="hunters", short="Hits with its tail. Feed it and you can dash through the water.",
         danger="calm",
@@ -88,7 +88,7 @@ SPECIES = {
         feed=(KRILL, "Conduit Power III for 5 minutes: you breathe, see and dig under water."),
         breed="Krill"),
     "basking_shark": dict(
-        group="giants", short="A slow giant that swallows krill. Its gift pulls treasure towards you.",
+        group="giants", short="A slow giant that swallows krill. Its gift pulls items towards you.",
         danger="peace",
         text=["It swims after krill with its mouth open and never bites anyone. It follows you when you hold a Krill Bucket."],
         feed=(KRILL, "Resistance III and Vortex, both for 5 minutes. With Vortex, items and experience in the water within 8 blocks drift to you, and you gather one point of experience every second while you are in the water.")),
@@ -105,7 +105,7 @@ SPECIES = {
         also={"What a tame one does": "While you are in the water it swims to you, keeps up with you and attacks who attacks you or whom you attack. Touch it and you get Regeneration."}),
     "leopard_shark": dict(
         group="small", short="A pet you can carry in a bucket.",
-        danger="calm", text=["It lives along beaches and in mangrove swamps too, so you can find one without a boat." + RULE + " A tame one never hunts its owner."],
+        danger="calm", text=["It also lives along beaches and in mangrove swamps." + RULE + " A tame one never hunts its owner."],
         tame="Raw Cod", breed="Raw Cod", bucket=True,
         also={"What a tame one does": "It follows you in the water and fights at your side. Click it with an empty hand and it stays where it is, click again and it follows. In a bucket it keeps its name, its health and its owner."}),
     "blacktip_reef_shark": dict(
@@ -125,7 +125,7 @@ SPECIES = {
         feed=(FISH, "It digs up one item of a warm ocean ruin, the kind you brush out of suspicious sand. It needs sand or gravel nearby. If there is none, it says so and you keep the bucket."),
         picture=("dig", "It pushes its nose into the sand. This time an emerald comes out.", "An angelshark digs in the sand beside a diver, an emerald lies next to it")),
     "cookiecutter_shark": dict(
-        group="small", short="Tiny and nasty. It clings to its victim and drains it.",
+        group="small", short="Clings to its victim and drains it.",
         danger="calm",
         text=["It bites round pieces out of nearly every big animal in the sea. It clings to its victim for 10 seconds and hurts it all the time." + RULE],
         picture=("cling", "The moment of the bite. Right after it you no longer see the shark, only the effect Parasite.", "A cookiecutter shark bites a diver in the back"),
@@ -142,7 +142,7 @@ SPECIES = {
     "barracuda": dict(
         group="others", short="Fast, always hungry, and drawn to shiny armor.",
         danger="armor",
-        text=["**Metal glitters under water.** A barracuda within 8 blocks attacks whoever wears chainmail, iron, gold, diamond or netherite armor in the water, even with the game rule off. Leather, a turtle shell and [Jagged armor](things/gear/#jagged-armor) do not glitter.",
+        text=["A barracuda within 8 blocks attacks whoever wears chainmail, iron, gold, diamond or netherite armor in the water, even with the game rule off. Leather, a turtle shell and [Jagged armor](things/gear/#jagged-armor) are safe.",
               "It bursts forward when prey is near." + RULE], bucket=True),
     "remora": dict(
         group="others", short="Swims with the big sharks and drops the sucker, the cure for bleeding.",
@@ -155,19 +155,19 @@ SPECIES = {
         danger="peace", text=["A shoal of sardines appears in every ocean. Dolphins hunt them, and a sardine you drop heals a dolphin."], bucket=True),
     "krill": dict(
         group="others", short="Food for the giants. Three of them fill a bucket.",
-        danger="peace", text=["Krill live in every ocean in swarms of 5 to 12. One hit is enough. Collect 3 for a Krill Bucket, and look around: where there is krill, there may be a whale shark."]),
+        danger="peace", text=["Krill live in every ocean in swarms of 5 to 12. One hit is enough. Collect 3 for a Krill Bucket. Whale sharks swim where krill is."]),
     "axodile": dict(
         group="strange", short="Part axolotl, part crocodile. It always hunts you.",
         danger="always",
-        text=["**This one does not care about the game rule.** It hunts players and nearly everything else that lives, in the water, on the shore and through the ice of a frozen ocean.",
+        text=["With or without the game rule, it hunts players and nearly everything else that lives, in the water, on the shore and through the ice of a frozen ocean.",
               "It leaps at a target up to 12 blocks away. Thin ice above it melts, thick ice breaks. Whoever hits it with a weapon in hand starts to bleed, so use a bow or a trident you throw. It has as much armor as a player in full diamond.",
               "Megalodons, great whites and tiger sharks scare it off."]),
     "greater_axodile": dict(
         group="strange", short="The armored big one. It rolls into you, and it always hunts you.",
         danger="always",
-        text=["**This one does not care about the game rule.** It hunts players, villagers, iron golems and even wardens. Its armor of 30 is the most that Minecraft allows.",
-              "On land it rolls itself up and charges. Rolled up, no arrow gets through. When it runs into a wall it is dazed for 3 seconds: that is your moment. Hitting it with a weapon in hand makes you bleed.",
-              "Let someone else do the work: megalodons hunt it."],
+        text=["With or without the game rule, it hunts players, villagers, iron golems and even wardens. Its armor of 30 is the most that Minecraft allows.",
+              "On land it rolls itself up and charges. Rolled up, no arrow gets through. When it runs into a wall it is dazed for 3 seconds. Hitting it with a weapon in hand makes you bleed.",
+              "Megalodons hunt it."],
         picture=("roll", "It rolled into a wall. You have 3 seconds, but its bite still reaches you up close.", "A greater axodile lies dazed with its nose against a stone wall, a player with a bow stands behind it")),
     "thalassoger": dict(
         group="strange", short="A raider with a shark spell. It comes with pillager raids.",
@@ -187,5 +187,5 @@ SPECIES = {
         danger="calm",
         text=["It hatches from a Mutated Egg that you throw. You find the egg in chests of pillager outposts and woodland mansions."],
         tame="Raw Cod", breed="Raw Cod",
-        also={"What a tame one does": "It follows and defends you and picks up fish that lie around, up to 64. Give it an empty bucket, and after 3 seconds it hands you a **Fish Bucket** made from one of them. That is the cheapest way to Fish Buckets."}),
+        also={"What a tame one does": "It follows and defends you and picks up fish that lie around, up to 64. Give it an empty bucket, and after 3 seconds it hands you a **Fish Bucket** made from one of them."}),
 }

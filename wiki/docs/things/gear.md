@@ -15,7 +15,7 @@ keywords: [shark tooth, club, spetum, trident, dent, maelstrom bow, jagged armor
 | **Tide armor trim template** | Feed a [Greenland shark](../animals/greenland_shark.md) |
 | **Maelstrom** | [Thalassogers](../animals/thalassoger.md) drop it, about every fourth one |
 
-Sharks themselves drop nothing when they die. Feeding pays, killing does not.
+Sharks drop nothing when they die.
 
 ## Shark Tooth Club
 
@@ -35,7 +35,7 @@ It takes the enchantments of swords, and Riptide and Impaling.
 
 ## A trident you can craft
 
-No more drowned hunting. Three Dents and two prismarine shards make a trident.
+Three Dents and two prismarine shards make a trident.
 
 {{ recipe("dent_recipe", "trident_recipe") }}
 
@@ -49,7 +49,7 @@ Its arrows turn towards a target up to 15 blocks away. It shoots ordinary arrows
 
 ## Jagged armor
 
-As strong as diamond armor and just as durable. Wear **all four pieces**, and whoever hits you up close bleeds for 5 seconds. It takes enchantments very easily. And it does not glitter, so [barracudas](../animals/barracuda.md) leave you alone.
+As strong as diamond armor and just as durable. Wear **all four pieces**, and whoever hits you up close bleeds for 5 seconds. It takes enchantments very easily. [Barracudas](../animals/barracuda.md) ignore it.
 
 First you turn Axoleather into **Axoscutes** on a smithing table. The first field stays empty.
 
