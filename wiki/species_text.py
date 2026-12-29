@@ -79,7 +79,8 @@ SPECIES = {
         danger="calm",
         text=[CALM + RULE, "It stops, swings its long tail and hits up to three victims in front of it, for twice the damage of its bite. It can do that every 5 seconds."],
         feed=(FISH, "3 dash charges. Each one shoots you through the water, or through the rain, like a trident with Riptide III."),
-        also={"How to dash": "Hold an item that does nothing on its own, such as a stick, and use it while you are in water or rain. The number of charges stands beside your hotbar. You can hold up to 99, and you lose them when you die."}),
+        also={"How to dash": "Hold an item that does nothing on its own, such as a stick, and use it while you are in water or rain. The number of charges stands beside your hotbar. You can hold up to 99, and you lose them when you die."},
+        picture=("dash", "A dash charge shoots you forward, faster than you can swim.", "A diver shoots through the water past a thresher shark")),
     "whale_shark": dict(
         group="giants", short="Over 10 blocks long, and it never bites.",
         danger="peace",
@@ -121,13 +122,16 @@ SPECIES = {
         group="small", short="Lies buried in the sand. Feed it and it digs up treasure.",
         danger="calm",
         text=["When it is hungry it hides in the seabed and leaps at small fish that come close. It never hunts players, not even with the game rule on."],
-        feed=(FISH, "It digs up one item of a warm ocean ruin, the kind you brush out of suspicious sand. It needs sand or gravel nearby. If there is none, it says so and you keep the bucket.")),
+        feed=(FISH, "It digs up one item of a warm ocean ruin, the kind you brush out of suspicious sand. It needs sand or gravel nearby. If there is none, it says so and you keep the bucket."),
+        picture=("dig", "It pushes its nose into the sand. This time an emerald comes out.", "An angelshark digs in the sand beside a diver, an emerald lies next to it")),
     "cookiecutter_shark": dict(
         group="small", short="Tiny and nasty. It clings to its victim and drains it.",
         danger="calm",
         text=["It bites round pieces out of nearly every big animal in the sea. It clings to its victim for 10 seconds and hurts it all the time." + RULE],
+        picture=("cling", "The moment of the bite. Right after it you no longer see the shark, only the effect Parasite.", "A cookiecutter shark bites a diver in the back"),
         bucket=True,
-        also={"When one clings to you": "Click with an empty hand to pull it off. You keep it as an item. The effect is called Parasite, and the Potion of Sealing ends it too.",
+        also={"When one clings to you": "The shark disappears and you get the effect Parasite. After 10 seconds it lets go and swims on. The Potion of Sealing ends it at once.",
+              "Pull one off": "You can't do it to yourself. Right-click another player or an animal that has one, with an empty hand. You keep the shark as an item.",
               "Use it as a weapon": "Take it out of its bucket on the crafting table, or pull one off. Hit a creature with it and it clings to that creature."}),
     "sea_lion": dict(
         group="others", short="Rests on the beach and plays catch with what you drop.",
@@ -163,7 +167,8 @@ SPECIES = {
         danger="always",
         text=["**This one does not care about the game rule.** It hunts players, villagers, iron golems and even wardens. Its armor of 30 is the most that Minecraft allows.",
               "On land it rolls itself up and charges. Rolled up, no arrow gets through. When it runs into a wall it is dazed for 3 seconds: that is your moment. Hitting it with a weapon in hand makes you bleed.",
-              "Let someone else do the work: megalodons hunt it."]),
+              "Let someone else do the work: megalodons hunt it."],
+        picture=("roll", "It rolled into a wall. You have 3 seconds, but its bite still reaches you up close.", "A greater axodile lies dazed with its nose against a stone wall, a player with a bow stands behind it")),
     "thalassoger": dict(
         group="strange", short="A raider with a shark spell. It comes with pillager raids.",
         danger="always",

@@ -26,7 +26,7 @@ Redstone and glowstone do not change these three. For Jaws of 5 minutes, [feed](
 | **Mega Mouth** | You swallow food and drinks at once. |
 | **Bleeding** | Half a heart every 3 seconds, and sharks within 12 blocks come. A Sucker or Sealing ends it. [More](../start/danger.md#blood-brings-them-all) |
 | **Prey** | Bull sharks, megalodons and whitetips attack you. It lasts 3 seconds after you touched one. |
-| **Parasite** | A cookiecutter shark clings to you. Pull it off with an empty hand. |
+| **Parasite** | A cookiecutter shark hangs on you and drains you for 10 seconds. A friend can pull it off with an empty hand. |
 | **Dryout** | Only for sea animals: after 30 seconds out of the water they take damage. Rain helps them. |
 
 ## Enchantments

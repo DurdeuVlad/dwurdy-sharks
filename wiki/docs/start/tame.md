@@ -23,6 +23,8 @@ A tame shark never disappears. Raw cod heals it.
 3. Tame it with raw cod.
 4. Drop fish near it. It remembers up to 64. Give it an **empty bucket**, and 3 seconds later it hands you a Fish Bucket.
 
+{{ picture("minion", "Fish on the ground and an empty bucket: that is all a minion needs.", "A player holds an empty bucket, a small shark minion stands on the beach between three cod") }}
+
 ## A land shark
 
 You need a megalodon and an Egg Capsule.
@@ -32,6 +34,8 @@ You need a megalodon and an Egg Capsule.
 3. Use the capsule on it. Do not bump into it.
 4. Stay near. After **about 11 minutes** the land shark hatches.
 5. Tame it with raw cod. Until then it stays where it is.
+
+{{ picture("capsule", "A megalodon is over 16 blocks long. Hold out the capsule and keep your distance.", "A small diver holds an Egg Capsule out to a huge megalodon in deep water") }}
 
 {{ recipe("egg_capsule_recipe") }}
 

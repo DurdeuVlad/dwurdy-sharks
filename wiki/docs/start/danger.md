@@ -19,7 +19,9 @@ This is how it is with normal settings. On some servers the owner turned on the 
 
 ## This one attacks shiny armor
 
-**[Barracuda](../animals/barracuda.md).** It goes for anyone in the water within 8 blocks who wears chainmail, iron, gold, diamond or netherite. One piece is enough.
+**[Barracuda](../animals/barracuda.md).** It goes for anyone in the water within 8 blocks who wears chainmail, iron, gold, diamond or netherite. One piece is enough. Leather does not draw them, but it does not stop their bite either.
+
+{{ picture("armor", "Two barracudas go for the diver in iron. The one in leather is left alone.", "Two barracudas swim at a diver in iron armor, a diver in leather armor beside them") }}
 
 ## Blood brings them all
 

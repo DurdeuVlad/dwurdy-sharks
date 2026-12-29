@@ -205,6 +205,8 @@ class Wiki(Base):
                f'<div class="plate"><figure><img src="../../img/animals/{i}-turned.webp" alt="{E(name)}, drawn from its model in the game"></figure>'
                f'<dl class="facts">{facts}</dl></div>', ""]
         out += [self.md(x) + "\n" for x in t["text"]]
+        if "picture" in t:
+            out += ["{{ picture(%s) }}\n" % ", ".join(json.dumps(x) for x in t["picture"])]
         if "feed" in t:
             out += [f"## What it gives you {{#feed}}\n", f"Use a **{t['feed'][0]}** on it. You get:\n",
                     f'<div class="gift" markdown="1">\n\n{self.md(t["feed"][1])}\n\n</div>\n',
