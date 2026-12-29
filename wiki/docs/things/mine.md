@@ -1,6 +1,6 @@
 ---
 title: Land mine and Shark Plush
-description: "One blows up, the other is soft."
+description: "An explosive for traps, and a toy for your bed."
 keywords: [explosion, tnt, mine, plush, blahaj, shepherd, emerald, trade]
 ---
 ## Land mine
@@ -17,4 +17,4 @@ On a server you can keep the explosion and save the builds: `/dwurdysharks confi
 
 ## Shark Plush
 
-An **expert shepherd** sells it for **29 emeralds**. Expert is the fourth level, so trade a while with one first. Put it on your bed, or wherever you need a shark that never bites.
+An **expert shepherd** sells it for **29 emeralds**. Expert is the fourth level.

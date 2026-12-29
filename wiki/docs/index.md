@@ -31,7 +31,7 @@ Nurse shark, leopard shark, land shark and shark minion, all with raw cod. [How 
 
 ### Can I open my Ben's Sharks world?
 
-Yes. Make a copy of the world, take the Ben's Sharks jar out and put this one in. Sharks, items and names come along. [Step by step](servers/bens.md)
+Yes. Sharks, items and names come along. [Step by step](servers/bens.md)
 
 </div>
 </div>

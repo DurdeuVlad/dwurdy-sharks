@@ -22,8 +22,6 @@ Raw pilot fish, barracuda and sardine cook in a furnace, a smoker or over a camp
 
 ## Shark Fin Soup
 
-The best meal of the mod, and no shark is hurt for it. The noodles look like fin.
-
 1. Turn 3 potatoes or 3 wheat into **Starch**, one by one.
 2. Three Starch in a column make **Cellophane Noodles**. Three in a row make bread.
 3. Cook a Fish Bucket in a furnace, a smoker or over a campfire. That is **Fish Broth**.
@@ -32,7 +30,7 @@ The best meal of the mod, and no shark is hurt for it. The noodles look like fin
 {{ recipe("cellophane_noodles_recipe", "shark_fin_soup_recipe") }}
 
 !!! warning "Do not use a real Shark Fin"
-    You find Shark Fins in pillager outposts and woodland mansions. A soup made with one leaves you in the dark for a minute. Brew the fin into a [Potion of Frenzy](potions.md#potions) instead.
+    You find Shark Fins in pillager outposts and woodland mansions. A soup made with one gives you Darkness for a minute. Brew the fin into a [Potion of Frenzy](potions.md#potions) instead.
 
 ## Krill meals
 

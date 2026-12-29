@@ -3,7 +3,7 @@ title: Game rules
 description: "Make sharks hunt players, and set how many may live in one place. Each world has its own rules."
 keywords: [gamerule, aggressive, cap, limit, spawn limit, hunt players, dwurdySharksAggressiveSharks]
 ---
-Game rules apply at once and belong to one world. Operators set them in the chat, and without a slash in the console.
+They apply at once. Operators set them in the chat, or without a slash in the console.
 
 ## Aggressive sharks
 
@@ -40,7 +40,7 @@ Whale, basking and megamouth sharks, angelsharks, sea lions, small fish, land sh
 
 Tame, named and bred animals and those from a bucket never count and are never refused.
 
-**A spawn egg does nothing?** You reached a limit. Set `dwurdySharksEnforceCapForManualSpawns` to `false`, for example while you build an aquarium.
+**A spawn egg does nothing?** You reached a limit. Set `dwurdySharksEnforceCapForManualSpawns` to `false`.
 
 ## On Minecraft 26.1.2
 

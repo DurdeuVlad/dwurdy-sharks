@@ -20,7 +20,7 @@ There is no version for Fabric or Quilt.
 
 **Server and players need the same version of the mod.** Someone with 1.6.0 can't join a server with 1.7.0.
 
-Do you have **Ben's Sharks** installed? Then read [this page](bens.md) first and do not load both.
+If you have **Ben's Sharks** installed, read [this page](bens.md) first and do not load both.
 
 ## Move a world to a newer Minecraft
 

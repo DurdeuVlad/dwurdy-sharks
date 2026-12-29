@@ -10,7 +10,7 @@ keywords: [datapack, loot table, tag, biome modifier, modpack, defaultconfigs, p
 | **26.1.2 and 1.21.1** | `config/dwurdysharks-server.toml` |
 | **1.20.1** | `defaultconfigs/dwurdysharks-server.toml` |
 
-Write only what you want to change. The rest gets its normal value. A number that is too high or too low becomes the nearest one that is allowed, and the log says so.
+Write only what you want to change. A number that is too high or too low becomes the nearest one that is allowed, and the log says so.
 
 ## What a shark gives and drops
 
@@ -46,7 +46,7 @@ This makes a mako give two diamonds. Save it as `data/dwurdysharks/loot_table/ga
 
 ## Who hunts whom
 
-Every hunter has a tag for entity types: `dwurdysharks:<id>_prey`. Take players out of the axodile's list and it leaves them alone. To replace the whole list, set `"replace": true` in your file.
+Take players out of the axodile's list and it leaves them alone. To replace the whole list, set `"replace": true` in your file.
 
 | Tag for entity types | Who is in it |
 |---|---|

@@ -8,13 +8,13 @@ keywords: [help, problem, crash, no sharks, despawn, bug, singleplayer, bens sha
 ### I see no sharks
 
 - Look in an **ocean**. In rivers and lakes there are none, unless the owner of the server changed that.
-- Some are rare. In warm water you meet something within minutes. A megalodon takes patience, and goblin and megamouth sharks only appear at night.
-- In peaceful water you may have reached the limit: no more than 24 big animals live within 128 blocks. Sail on.
+- Some are rare, such as the megalodon. Goblin and megamouth sharks only appear at night.
+- You may have reached the limit: no more than 24 big animals live within 128 blocks. Sail on.
 - Check the server: `/gamerule doMobSpawning` must be `true`, and `/dwurdysharks config get spawning.spawningEnabled` too.
 
 ### My shark is gone
 
-Wild sharks disappear when nobody is near, as other wild animals of the sea do. A **tame** or **named** one stays, and so does one from a bucket.
+Wild sharks disappear when nobody is near. A **tame** or **named** one stays, and so does one from a bucket.
 
 ### Why does a shark attack me although I did nothing?
 
@@ -40,7 +40,7 @@ Yes. Server and players need the same version, and GeckoLib. [Which file do I ne
 
 ### Do sharks slow my server down?
 
-This mod exists because of that. In older versions of Ben's Sharks, wild sharks never disappeared and piled up until the server ran out of memory. Here they go when nobody is near, and there is a limit per area. In our test, 184 animals took about 3 of the 50 milliseconds that a server has for each tick.
+Wild sharks disappear when nobody is near, and there is a limit per area. In our test, 184 animals took about 3 of the 50 milliseconds that a server has for each tick.
 
 ### How do I stop sharks from spawning?
 
@@ -52,7 +52,7 @@ No, never load both at the same time. [How to change over](servers/bens.md)
 
 ### May I put it into my modpack?
 
-Yes. It is free under the LGPL-3.0 license, and you do not need to ask.
+Yes, without asking. The license is LGPL-3.0.
 
 ### I found a bug
 
