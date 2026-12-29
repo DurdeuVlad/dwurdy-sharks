@@ -2,6 +2,8 @@
 
 > **All the sharks. Maintained.**
 
+**[Read the wiki](https://durdeuvlad.github.io/dwurdy-sharks/)**: all 32 animals drawn to scale, what they give you, and every setting.
+
 <p align="center">
   <img src="assets/dwurdy-sharks-banner.png" alt="Dwurdy Sharks underwater banner" width="960">
 </p>
