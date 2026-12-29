@@ -64,3 +64,5 @@ nav:
       - All settings: servers/settings.md
       - Modpacks and datapacks: servers/packs.md
       - Worlds from Ben's Sharks: servers/bens.md
+  - Versions:
+      - Version history: history.md
