@@ -1,0 +1,91 @@
+# The page "Version history" (/history/) is made from this file, newest version first.
+#
+#   = version | date | Minecraft versions        leave the date empty before the release:
+#                                                the version stays hidden until its tag exists
+#   ~ one sentence about it       & what a player has to do, such as "Server and players need it."
+#   + new     * changed     ! fixed, so the versions below can still have it
+#   ? above the first version: a problem the newest version still has
+#
+#   [1.20.1]       right after the sign: only on this Minecraft version
+#   [since 1.2.0]  versions before 1.2.0 did not have this problem
+#   | nolink       at the end of a = line: GitHub shows no release page for it
+#
+# Facts come from the release notes. Write for players, in plain words.
+
+name Dwurdy Sharks
+main 1.21.1
+before Versions before 1.2.7 were never public. Worlds with Ben's Sharks have [a page of their own](https://durdeuvlad.github.io/dwurdy-sharks/servers/bens/).
+
+= 1.7.0 | 2026-12-28 | 1.21.1 1.20.1 26.1.2
+~ Nine new animals, and worlds with Ben's Sharks open in it.
+& The server and all players need 1.7.0.
++ Angelshark, goblin shark, megamouth, leopard shark, thresher, sawshark, sea lion, sardine and shark minion.
++ The enchantment Seeking for tridents, and the effects Mega Mouth and Vortex.
++ The spetum can lunge, and the Maelstrom Bow takes Power, Punch, Flame and Infinity.
++ Makos and axodiles leap, and the greater axodile rolls.
++ Sharks get full and stop hunting for a while (`stomach.enabled`). Whale sharks breed. Guardians hunt sharks.
++ About 150 settings, and `damage.bensSharksStats` for the numbers of Ben's Sharks.
++ Worlds with Ben's Sharks 1.1.3 to 1.3.0 open.
+! [26.1.2] Sharks and fish pointed down and hardly hunted.
+! Broken plushes and land mines left a ghost block.
+! Sharks with the prey effect chased themselves.
+! [1.20.1] Some things of Ben's Sharks were lost, and a breaking spetum was shown on the one who was hit.
+
+= 1.6.1 | 2026-12-26 | 1.20.1
+! [1.20.1] An edit of the settings file was undone when the server stopped within two seconds.
+! [1.20.1] After a typing mistake in that file your text was lost.
+
+= 1.6.0 | 2026-12-26 | 1.21.1 1.20.1 26.1.2
++ `/dwurdysharks config` shows and changes every setting in the game.
++ 40 settings: land mines, bleeding, feeding, taming, cookiecutters, homing arrows, plush trades, broken blocks, dimensions, and which sharks hunt players.
++ Loot tables for every shark.
+! [1.20.1] Settings could go back to their defaults.
+! A higher maximum health for a species did nothing.
+! New speed and health settings did not reach sharks that were already there.
+
+= 1.5.2 | 2026-12-25 | 1.21.1 26.1.2
++ Game rules have readable names.
+! [1.21.1] A dying shark could eat its own drop and crash the server.
+! [1.21.1] Worlds that moved from 1.20.1 lost item data near sharks and in plushes.
+! [26.1.2] [since 1.5.1] Some items saved before Minecraft 1.13 did not load.
+
+= 1.5.1 | 2026-12-25 | 1.20.1 26.1.2
+~ The first version for Minecraft 26.1.2. It did not come out for 1.21.1.
++ [26.1.2] Spears take the enchantment Serrated.
+* [26.1.2] The game rules are called `dwurdysharks:...`.
+! [1.20.1] A dying shark could eat its own drop and crash the server.
+
+= 1.5.0 | 2026-12-22 | 1.21.1 1.20.1
++ A settings screen, tooltips and recipe unlocks.
++ `seekerSharkDamage`, and tags for what bleeds.
+! Frenzy changed the swimming speed for good.
+! Outposts and mansions lost their normal loot.
+! There were no sharks in the oceans of other mods.
+! Switching spawning off deleted sharks from buckets too.
+! Feeding a shark could lock up for good.
+! Shark Fin Soup had no recipe.
+! Smaller faults of buckets, land mines, homing arrows, the price of the bow, and bleeding with a totem.
+
+= 1.4.1 | 2026-09-22 | 1.21.1 1.20.1
+~ The first version for Minecraft 1.20.1 (21 December).
++ Limits for the whole server, and speed, damage and health for each species.
++ Settings for attacks on boats, drying out and despawning.
+* The game rules start with `dwurdySharks`. Values set before are back to their defaults.
+! Wild sharks vanished while no player was online.
+! Sharks could not break boats.
+
+= 1.4.0 | 2026-09-22 | 1.21.1
++ Limits for each area, and settings for the server.
+! Sharks slowed the server down, most of all beached ones, and used more and more memory.
+! Sharks spawned in rivers and swamps.
+
+= 1.3.0 | 2026-09-20 | 1.21.1
+& Worlds with an older version lose their sharks and items with 1.3.0 to 1.6.0. Go straight to 1.7.0.
++ The game rule for aggressive sharks, Chinese, and descriptions of the effects.
+* The id of the mod is `dwurdysharks`.
+! Tamed sharks followed their owner on land.
+! Sharks were invisible with some shaders.
+
+= 1.2.7 | 2026-09-12 | 1.21.1
++ The first public version.
+! Large wild sharks never despawned.
