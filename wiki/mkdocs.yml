@@ -1,0 +1,66 @@
+# Dwurdy Sharks wiki. How it is built: README.md in this folder.
+site_name: Dwurdy Sharks Wiki
+site_description: "32 sea animals for Minecraft, from krill to megalodon. Which ones bite, what they give you for a bucket of fish, how to tame them, and how to run the mod on a server."
+site_url: https://durdeuvlad.github.io/dwurdy-sharks/
+docs_dir: docs
+site_dir: site
+strict: true
+
+theme:
+  name: null
+  custom_dir: shell/theme
+  static_templates: [404.html]
+
+hooks: [shell/hooks.py]
+
+extra:
+  data_module: sharks_data.py
+  brand:
+    name: Dwurdy Sharks
+    theme_colour: "#f6e9bd"
+    heading_font: fonts/barlow-condensed-latin-700-italic.woff2
+    script: chart.js
+    picture: shots/01-megalodon.webp
+    search_hint: megalodon, tame, shark tooth, game rule...
+    runs_on: "For Minecraft 26.1.2 and 1.21.1 on NeoForge and 1.20.1 on Forge. Needs GeckoLib. Every player and the server install it."
+    download: https://www.curseforge.com/minecraft/mc-mods/dwurdy-sharks
+    source: https://github.com/DurdeuVlad/dwurdy-sharks
+    issues: https://github.com/DurdeuVlad/dwurdy-sharks/issues
+    legal: "Based on Ben's Sharks by benndevs / PaoloBen, LGPL-3.0. An independent project, not endorsed or sponsored by them."
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: "#"
+      toc_depth: 2-3
+
+validation:
+  links:
+    anchors: warn
+
+nav:
+  - Home: index.md
+  - Play:
+      - Your first dive: start/first.md
+      - Which ones bite?: start/danger.md
+      - Feed a shark: start/feed.md
+      - Tame, breed and carry: start/tame.md
+      - Questions and problems: faq.md
+  - Make and use:
+      - Weapons and armor: things/gear.md
+      - Food: things/food.md
+      - Potions, effects, enchantments: things/potions.md
+      - Land mine and Shark Plush: things/mine.md
+  - Animals:
+      - All 32 to scale: animals/index.md
+  - "@species"
+  - Game and server:
+      - Which file do I need?: servers/install.md
+      - Game rules: servers/rules.md
+      - Change settings in the game: servers/commands.md
+      - All settings: servers/settings.md
+      - Modpacks and datapacks: servers/packs.md
+      - Worlds from Ben's Sharks: servers/bens.md

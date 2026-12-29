@@ -1,0 +1,14 @@
+{% extends "main.html" %}
+{% block kind %}wide{% endblock %}
+{% block hero %}
+<section class="sea">
+  <div class="say">
+    <h1>32 sea animals. Three of them hunt you.</h1>
+    <p>The rest leave you alone, unless you bleed or bump into the wrong one. Many give you something for a bucket of fish: a tooth, a trim, or minutes of breathing under water.</p>
+    <p class="go"><a class="button" href="{{ 'start/first/'|url }}">Your first dive</a><a class="button quiet" href="{{ 'start/danger/'|url }}">Which ones bite?</a></p>
+    <p class="for">{{ config.extra.brand.runs_on }}</p>
+  </div>
+  <p class="note">All animals of the mod, true to scale. One block here is one block in the game.</p>
+  <div class="lineup">{{ data.home_lineup() }}</div>
+</section>
+{% endblock %}
